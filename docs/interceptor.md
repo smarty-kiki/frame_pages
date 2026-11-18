@@ -37,10 +37,10 @@ if (! verify_global()) {
 
 ## 拦截器目录约定
 
-拦截器放在 `interceptor/` 目录，入口已定义 `INTERCEPTOR_DIR` 常量并在 `// init interceptor` 位置 `include`（默认在 `if_verify` 注册之后、业务路由加载之前）；加载后函数即可被入口闭包调用：
+拦截器放在 `interceptor/` 目录。`public/index.php` / `public/api.php` 已定义 `INTERCEPTOR_DIR` 常量，并在 `// init interceptor` 注释处留好加载位置（在 `if_verify` 注册之后、业务路由加载之前），**但默认没有 include 任何拦截器文件**——新增拦截器后要自己在该位置补上 `include`，函数才会被加载、入口闭包才能调用：
 
 ```php
-// public/index.php
+// public/index.php（define 入口已有，include 需自行添加）
 define('INTERCEPTOR_DIR', ROOT_DIR.'/interceptor');
 include INTERCEPTOR_DIR.'/base.php';
 ```
@@ -70,7 +70,7 @@ if (! verify_api_token()) {
 
 ## SSE 入口的拦截器
 
-`public/sse.php` 默认没有注册 `if_verify`，按需直接注册即可；返回值的消费方式与其他入口不同——`true` 关流、Generator 逐事件流式发送、普通值一次性发送后关流（见 [SSE](sse.md)）：
+`public/sse.php` 默认没有注册 `if_verify`，按需直接注册即可；它的 `// init interceptor` 位置同样需要自己 `include` 拦截器文件，且该入口**没有定义 `INTERCEPTOR_DIR` 常量**，需自行定义或直接用 `ROOT_DIR.'/interceptor'` 拼路径。返回值的消费方式与其他入口不同——`true` 关流、Generator 逐事件流式发送、普通值一次性发送后关流（见 [SSE](sse.md)）：
 
 ```php
 // public/sse.php 的 // init interceptor 位置

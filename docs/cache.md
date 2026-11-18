@@ -14,7 +14,7 @@
 cache_get($key, $config_key = 'default')
 ```
 
-读取缓存值（自动反序列化）。键不存在返回 `null`。
+读取缓存值（自动反序列化）。键不存在返回 `false`（与存储的布尔 `false` 无法区分）。
 
 ```php
 $data = cache_get('user:1');
@@ -26,7 +26,7 @@ $data = cache_get('user:1');
 cache_multi_get(array $keys, $config_key = 'default')
 ```
 
-一次读取多个键（MGET），返回 `[键 => 值]` 数组，不存在的键值为 `null`。
+一次读取多个键（MGET），返回 `[键 => 值]` 数组，不存在的键值为 `false`。
 
 ```php
 $data = cache_multi_get(['user:1', 'user:2', 'user:3']);
@@ -75,7 +75,7 @@ cache_replace('user:1', $updated, 3600);
 cache_delete($key, $config_key = 'default')
 ```
 
-删除缓存键，返回 `true` / `false`。
+删除缓存键，返回删除的键数量（`int`，0 或 1）。
 
 ```php
 cache_delete('user:1');

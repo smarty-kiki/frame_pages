@@ -13,7 +13,7 @@
 - **消费组**（kafka 驱动）：同组多 worker 自动分摊分区，每条消息只被组内一个 worker 消费
 - **失败去处**：beanstalk 重试用尽**埋藏**（bury，人工 kick / delete）；kafka 重试用尽落**死信 topic**（人工查看 / 重投，`queue:dead-letter`）
 
-业务侧统一写 `tube_key` / `topic_key`，真实名称在 `config/queue.php` 里映射——各环境覆盖配置即可换真实对象，业务代码不用改。
+业务侧统一写 `tube_key` / `topic_key`，真实名称在 `config/queue.php` 里映射——各环境放一份完整的 `config/queue.php` 即可换真实对象，业务代码不用改。
 
 ## 配置
 

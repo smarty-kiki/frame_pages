@@ -125,7 +125,7 @@ php public/cli.php migrate:reset
 
 ## ClickHouse 迁移
 
-ClickHouse 的结构变更走独立的一套：`command/migration/migrate_clickhouse.php` + `command/migration/clickhouse_sql/`，命令形态与 MySQL 迁移一致（`migrate:install` / `migrate` / `migrate:make` 等），生产部署由 `project/tool/clickhouse_migrate.sh` 执行。详见 [ClickHouse](clickhouse.md)。
+ClickHouse 的结构变更走独立的一套：`command/migration/migrate_clickhouse.php` + `command/migration/clickhouse_sql/`，命令是 `clickhouse:install` / `clickhouse:migrate` / `clickhouse:make` / `clickhouse:dry-run` / `clickhouse:rollback` / `clickhouse:reset` / `clickhouse:status`（另有 `clickhouse:uninstall`），生产部署由 `project/tool/clickhouse_migrate.sh` 执行。详见 [ClickHouse](clickhouse.md)。
 
 ## 生产部署
 

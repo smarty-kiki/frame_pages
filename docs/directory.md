@@ -26,7 +26,7 @@ php-vibe-coding-frame/
 │   ├── cli_command.php      # CLI 命令注册与参数解析
 │   ├── sse.php              # SSE 流式服务
 │   └── CLAUDE.md            # frame/ 目录文档（API 速查表）
-├── config/                  # PHP 数组配置 + 环境覆盖
+├── config/                  # PHP 数组配置 + 各环境整份配置（存在即整份替换，不合并）
 │   ├── mysql.php            # MySQL（migrate / entity / default 三个库位）
 │   ├── redis.php            # Redis（default / idgenter / lock 三个库位）
 │   ├── beanstalk.php        # Beanstalkd 连接
@@ -36,9 +36,9 @@ php-vibe-coding-frame/
 │   ├── blade.php            # Blade 编译路径
 │   ├── log.php              # 日志路径 + service 名
 │   ├── error_code.php       # 业务错误码文案
-│   ├── development/         # ENV=development 覆盖（mysql 连接、blade compiled_cache=false）
-│   ├── test/                # ENV=test 覆盖（mysql/clickhouse/queue/log/blade，独立实例）
-│   └── production/          # ENV=production 覆盖（默认）
+│   ├── development/         # ENV=development 整份配置（mysql 连接、blade compiled_cache=false）
+│   ├── test/                # ENV=test 整份配置（mysql/clickhouse/queue/log/blade，独立实例）
+│   └── production/          # ENV=production 整份配置（默认）
 ├── public/                  # Web 根目录（nginx root）
 │   ├── index.php            # 页面入口（HTML）
 │   ├── api.php              # API 入口（JSON）
@@ -82,7 +82,7 @@ php-vibe-coding-frame/
     │   ├── development/     # 开发环境（nginx、supervisor + queue_job_watch、SSE pool、bash 补全）
     │   ├── test/            # 测试环境（nginx、caddy、supervisor、SSE pool、cron.d）
     │   └── production/      # 生产环境（nginx、caddy、supervisor、cron.d）
-    └── tool/                # 启动/重命名/classmap/ClickHouse/部署脚本
+    └── tool/                # 开发启动 / 本机测试 harness / 重命名 / classmap / ClickHouse / 部署脚本
 ```
 
 ## 核心约定

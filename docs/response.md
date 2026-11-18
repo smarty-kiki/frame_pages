@@ -45,11 +45,13 @@ if_get('/user/list', function () {
 include_view(string $view, array $args = [])
 ```
 
-在模板内部包含另一个模板（对应 Blade 的 `@include`），复用公共布局或片段。等价于把子模板渲染结果嵌入当前模板：
+在 PHP 中直接 `include` 一个视图文件（`view_path() . $view . '.php'`），`$args` 以局部变量注入，仅此而已——**不做模板编译**，被包含文件里的 Blade 语法不会被处理，也不会自动继承调用方作用域变量。
+
+模板里包含子模板请用 Blade 的 `@include`：它在编译期把子模板也编译成 PHP 再 `include`，父子模板共享作用域变量。`include_view` 只适合包含纯 PHP 片段：
 
 ```php
 <!-- view/index.php -->
-<?php include_view('layout/header'); ?>
+<?php include_view('layout/header', ['title' => '首页']); ?>
 ```
 
 ## view_path

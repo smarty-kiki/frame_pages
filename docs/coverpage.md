@@ -4,7 +4,7 @@
 
 - 路由即闭包，控制器即函数，写完即跑
 - 无 DI 容器、无注解、无 Composer autoload
-- 所有控制器闭包自动包裹 `unit_of_work()`，实体变更自动提交
+- 页面与 API 入口的控制器闭包自动包裹 `unit_of_work()`，实体变更自动提交
 - 入口决定响应格式：页面出 HTML、API 出 JSON、SSE 出流式
 
 [GitHub](https://github.com/smarty-kiki/php-vibe-coding-frame)

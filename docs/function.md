@@ -23,10 +23,10 @@ $dirs = config_dir();   // [ROOT_DIR.'/config']
 config($file_name)
 ```
 
-加载配置文件：在**每个配置目录**下依次读取 `config/{file}.php` 与 `config/{env()}/{file}.php`，用 `array_replace_recursive` 合并，结果静态缓存。返回配置数组。
+加载配置文件：按 `config_dir()` 的注册顺序遍历配置目录，每个目录先看 `{dir}/{env()}/{file}.php`——存在就**整份读取**，不再读该目录的基础文件；不存在才读 `{dir}/{file}.php`。后注册目录读到同名文件时整份覆盖先前的。结果静态缓存，**不做数组合并**，环境文件缺的字段不会从基础配置补齐。
 
 ```php
-$mysql = config('mysql');              // 合并开发/生产覆盖后的完整配置
+$mysql = config('mysql');              // 环境文件存在时就是它的完整内容，否则是基础配置
 $log   = config('log');                // ['exception_path' => '/tmp/php_exception.log', ...]
 ```
 
@@ -91,11 +91,14 @@ if (is_env('development')) {
 array_get($array, $key, $default = null)
 ```
 
-按点分路径读取数组值，支持嵌套。
+按点分路径读取数组值，支持嵌套；路径段 `*` 表示遍历当前层级的全部元素，返回以原键为键的数组（后续路径逐元素递归取值）：
 
 ```php
 array_get(['a' => ['b' => 1]], 'a.b');   // 1
 array_get($arr, 'a.b.c', '默认');          // 不存在时返回默认值
+
+$rows = ['u1' => ['name' => '张三'], 'u2' => ['name' => '李四']];
+array_get($rows, '*.name');              // ['u1' => '张三', 'u2' => '李四']
 ```
 
 ### array_set
@@ -207,7 +210,7 @@ array_transfer(['id' => 1, 'nickname' => '张三'], ['id' => 'user_id', 'nicknam
 
 ## 字符串
 
-以下三个截断函数按字符数（`mb_*`）截断，并带省略符。
+以下三个截断函数按字符数（`mb_*`）截断，并带省略符；`$len` 是**截断后的总长度**（含省略符本身），不是保留的原文字符数。
 
 ### str_tail_cut
 
@@ -218,7 +221,7 @@ str_tail_cut($string, $len, $suffix = '...')
 **尾部截断**：保留开头 `$len` 个字符，过长时以 `$suffix` 结尾。
 
 ```php
-str_tail_cut('php-vibe-coding-frame', 10);   // 'php-vibe-...'
+str_tail_cut('php-vibe-coding-frame', 10);   // 'php-vib...'
 ```
 
 ### str_head_cut
@@ -230,7 +233,7 @@ str_head_cut($string, $len, $prefix = '...')
 **头部截断**：保留末尾 `$len` 个字符，过长时以 `$prefix` 开头。
 
 ```php
-str_head_cut('php-vibe-coding-frame', 10);   // '...ing-frame'
+str_head_cut('php-vibe-coding-frame', 10);   // '...g-frame'
 ```
 
 ### str_middle_cut
@@ -242,7 +245,7 @@ str_middle_cut($string, $len, $middle = '...')
 **中间截断**：保留首尾，中间以 `$middle` 替代。
 
 ```php
-str_middle_cut('php-vibe-coding-frame', 12);   // 'php-...rame'
+str_middle_cut('php-vibe-coding-frame', 12);   // 'php-...frame'
 ```
 
 ### starts_with / ends_with
@@ -281,9 +284,9 @@ str_begin('/api/user', '/api/');  // '/api/user'
 http($args)
 ```
 
-发起 HTTP 请求（基于 curl）。`$args` 可以是 **URL 字符串**（GET）或**配置数组**。配置数组支持：`url`、`method`（不传时：有 `data` 为 POST，无 `data` 为 GET）、`data`、`header`、`cookie`、`timeout`（默认 3）、`retry`（默认 3）、`option`（curl 选项）、`timeouted`（超时回调），以及**按 HTTP 状态码命名的回调**（如 `200 => function($res, $code) {...}`、`0 => function($res, $code, $errno)` 兜底）。返回响应体字符串或回调结果。
+发起 HTTP 请求（基于 curl）。`$args` 可以是 **URL 字符串**（GET）或**配置数组**。配置数组支持：`url`、`method`（不传时：有 `data` 为 POST，无 `data` 为 GET）、`data`、`header`、`cookie`、`timeout`（默认 3）、`retry`（默认 3）、`option`（curl 选项）、`timeouted`（超时回调），以及**按 HTTP 状态码命名的回调**。状态码**精确匹配**：`200 => function($res, $code) {...}` 只接 200，不会接 201 / 204；未命中时若有 `0 => function($res, $code, $errno)` 则调用它兜底，命中的回调返回值即 `http()` 的返回值；都没有则返回响应体字符串。
 
-当前存在 trace 上下文、且 `header` 里没显式带同名头时，自动补上 `traceparent` 与 `X-Request-Id` 两个请求头——出站调用跨服务接上同一条链路（见[链路追踪](trace.md)）。连接失败（HTTP 状态码为 `0`）时抛 `http url {url} {错误}`；其中超时场景若传了 `timeouted` 回调则改返回回调结果。
+当前存在 trace 上下文、且 `header` 里没显式带同名头时，自动补上 `traceparent` 与 `X-Request-Id` 两个请求头——出站调用跨服务接上同一条链路（见[链路追踪](trace.md)）。连接失败（拿不到 HTTP 状态码）时直接抛 `http url {url} {错误}`，不进入状态码回调（包括 `0` 兜底）；其中超时场景若传了 `timeouted` 回调则改返回回调结果。
 
 ```php
 $html = http('https://api.example.com/user?id=1');
@@ -293,7 +296,8 @@ $res = http([
     'method' => 'POST',
     'data' => ['name' => '张三'],
     'timeout' => 5,
-    '200' => fn ($body, $code) => json_decode($body, true),   // 2xx 自动解析
+    '200' => fn ($body, $code) => json_decode($body, true),   // 仅 200 进入此回调
+    '0'   => fn ($body, $code, $errno) => ['code' => $code],  // 其余状态码兜底
 ]);
 ```
 
@@ -447,10 +451,11 @@ url_transfer('https://a.com/p', function ($url_info) {
 instance($class_name, array $args = [])
 ```
 
-获取类的单例实例；`$args` 为构造参数。
+获取类的单例实例；`$args` 为构造参数。单例按「类名 + `serialize($args)`」区分：同一类且参数完全相同的调用共享同一个实例，参数不同则各自创建（不传参数时以类名本身为键）：
 
 ```php
-$obj = instance('some_class', ['a', 'b']);
+instance('some_class');              // some_class 的无参单例
+instance('some_class', ['a', 'b']);  // 参数不同 → 另一个实例
 ```
 
 ### json

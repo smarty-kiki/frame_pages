@@ -20,7 +20,7 @@
 sh project/tool/start_development_server.sh   # 需要 Docker + 输入 sudo 密码
 ```
 
-该脚本会拉取开发环境镜像 `registry.cn-shenzhen.aliyuncs.com/smarty/harness_engineering_php_env`，启动容器并映射 `80`、`3306`、`12345`、`12346` 端口，把项目挂载到容器内的 `/var/www/php-vibe-coding-frame`，设置 `ENV=development`、`PRJ_HOME`、`TIMEZONE` 环境变量，并在容器启动前后分别执行 `before_env_start.sh` 与 `after_env_start.sh`。
+该脚本会拉取开发环境镜像 `registry.cn-shenzhen.aliyuncs.com/smarty/harness_engineering_php_env`，启动容器并映射 `80`、`3306`、`12345`、`12346` 端口，把项目挂载到容器内的 `/var/www/php-vibe-coding-frame`，设置 `ENV=development`、`PRJ_HOME`、`TIMEZONE` 环境变量，并在容器启动前后分别执行 `before_env_start.sh` 与 `after_env_start.sh`。同时把宿主 `~/.claude` 挂到 `/root/.claude` 并用 `CLAUDE_CONFIG_DIR` 指向它（会话历史、备份与宿主共用；不要单文件挂载 `~/.claude.json`，会与宿主互写打架）。
 
 启动完成后：
 
@@ -36,6 +36,14 @@ sh project/tool/start_development_server.sh   # 需要 Docker + 输入 sudo 密�
 2. 创建数据库 `default` 并授权账号 `default`/`password`
 3. 执行 `migrate:install` + `migrate`
 4. 把 `cli` 补全脚本追加到 `~/.bashrc`
+
+### 本机测试 harness（不是第四个环境）
+
+`project/tool/start_test_server.sh`（Windows 用 `.bat`）启动一个测试 harness 容器：镜像 `harness_engineering_php_env_for_test`，在开发环境基础上内置 Playwright、Chromium、Xvfb/noVNC 与前端覆盖率工具，额外发布 `8080` 作为测试观测入口（实时画面 / 产物 / 覆盖率 / trace）。
+
+- 容器内仍是**开发配置**：`ENV=development`，执行 development 的启动钩子
+- `80`、`3306` 与开发容器使用相同映射，两个容器不能同时启动（要同时跑需自行改端口和容器名）
+- 它只用于在本机跑自动化测试，和下面 `config/test` 的独立测试服务器不是一回事
 
 ## 测试环境
 
@@ -62,6 +70,8 @@ sh project/tool/test/after_push.sh
 ```bash
 project/tool/start_development_server.sh           // 启动开发环境（在开发机上执行）
 project/tool/start_development_server.bat          // Windows 版启动脚本
+project/tool/start_test_server.sh                  // 本机测试 harness 容器（ENV=development，额外发布 8080）
+project/tool/start_test_server.bat                 // Windows 版
 project/tool/classmap.sh <目录>                    // 扫描指定目录下的类生成 autoload.php
 project/tool/naming_project.sh <新名称>             // 一键重命名项目（配置文件、脚本、README、CLAUDE.md）
 project/tool/clickhouse_migrate.sh                 // ClickHouse 建库 + 跑分析库迁移（测试与生产共用；不可达自动跳过）
@@ -101,10 +111,10 @@ ClickHouse 初始化脚本，测试与生产共用，由各环境的部署脚本
 
 ### SSE 独立 FPM pool（开发与测试）
 
-`project/config/development/php_fpm_pool/sse.conf`（测试版在 `project/config/test/php_fpm_pool/sse.conf`）：
+开发版 `project/config/development/php_fpm_pool/sse.conf` 与测试版 `project/config/test/php_fpm_pool/sse.conf`：
 
 ```
-[sse] pool，pm=ondemand，max_children=10（2C4G 基准，每路流独占一个 worker），request_terminate_timeout=0（长流不被杀）
+[sse] pool，pm=ondemand，max_children=10（开发，2C4G 基准）/ 20（测试），每路流独占一个 worker，request_terminate_timeout=0（长流不被杀）
 监听 unix:/var/run/php-fpm-sse.sock，catch_workers_output=yes + decorate_workers_output=no（保留 JSON 日志行原样）
 ```
 
@@ -117,7 +127,7 @@ ClickHouse 初始化脚本，测试与生产共用，由各环境的部署脚本
 
 ### Caddy（测试与生产）
 
-- 生产版 `php-vibe-coding-frame.Caddyfile`：域名 `php-vibe-coding-frame.yao-yang.cn`，TLS 邮箱，root 指向 `public/`，`encode gzip`（豁免 `/sse/*`）——`/assets/*` 直接文件服务、`/sse/*` 反代到独立 SSE pool 的 `php-fpm-sse.sock`（`flush_interval -1` 禁缓冲）、`/api/*` 固定入口 `api.php`、`/CLAUDE.md` 403、其余走 `php_fastcgi` + `file_server`
+- 生产版 `php-vibe-coding-frame.Caddyfile`：域名 `php-vibe-coding-frame.yao-yang.cn`，TLS 邮箱，root 指向 `public/`，`encode gzip`（豁免 `/sse/*`）——`/assets/*` 直接文件服务、`/sse/*` 反代到独立 SSE pool 的 `php-fpm-sse.sock`（`flush_interval -1` 禁缓冲；仓库的 `php_fpm_pool` 配置只随开发与测试提供，生产部署需自行准备同名的 `php-fpm-sse.sock` pool）、`/api/*` 固定入口 `api.php`、`/CLAUDE.md` 403、其余走 `php_fastcgi` + `file_server`
 - 测试版：域名 `php-vibe-coding-frame-test.yao-yang.cn`，与生产同构，额外在每个入口显式 `env ENV test`（建新项目时记得替换域名）
 - Caddy 这两份**不配置** trace 的 `map`/`log_format`：客户端 trace 头由 fastcgi 原样交给 PHP 采用，响应头由 PHP 回写、Caddy 透传
 

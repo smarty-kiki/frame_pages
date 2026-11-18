@@ -119,7 +119,7 @@ final public function just_restored()
 public function delete()
 ```
 
-**标记软删除**：置 `just_deleted` 为真（并复位 `just_restored`）、把 `delete_time` 写为当前时间。真正的落库由 `unit_of_work` 在提交时生成 UPDATE（写入 `delete_time`）。
+**标记软删除**：置 `just_deleted` 为真（并复位 `just_restored`）、把 `delete_time` 写为当前时间。真正的落库由 `unit_of_work` 在提交时生成 UPDATE（写入 `delete_time`）。尚未提交的新实体调用 `delete()` 时提交走的是 INSERT，`delete_time` 不入库、落库为 NULL。
 
 ```php
 $user->delete();   // 交给 unit_of_work 自动持久化
@@ -158,7 +158,7 @@ final public function just_force_deleted()
 final public function force_delete()
 ```
 
-**标记物理删除**：置 `just_force_deleted` 为真，`unit_of_work` 提交时生成 `DELETE FROM` 真正删除该行，不可恢复。
+**标记物理删除**：置 `just_force_deleted` 为真，`unit_of_work` 提交时生成 `DELETE FROM` 真正删除该行，不可恢复。尚未提交的新实体调用 `force_delete()` 不产生任何 SQL（本来就没落库）。
 
 ```php
 $user->force_delete();
@@ -284,7 +284,7 @@ final public function __isset($property)
 
 ## 关系
 
-关系通过**实体类上的方法**定义（方法内调用 `has_one` / `belongs_to` / `has_many` 注册关系元数据），再通过**属性访问**触发懒加载，实现「对象导航」风格的关联查询。底层由 `relationship_ref` 抽象基类（`load` / `batch_load` / `update`）驱动。给关系属性赋值时由 `update()` 维护外键：`has_one` 先把旧子实体的外键置 `0` 再指向本实体，`belongs_to` 写入本实体的外键（赋空则置 `0`），`has_many` 给新旧集合里所有子实体写入本实体 id。
+关系在**实体的 `__construct()` 构造函数**中定义（直接调用 `has_one` / `belongs_to` / `has_many` 注册关系元数据），再通过**属性访问**触发懒加载，实现「对象导航」风格的关联查询。关系注册必须发生在构造阶段：`__get` 只查已注册的关系元数据，不会调用同名的普通方法。底层由 `relationship_ref` 抽象基类（`load` / `batch_load` / `update`）驱动。给关系属性赋值时由 `update()` 维护外键：`has_one` 先把旧子实体的外键置 `0` 再指向本实体，`belongs_to` 写入本实体的外键（赋空则置 `0`），`has_many` 给新旧集合里所有子实体写入本实体 id。
 
 **三个关系方法的签名一致**：第一个参数 `$relationship_name` 是关系名（即触发懒加载的属性名），后两个参数均可省略、按约定推导。
 
@@ -299,9 +299,9 @@ protected function has_one($relationship_name, ?string $entity_name = null, ?str
 ```php
 class user extends entity
 {
-    public function profile()
+    public function __construct()
     {
-        return $this->has_one('profile', 'user_profile', 'user_id');
+        $this->has_one('profile', 'user_profile', 'user_id');
     }
 }
 
@@ -319,9 +319,9 @@ protected function belongs_to($relationship_name, ?string $entity_name = null, ?
 ```php
 class order extends entity
 {
-    public function user()
+    public function __construct()
     {
-        return $this->belongs_to('user');   // 目标 user，外键 user_id
+        $this->belongs_to('user');   // 目标 user，外键 user_id
     }
 }
 
@@ -339,9 +339,9 @@ protected function has_many($relationship_name, ?string $entity_name = null, ?st
 ```php
 class user extends entity
 {
-    public function orders()
+    public function __construct()
     {
-        return $this->has_many('orders', 'order', 'user_id');
+        $this->has_many('orders', 'order', 'user_id');
     }
 }
 
@@ -365,8 +365,8 @@ public function relationship_batch_load($relationship_name, array $from_entities
 批量加载关系防止 N+1：一次把 `$from_entities` 中所有实体的 `$relationship_name` 关系加载出来（底层 `IN` 查询）。关系未定义时抛异常。
 
 ```php
-$users = dao('user')->find_all();
-$users[0]->relationship_batch_load('orders', $users);   // 一次加载全部订单
+$users = dao('user')->find_all();                           // 返回数组 key 为实体 id
+reset($users)->relationship_batch_load('orders', $users);   // 一次加载全部订单
 ```
 
 全局版 `relationship_batch_load($entities, $relationship_chain)` 支持**链式**加载（如 `'creator.orders'` 先加载 creator 再加载 orders），见[DAO](dao.md)。

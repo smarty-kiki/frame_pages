@@ -12,7 +12,7 @@
 
 多个库位时随机选取一个连接（`array_rand`）。所有函数末尾的 `$config_key` 指定使用哪个 midwares 键（默认 `'default'`；DAO / 实体层用 `'entity'`，迁移用 `'migrate'`，见[配置](config.md)）。
 
-**绑定参数约定**：SQL 中绑定参数支持 `:name` 命名占位符；**数组值的绑定会自动展开为 `IN` 子句**，所以 `where id in :ids` + `[':ids' => ['1','2']]` 也能正确生成。另外，每条 SQL 执行前会自动加一段链路追踪注释前缀（`trace_sql_comment()`，见[链路追踪](trace.md)），便于在 MySQL 的 general_log / slow log 里把语句关联回具体请求。
+**绑定参数约定**：SQL 中绑定参数支持 `:name` 命名占位符；**数组值的绑定会自动展开为 `IN` 子句**，所以 `where id in :ids` + `[':ids' => ['1','2']]` 也能正确生成。另外，走 `_mysql_sql_binds` 的 DML（`db_query` / `db_update` / `db_insert` / `db_write` 等）执行前会自动加一段链路追踪注释前缀（`trace_sql_comment()`，见[链路追踪](trace.md)），便于在 MySQL 的 general_log / slow log 里把语句关联回具体请求；`db_structure` 的 DDL 不走该路径、不注入注释。
 
 ## 查询
 
@@ -142,13 +142,15 @@ db_force_type_write(true);   // 强制后续查询走 write
 db_transaction(closure $action, $config_key = 'default')
 ```
 
-在事务中执行闭包：闭包内所有写操作同进同退，事务期间自动强制走写库。闭包正常结束自动 `commit`；抛出异常自动 `rollback` 并重新抛出；`finally` 把强制写库开关复位为 `false`。
+在事务中执行闭包：闭包内经 `db_*`（同一 `$config_key`）执行的 SQL 同进同退，事务期间自动强制走写库。闭包正常结束自动 `commit`；抛出异常自动 `rollback` 并重新抛出；`finally` 把强制写库开关复位为 `false`。实体属性变更只是内存标记，由外层 `unit_of_work()` 在闭包返回后另行提交，**不属于这个 `db_transaction`**。
 
 ```php
 db_transaction(function () use ($order) {
     db_insert('insert into order_log (`order_id`, `status`) values (:oid, :st)', [':oid' => $order->id, ':st' => 'created']);
-    $order->status = 'paid';
 });
+
+// 实体变更交给外层 unit_of_work 提交，不要指望它与上面的 db_* SQL 同事务
+$order->status = 'paid';
 ```
 
 ## 关闭连接
@@ -309,8 +311,10 @@ $by_id = db_simple_query_indexed('user', 'id', []);
 db_simple_query_value($table, $value, array $wheres, $option_sql = '', $config_key = 'default')
 ```
 
-按条件数组查询单列单值。
+按条件数组查询单列单值。`$value` 只能是普通列名（内部会反引号包裹后拼进 SQL），聚合或表达式请改用 `db_query_value()`。
 
 ```php
-$count = db_simple_query_value('user', 'count(*)', ['age' => 18]);
+$name = db_simple_query_value('user', 'name', ['age' => 18]);
+
+$count = db_query_value('count', 'select count(*) as `count` from `user` where `age` = :age', [':age' => 18]);
 ```

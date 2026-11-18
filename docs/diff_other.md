@@ -10,7 +10,7 @@
 | 控制器 | 闭包即控制器 | Controller 类 + 方法 |
 | DI | 无，依赖显式 `include` | 服务容器自动注入 |
 | ORM | 自定义 ActiveRecord + UoW | Eloquent |
-| 配置 | PHP 数组 + 环境覆盖 | `.env` + `config/*.php` |
+| 配置 | PHP 数组 + 各环境整份配置（存在即整份替换，不合并） | `.env` + `config/*.php` |
 | 模板 | 自实现 Blade（输出 / 控制流 / 包含） | 完整 Blade + 组件系统 |
 | 类加载 | class map（`spl_autoload_register`） | Composer PSR-4 |
 | 启动方式 | Docker 一键启动 | `php artisan serve` / Sail |
@@ -18,7 +18,6 @@
 | 启动开销 | 仅 include ~10 个核心文件 | 启动数百个类，注册数十个 ServiceProvider |
 | 内存占用 | 低（无容器、无绑定、无注解缓存） | 较高（容器绑定、facade、事件监听器常驻） |
 | 请求延迟 | 毫秒级，无需路由/配置缓存预热 | 生产环境必须靠路由缓存 + 配置缓存 + Octane 优化 |
-| 类加载 | class map 直接 `include`，O(1) 查找 | Composer PSR-4，需扫描目录 / 转储 classmap |
 | 部署形态 | PHP-FPM 原生友好，无需常驻进程 | FPM 下性能一般，生产常需 Octane/Swoole 加持 |
 
 ## 对应关系
@@ -34,7 +33,7 @@ Laravel 的概念在本框架中的对应实现：
 | Eloquent Model | `entity` 基类 + `dao` 基类 |
 | 事务（DB::transaction） | `unit_of_work()` |
 | 中间件 | `interceptor/` 校验函数 + 入口唯一的 `if_verify` 闭包（见[拦截器](interceptor.md)） |
-| `.env` | `config/{env()}/{file}.php` 覆盖 |
+| `.env` | `config/{env()}/{file}.php` 整份配置（存在即整份替换） |
 | Composer autoload | `classmap.sh` 生成的 `autoload.php` |
 | `php artisan` | `php public/cli.php` |
 | Blade 布局继承（`@extends` / `@section` / `@yield`） | `@include('layout/header')` 组合 |

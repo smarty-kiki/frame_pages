@@ -23,7 +23,7 @@ class user_dao extends dao
 dao($class_name, $with_deleted = false)
 ```
 
-获取 DAO 实例的工厂函数。`$class_name` 为实体类名（内部映射到 `{实体名}_dao`，如 `'user'` → `user_dao`）；`$with_deleted = true` 时查询包含软删除记录。DAO 实例按类名单例化（`instance()` 容器），同一次请求内重复获取复用同一实例——`$with_deleted` / `set_with_deleted()` 都作用在这个共享实例上。
+获取 DAO 实例的工厂函数。`$class_name` 为实体类名（内部映射到 `{实体名}_dao`，如 `'user'` → `user_dao`）；`$with_deleted = true` 时查询包含软删除记录。DAO 实例按类名单例化（`instance()` 容器），同一次请求内重复获取复用同一实例；**每次调用 `dao()` 都会用第二个参数重置这个共享实例的 `$with_deleted` 开关**（不传即重置为 `false`）。
 
 ```php
 $user_dao = dao('user');
@@ -41,9 +41,12 @@ public function set_with_deleted($with_deleted)
 切换当前 DAO 实例是否查询软删除记录。
 
 ```php
-dao('user')->set_with_deleted(true);
-$all = dao('user')->find_all();
+$user_dao = dao('user');
+$user_dao->set_with_deleted(true);
+$all = $user_dao->find_all();
 ```
+
+注意不要写成 `dao('user')->set_with_deleted(true);` 后另起一句 `dao('user')->find_all();`——第二次 `dao()` 已把开关重置回 `false`，查询仍会过滤软删除记录。
 
 ## 查询单条
 
@@ -265,7 +268,7 @@ final public function get_db_config_key()
 final public function dump_insert_sql($entity)
 ```
 
-生成 INSERT SQL：业务字段 + 五个系统字段（`version` 入库为初始值 `+1`，即新建实体落库 `version = 1`）。
+生成 INSERT SQL：业务字段 + `id` / `version` / `create_time` / `update_time` 四个系统字段（`version` 入库为初始值 `+1`，即新建实体落库 `version = 1`）；`delete_time` 不进 INSERT，由表默认值填充为 NULL。
 
 ```php
 $sql = dao('user')->dump_insert_sql($user);

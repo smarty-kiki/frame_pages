@@ -163,4 +163,5 @@ php public/cli.php entity:restep-last-id
 - **不调用 save()**：实体修改只是标记，持久化统一由工作单元完成
 - **多条写入包在一个 `db_transaction`**：提交阶段产生的多条 SQL 同进同退，单条则直接执行
 - **`delete()` / `restore()` 只是标记**：软删除与恢复都不立即执行 SQL，提交时由工作单元生成 UPDATE（写入 / 清空 `delete_time`）
+- **尚未提交的新实体**：`delete()` 后提交走的是 INSERT（`delete_time` 不落库，落库为 NULL）；`force_delete()` 不产生任何 SQL（本来就没落库）
 - **不要嵌套**：内层 `unit_of_work` 会清空本地缓存，外层已收集的变更会丢失——一个请求只在入口包一层

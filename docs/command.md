@@ -169,7 +169,7 @@ command_read_completions(function ($buffer_info) {
 
 ## CLI 补全
 
-`after_env_start.sh` 会把 cli 补全脚本追加到 `~/.bashrc`，支持 Tab 补全命令名与 `--key` 参数（基于已注册的命令与参数定义生成）。
+`after_env_start.sh` 会把 cli 补全脚本追加到 `~/.bashrc`，支持 Tab 补全命令名（含 `group:sub` 形式的分组命令名）；不补全 `--key` 参数。
 
 ## 返回值约定
 
