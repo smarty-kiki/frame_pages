@@ -6,16 +6,18 @@
 
 | | php-vibe-coding-frame | Laravel |
 |------|------|------|
-| 路由 | 闭包直接注册在 `controller/*.php` | `routes/web.php` 指向 Controller 类方法 |
+| 路由 | 闭包直接注册在 `controller/*.php` / `controller_api/*.php` | `routes/web.php` 指向 Controller 类方法 |
 | 控制器 | 闭包即控制器 | Controller 类 + 方法 |
 | DI | 无，依赖显式 `include` | 服务容器自动注入 |
 | ORM | 自定义 ActiveRecord + UoW | Eloquent |
+| 字段加密 | Entity `$encrypted` 声明，AES-256-GCM 自动加解密 + 盲索引 / 末四位派生列（`crypt:backfill` 支持密钥轮换回填） | `encrypted` cast（盲索引 / 派生列需自行实现） |
+| 测试 | PHPUnit 基础设施（`phpunit.xml` + `tests/unit`）+ e2e 辅助入口 | 内置 PHPUnit / Pest 与完整的测试工具链 |
 | 配置 | PHP 数组 + 各环境整份配置（存在即整份替换，不合并） | `.env` + `config/*.php` |
 | 模板 | 自实现 Blade（输出 / 控制流 / 包含） | 完整 Blade + 组件系统 |
 | 类加载 | class map（`spl_autoload_register`） | Composer PSR-4 |
 | 启动方式 | Docker 一键启动 | `php artisan serve` / Sail |
 | 适用场景 | 中小型项目、快速原型、API 服务 | 大型项目、全功能 Web 应用 |
-| 启动开销 | 仅 include ~10 个核心文件 | 启动数百个类，注册数十个 ServiceProvider |
+| 启动开销 | 仅 include ~12 个核心文件 | 启动数百个类，注册数十个 ServiceProvider |
 | 内存占用 | 低（无容器、无绑定、无注解缓存） | 较高（容器绑定、facade、事件监听器常驻） |
 | 请求延迟 | 毫秒级，无需路由/配置缓存预热 | 生产环境必须靠路由缓存 + 配置缓存 + Octane 优化 |
 | 部署形态 | PHP-FPM 原生友好，无需常驻进程 | FPM 下性能一般，生产常需 Octane/Swoole 加持 |
@@ -43,13 +45,14 @@ Laravel 的概念在本框架中的对应实现：
 | `Log::info()` | `log_notice()` / `log_module()`（JSON Lines，见[日志](log.md)） |
 | `Cache::lock()` | `singly_run()` / `serially_run()`（见[锁](lock.md)） |
 | 无直接对应（靠 Telescope / 第三方包） | 内置链路追踪 `trace_*`（W3C Trace Context，日志 / SQL / 队列 / 出站请求全链路，见[链路追踪](trace.md)） |
+| `encrypted` cast（仅加密字段本身） | 字段级加密 + 盲索引 / 末四位派生列（见[字段加密与盲索引](crypt.md)） |
 | 无直接对应 | 内置 SSE 流式推送（`sse_route()` + Generator，见[SSE](sse.md)） |
 | 需第三方扩展 | 内置 ClickHouse 查询（`ch_*()`）与迁移（`clickhouse:*`，见[ClickHouse](clickhouse.md)） |
 
 ## 设计取舍
 
 - **不要的组件**：ServiceProvider、Facade、事件系统、任务调度器、重量级消息系统（自带 Beanstalkd / Kafka 两套轻量队列）、验证器（用 `otherwise` 断言代替）、迁移生成器（用 SQL 文件代替）
-- **换来什么**：一个请求只需 `include` 约 10 个核心文件，内存与延迟开销极低，代码路径全部可静态追踪
+- **换来什么**：一个请求只需 `include` 约 12 个核心文件，内存与延迟开销极低，代码路径全部可静态追踪
 - **代价**：生态与第三方包很少，复杂场景（如权限、多租户、队列调度）需要自己封装，这正是**纯函数 + 静态方法**的用武之地
 
 ## 编码约定差异

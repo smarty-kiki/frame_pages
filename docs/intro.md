@@ -12,11 +12,12 @@
 
 Vibe Coding 的核心是**从想法到代码的路径最短**——没有仪式感，没有概念包袱，所见即所得。这个框架在每个关键路径上都为此设计：
 
-- **零启动成本**：一行 `include` 注册路由，`migrate:make` 生成迁移文件、`classmap.sh` 自动生成类映射，Docker 一键启动开发环境。不需要理解 ServiceProvider、Facade、Container binding。
-- **意图即结果**：闭包返回数组就是 JSON，返回字符串就是 HTML。不需要 `response()->json()`、不需要 `view()` 包装。AI 或人——看一眼代码就知道输出是什么。
+- **零启动成本**：一行 `include` 注册路由，`classmap.sh` 自动生成类映射，Docker 一键启动开发环境。不需要理解 ServiceProvider、Facade、Container binding。
+- **意图即结果**：页面入口返回字符串就是 HTML，接口入口返回数组或实体就是 JSON。不需要 `response()->json()`、不需要手动 `json_encode()`。AI 或人——看一眼代码就知道输出是什么。
 - **没有魔法**：没有 `__call` 代理、没有 Facade 静态代理、没有注解解析。Ctrl+Click 能追到源码，grep 能找到所有引用。AI 工具的静态分析不会被框架的元编程绕晕。
 - **一个文件就是一个功能**：路由、参数校验、业务调用全在一个闭包内，不需要在 Controller → Service → Repository 的调用链中跳转。修改一个功能，改一个文件就够。
 - **自动持久化**：`unit_of_work()` 自动包裹页面与 API 入口的路由闭包，创建 Entity、赋属性即可，闭包结束自动写入数据库。不用记 `save()`、`flush()` 调用时机。心智负担趋近于零。
+- **数据安全内建**：Entity 声明 `$encrypted` 即可对字段做 AES-256-GCM 加密存储，可同时启用盲索引（HMAC-SHA256）与末四位派生列，支持等值查询、末四位查询与密钥轮换回填（见[字段加密与盲索引](crypt.md)）。
 
 简单说：**框架退后一步，让意图站到前面。**
 
@@ -32,15 +33,15 @@ Vibe Coding 的核心是**从想法到代码的路径最短**——没有仪式�
 本框架通过 `public/` 下的四个入口承接不同场景，**入口决定响应格式**：
 
 ```
-页面 → nginx / → PHP-FPM → public/index.php → bootstrap.php（加载 frame/） → 注册错误处理
+页面 → web server（nginx / Caddy）/ → PHP-FPM → public/index.php → bootstrap.php（加载 frame/） → 注册错误处理
   → 注册 if_verify（unit_of_work 包裹） → 加载 controller/ → 路由匹配 → HTML 响应
 
-api  → nginx /api/* → PHP-FPM → public/api.php → bootstrap.php（加载 frame/）+ frame/php_fpm.php
+api  → web server /api/* → PHP-FPM → public/api.php → bootstrap.php（加载 frame/）+ frame/php_fpm.php
   → 注册 if_verify（unit_of_work 包裹） → 加载 controller_api/ → 路由匹配 → JSON 响应
 
 cli  → public/cli.php → bootstrap.php（加载 frame/） → 加载 command/ → 命令匹配
 
-sse  → nginx /sse/* → PHP-FPM → public/sse.php → bootstrap.php（加载 frame/）+ frame/sse.php
+sse  → web server /sse/* → PHP-FPM → public/sse.php → bootstrap.php（加载 frame/）+ frame/sse.php
   → 加载 controller_sse/ → 每请求处理一个流
 ```
 
@@ -56,12 +57,12 @@ sse  → nginx /sse/* → PHP-FPM → public/sse.php → bootstrap.php（加载 
 
 ```bash
 git clone git@github.com:smarty-kiki/php-vibe-coding-frame.git my-project && cd my-project
-sh project/tool/start_development_server.sh   # 需要 Docker + 输入 sudo 密码
+sh project/tool/start_development_server.sh   # 需要 Docker
 ```
 
-打开浏览器访问 `http://localhost`，看到 "hello world" 页面。
+打开浏览器访问 `http://127.0.0.1/`，看到 "hello world" 页面。
 
-> 映射了 80、3306、12345、12346 端口，若端口冲突可修改 `project/tool/start_development_server.sh`。
+> 默认映射 80（HTTP）、3306（MySQL）、12345（chrome_do_action）、12346（call-claude 服务端）端口，可用环境变量 `HTTP_PORT`、`MYSQL_PORT`、`CHROME_DO_ACTION_PORT`、`CHROME_CALL_YOUR_CLAUDE_CODE_PORT` 覆盖，传 `0` 表示不映射该端口（例如 `HTTP_PORT=8001 MYSQL_PORT=0 sh project/tool/start_development_server.sh`）；`HTTP_PORT` 同时以同名环境变量传入容器。
 
 本机要跑自动化测试（Playwright / Chromium / 前端覆盖率）：
 
@@ -70,6 +71,8 @@ sh project/tool/start_test_server.sh   # 测试 harness 容器，8080 为测试�
 ```
 
 > 容器内是开发配置（`ENV=development`），80、3306 与开发容器相同，两个容器不能同时启动。它只用于在本机跑自动化测试，与下面 `config/test` 的独立测试服务器不是一回事。
+
+单元测试使用 PHPUnit：`phpunit.xml` 定义 `unit` 测试套件（`tests/unit/`），在装有 PHPUnit 的开发容器 / 测试 harness 里于项目根目录执行 `phpunit` 即可，详见[测试](testing.md)。
 
 需要一套独立的测试环境（自己的库、日志目录与队列 worker）：测试环境是**独立服务器**（与生产同构，域名 + TLS），应用侧配置在 `config/test/`，部署侧配置与脚本在 `project/config/test/`、`project/tool/test/`；发布完成后调用 `project/tool/test/after_push.sh`。详见[环境](environment.md)。
 
@@ -83,16 +86,17 @@ sh project/tool/start_test_server.sh   # 测试 harness 容器，8080 为测试�
 │   ├── api.php              # API 入口（JSON）
 │   ├── cli.php              # CLI 入口
 │   └── sse.php              # SSE 入口
-├── frame/                   # 框架核心库（ORM、DB、Cache、锁、ClickHouse、Queue、Blade、SSE、日志、链路追踪）
+├── frame/                   # 框架核心库（ORM、DB、Cache、锁、ClickHouse、Queue、Blade、SSE、日志、链路追踪、字段加密）
 ├── controller/              # 页面路由定义（闭包，只返回 HTML）
 ├── controller_api/          # API 路由定义（闭包，路由以 /api/ 开头，只返回 JSON）
 ├── controller_sse/          # SSE 流式业务逻辑
 ├── domain/                  # 领域层（Entity + DAO + Knowledge）
 ├── config/                  # PHP 配置数组 + 各环境整份配置（存在即整份替换，不合并）
-├── command/                 # CLI 命令（migrate、clickhouse 迁移、queue、entity）
+├── command/                 # CLI 命令（migrate、clickhouse 迁移、queue、entity、crypt）
 ├── view/                    # Blade 模板
 ├── interceptor/             # 拦截器（请求前置/后置逻辑）
 ├── util/                    # 工具类（外部能力封装：支付、短信、OSS）
+├── tests/                   # PHPUnit 单元测试（unit/）与黑盒测试辅助入口（e2e/）
 └── project/                 # 部署配置与工具脚本
 ```
 

@@ -17,16 +17,26 @@
 在项目根目录执行环境启动脚本：
 
 ```bash
-sh project/tool/start_development_server.sh   # 需要 Docker + 输入 sudo 密码
+sh project/tool/start_development_server.sh   # 需要 Docker
 ```
 
-该脚本会拉取开发环境镜像 `registry.cn-shenzhen.aliyuncs.com/smarty/harness_engineering_php_env`，启动容器并映射 `80`、`3306`、`12345`、`12346` 端口，把项目挂载到容器内的 `/var/www/php-vibe-coding-frame`，设置 `ENV=development`、`PRJ_HOME`、`TIMEZONE` 环境变量，并在容器启动前后分别执行 `before_env_start.sh` 与 `after_env_start.sh`。同时把宿主 `~/.claude` 挂到 `/root/.claude` 并用 `CLAUDE_CONFIG_DIR` 指向它（会话历史、备份与宿主共用；不要单文件挂载 `~/.claude.json`，会与宿主互写打架）。
+该脚本会拉取开发环境镜像 `registry.cn-shenzhen.aliyuncs.com/smarty/harness_engineering_php_env`，启动容器并默认映射 `80`、`3306`、`12345`、`12346` 四个端口，把项目挂载到容器内的 `/var/www/php-vibe-coding-frame`，设置 `ENV=development`、`PRJ_HOME`、`TIMEZONE` 环境变量，并在容器启动前后分别执行 `before_env_start.sh` 与 `after_env_start.sh`。同时把宿主 `~/.claude` 挂到 `/root/.claude` 并用 `CLAUDE_CONFIG_DIR` 指向它（会话历史、备份与宿主共用；不要单文件挂载 `~/.claude.json`，会与宿主互写打架）。
+
+端口映射可用环境变量覆盖：`HTTP_PORT`（默认 80）、`MYSQL_PORT`（默认 3306）、`CHROME_DO_ACTION_PORT`（默认 12345）、`CHROME_CALL_YOUR_CLAUDE_CODE_PORT`（默认 12346）；传 `0` 表示不映射该端口（如本机已有 MySQL），非数字取值直接报错退出。`HTTP_PORT` 同时以同名环境变量传入容器：
+
+```bash
+HTTP_PORT=8001 MYSQL_PORT=0 sh project/tool/start_development_server.sh
+```
 
 启动完成后：
 
-- 打开浏览器访问 `http://127.0.0.1/` 可以看到 "hello world" 页面
+- 打开浏览器访问 `http://127.0.0.1/`（或 `http://127.0.0.1:<HTTP_PORT>/`）可以看到 "hello world" 页面
 - `3306` 端口已映射到开发机，可直接用客户端工具连接 `127.0.0.1:3306` 操作数据库（账号 `default` / 密码 `password`）
 - 需要从外部再次进入容器可使用 `docker exec -ti <容器名> /bin/bash`
+
+### 在开发容器内用 AI 编码（SKILL.md）
+
+项目根目录的 `SKILL.md` 定义了 `dev-container-coding` 协作规范：读代码可以直接读本地文件；修改项目里的任何文件（代码、配置、迁移 SQL、视图、文档）必须交给 Docker 开发容器内的 Claude Code 执行。宿主机通过 `call-claude` CLI 向容器内的 call-claude 服务端（默认 `ws://127.0.0.1:12346`）提交自包含的任务描述，容器内的 Claude Code 改完代码后自行测试并提交，改动通过挂载目录立刻反映到本地。
 
 ### 环境初始化
 
@@ -44,6 +54,15 @@ sh project/tool/start_development_server.sh   # 需要 Docker + 输入 sudo 密�
 - 容器内仍是**开发配置**：`ENV=development`，执行 development 的启动钩子
 - `80`、`3306` 与开发容器使用相同映射，两个容器不能同时启动（要同时跑需自行改端口和容器名）
 - 它只用于在本机跑自动化测试，和下面 `config/test` 的独立测试服务器不是一回事
+
+## 测试
+
+项目内置 PHPUnit 单元测试基础设施（见[测试](testing.md)）：
+
+- `phpunit.xml` 定义 `unit` 测试套件（`tests/unit/*Test.php`，引导 `tests/unit/bootstrap.php`，`ENV` 默认 `development`）
+- 在装有 PHPUnit 的开发容器 / 本机测试 harness 里，于项目根目录执行 `phpunit` 即可运行
+- 测试覆盖实体生命周期、DAO 查询口径、工作单元行为（含嵌套防护、跨库不匹配、乐观锁）、字段加密与框架基础函数；`DemoTestCase` 的 `tearDown()` 通过 `entity + unit_of_work` 物理清理造出的数据
+- `tests/e2e/entity_demo_write.php` 是黑盒测试辅助入口：通过 `entity + unit_of_work` 创建 / 物理删除 demo 记录，输出 JSON
 
 ## 测试环境
 
@@ -88,7 +107,7 @@ project/tool/test/after_push.sh                    // 测试部署：建日志�
 
 ### naming_project.sh
 
-一键重命名项目：重命名 nginx/supervisor/caddy 配置文件，`sed` 替换所有脚本、README、全部 CLAUDE.md 中的 `php-vibe-coding-frame` 占位符。通常用于拉取框架项目后快速修改项目名称。
+一键重命名项目：重命名 nginx/supervisor/caddy 配置文件，`sed` 替换所有脚本、README、SKILL.md、全部 CLAUDE.md 中的 `php-vibe-coding-frame` 占位符。通常用于拉取框架项目后快速修改项目名称。
 
 ### clickhouse_migrate.sh
 

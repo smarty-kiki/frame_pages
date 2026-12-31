@@ -4,7 +4,7 @@
 
 ## 五个系统字段
 
-每张表都必须包含以下五个系统字段（由 `migrate:make` 自动生成，见[迁移](migrate.md)）：
+每张表都必须包含以下五个系统字段（见[迁移](migrate.md)）：
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -74,7 +74,7 @@ final public function just_new()
 final public function just_updated()
 ```
 
-查询实体的持久化状态：`just_new()` 返回 `version` 是否仍为初始值 `0`（新建、尚未入库）；`just_updated()` 返回 `attributes`（内存当前值）与 `structs`（数据库快照，新实体为声明默认值）是否不一致——不一致说明有未提交变更，`unit_of_work` 据此生成 UPDATE。
+查询实体的持久化状态：`just_new()` 返回 `version` 是否仍为初始值 `0`（新建、尚未入库）；`just_updated()` 返回 `attributes`（内存当前值）与 `structs`（数据库快照，新实体为声明默认值）是否不一致，或加密字段被 `refresh_encrypted_fields()` 标记为待重写——为真说明有未提交变更，`unit_of_work` 据此生成 UPDATE。
 
 ```php
 if ($user->just_new()) {
@@ -192,6 +192,39 @@ final public function get_dao()
 $dao = $user->get_dao();
 ```
 
+## 加密存储字段
+
+实体可声明 `public $encrypted` 启用**字段级加密**（AES-256-GCM）：写入 SQL（INSERT / UPDATE）时自动加密，从数据库行还原实体时自动解密，**内存里始终是明文**，访问器、`jsonSerialize()` 与业务代码都不用改。
+
+```php
+class user extends entity
+{
+    public $structs = [
+        'id_card'         => '',
+        'identity_number' => '',
+    ];
+
+    // 只加密
+    public $encrypted = ['id_card'];
+
+    // 加密 + 盲索引（等值查询）+ 末四位派生列（可选，按需声明）
+    // public $encrypted = [
+    //     'identity_number' => [
+    //         'blind_index' => 'identity_number_bidx',   // 写 true 默认列名 {field}_blind_index
+    //         'last4'       => true,                       // 写 true 默认列名 {field}_last4
+    //     ],
+    // ];
+}
+```
+
+- `null` 不加密（继续存 `NULL`，派生列也存 `NULL`），空字符串也会加密
+- 盲索引列（HMAC-SHA256 hex，`varchar(64)`）与末四位列（`varchar(4)`）由框架在 INSERT / UPDATE 时自动写入、读取时自动从实体属性中剥离——不要写进 `$structs` 当业务字段，也不要手动维护；迁移时都要建索引
+- 加密字段列按**密文长度**定义（`text` / `mediumtext`），估算用 `crypt_ciphertext_length()`
+- 加密字段不能直接用于等值 / `IN` / `LIKE` 条件（`find_by_column` / `find_all_by_column` / 按列分页会抛 `CRYPT_QUERY_UNSUPPORTED`），`is null` 条件可用；等值查询改用盲索引、末四位查询改用末四位列（见 [DAO](dao.md)）
+- 密钥在 `config/{env}/crypt.php`；密钥轮换或新增派生列后用 `php public/cli.php crypt:backfill --entity=实体名` 回填历史数据
+
+完整说明（声明写法、密钥配置与轮换、函数与错误码）见[字段加密与盲索引](crypt.md)。
+
 ## 序列化
 
 ### jsonSerialize
@@ -246,7 +279,7 @@ echo $user->name;        // 业务字段
 $orders = $user->orders; // 懒加载关系
 ```
 
-读取未在 `$structs` 中声明的字段会触发 PHP 未定义索引警告（在入口的错误处理器下会被转成异常）。
+读取未在 `$structs` 中声明（且不是已加载关系、懒加载关系或访问器）的字段会抛 `ENTITY_DEFAULT_ERROR`（消息 `entity [实体] has no attribute [字段]`），避免拼错字段名后静默拿到 `null`；`null_entity` 例外，读取任意属性返回新的 `null_entity`。
 
 ### __set
 
@@ -264,7 +297,7 @@ $user->name = '李四';       // 业务字段
 $user->creator = $admin;    // 关系属性 → 自动维护外键
 ```
 
-业务字段必须先在 `$structs` 中声明——向未声明的属性赋值会被**静默忽略**。
+业务字段必须先在 `$structs` 中声明——向未声明的属性赋值会抛 `ENTITY_DEFAULT_ERROR`；`null_entity` 吸收所有赋值，保持空对象模式。
 
 ### __unset
 

@@ -38,9 +38,9 @@ unit_of_work(Closure $action)
 
 在单个工作单元中执行闭包：
 
-1. 开始时清空本地缓存、清理钩子
+1. 嵌套检测：同一进程内已处于工作单元中时直接抛 `UNITOFWORK_NESTED`（检测发生在清空本地缓存之前，外层已收集的实体不受影响）；通过后清空本地缓存、清理钩子
 2. 执行闭包并收集期间产生的全部实体变更（闭包抛异常时清空缓存后原样重抛）
-3. 闭包正常结束 → 逐个实体判定变更类型：新建 → INSERT、修改 / 软删除 / 恢复软删除 → UPDATE、物理删除 → DELETE；SQL 顺序即缓存条目顺序
+3. 闭包正常结束 → 依次检查每个实体的 DAO 配置键必须等于当前目标库（`unit_of_work_db_config_key()`），不一致直接抛 `UNITOFWORK_DB_CONFIG_MISMATCH`（整批不提交）；再逐个实体判定变更类型：新建 → INSERT、修改 / 软删除 / 恢复软删除 → UPDATE、物理删除 → DELETE；SQL 顺序即缓存条目顺序
 4. 多条写入包在一个 `db_transaction` 中执行（单条则直接执行）；每条写入要求受影响行数为 1，否则抛 `UNITOFWORK_DEFAULT_ERROR`（消息 `data in unit of work is expired`）并整批回滚
 5. 成功 → 调用 `if_unit_of_work_executed` 钩子；异常 → 调用 `if_unit_of_work_disturbed` 钩子后重抛
 
@@ -52,7 +52,7 @@ $result = unit_of_work(function () {
 });
 ```
 
-> **不要嵌套调用**：内层 `unit_of_work` 在开始与结束时都会清空本地缓存，外层已收集的实体变更会随之丢失。一个请求只包一层——入口已经包好了。
+> **不要嵌套调用**：同一进程内再次进入 `unit_of_work()` 会在入口直接抛 `UNITOFWORK_NESTED`——页面 / 接口入口已自动包裹，路由闭包及其调用链中不要手动再包；CLI / SSE / 队列任务只在最外层包一次。
 
 ### if_unit_of_work_executed
 
@@ -104,7 +104,7 @@ unit_of_work_db_config_key(?string $config_key = null)
 
 工作单元数据库配置键的 getter / setter。无参调用返回当前配置键（默认 `'entity'`，与 [DAO](dao.md) 的 `$db_config_key` 对齐）；传入 `$config_key` 设置并返回。
 
-它决定**哪些实体会被持久化**：提交时只写入 DAO 配置键与该值一致的实体（`$dao->get_db_config_key() === $config_key`），不一致的**直接跳过**（既不写入也不报错）；用于跨库场景下把不同库的实体分组提交。
+它决定**工作单元提交的目标库**：提交时每个实体的 DAO 配置键都必须与该值一致（`$dao->get_db_config_key() === $config_key`），混入其他库的实体直接抛 `UNITOFWORK_DB_CONFIG_MISMATCH`（消息含实体类名、实体所属库与当前目标库，整批不提交）；用于跨库场景下按库分组提交——把某个库的实体操作放进 `unit_of_work_db_config_key('order_db')` 切换后的工作单元里。
 
 ```php
 unit_of_work_db_config_key('order_db');
@@ -164,4 +164,5 @@ php public/cli.php entity:restep-last-id
 - **多条写入包在一个 `db_transaction`**：提交阶段产生的多条 SQL 同进同退，单条则直接执行
 - **`delete()` / `restore()` 只是标记**：软删除与恢复都不立即执行 SQL，提交时由工作单元生成 UPDATE（写入 / 清空 `delete_time`）
 - **尚未提交的新实体**：`delete()` 后提交走的是 INSERT（`delete_time` 不落库，落库为 NULL）；`force_delete()` 不产生任何 SQL（本来就没落库）
-- **不要嵌套**：内层 `unit_of_work` 会清空本地缓存，外层已收集的变更会丢失——一个请求只在入口包一层
+- **不要嵌套**：同一进程内再次进入直接抛 `UNITOFWORK_NESTED`——页面 / 接口入口已自动包裹，路由闭包及其调用链中不要再手动包，CLI / SSE / 队列任务只在最外层包一次
+- **跨库实体必须分组**：一个工作单元只提交 `unit_of_work_db_config_key()` 对应库的实体，混入其他库的实体直接抛 `UNITOFWORK_DB_CONFIG_MISMATCH`

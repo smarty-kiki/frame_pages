@@ -1,3 +1,5 @@
+- <a href="index.html" class="back-home">← 返回官网首页</a>
+
 - 入门指南
 
   - [介绍](intro.md)
@@ -21,6 +23,7 @@
   - [DAO](dao.md)
   - [数据库](database.md)
   - [工作单元](unitofwork.md)
+  - [字段加密与盲索引](crypt.md)
   - [迁移](migrate.md)
   - [ClickHouse](clickhouse.md)
 
@@ -36,7 +39,8 @@
   - [命令行](command.md)
   - [SSE 流式服务](sse.md)
 
-- 其他
+- 工程与对比
 
+  - [测试](testing.md)
   - [辅助函数](function.md)
   - [与 Laravel 的差异](diff_other.md)

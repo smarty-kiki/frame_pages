@@ -91,11 +91,7 @@ sh project/tool/classmap.sh domain
 
 ## 3. 创建数据库表
 
-```bash
-php public/cli.php migrate:make --name=create_user_table
-```
-
-自动生成的 SQL 文件为 `command/migration/sql/` 下带时间戳前缀的文件（如 `2026_08_19_10_30_00_create_user_table.sql`），内容：
+在 `command/migration/sql/` 下直接创建迁移文件，文件名格式 `YYYY_mm_dd_HH_MM_SS_描述.sql`（时分秒写当前实际时间，全部下划线分隔，描述用英文蛇形小写），例如 `2026_08_19_10_30_00_create_user_table.sql`，内容：
 
 ```sql
 # up
@@ -113,11 +109,14 @@ create table `user` (
 drop table `user`;
 ```
 
-执行迁移：
+执行迁移（新环境第一次先跑 `migrate:install` 初始化迁移记录表；开发容器启动钩子已自动执行过）：
 
 ```bash
+php public/cli.php migrate:install   # 新环境首次
 php public/cli.php migrate
 ```
+
+迁移文件格式与全部迁移命令见[迁移](migrate.md)。
 
 ## 4. 渲染页面
 

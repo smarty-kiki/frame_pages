@@ -227,6 +227,24 @@ return [
 
 `migrate` 库位给 `clickhouse:*` 迁移命令用；测试与生产的 `config/{env}/clickhouse.php` 是整份配置，`database` 为带项目名的 `php-vibe-coding-frame`。见 [ClickHouse](clickhouse.md)。
 
+### config/crypt.php
+
+字段级加密与盲索引的密钥配置（见[字段加密与盲索引](crypt.md)）：
+
+```php
+return [
+    'current_key_id' => 'v1',   // 当前写入使用的 key id
+    'keys' => [
+        'v1' => 'base64:<32 字节密钥的 base64>',
+    ],
+];
+```
+
+- 基础文件 `config/crypt.php` 保持空密钥（`current_key_id` 与 `keys` 为空）：没配真实密钥时调用加密能力直接抛 `CRYPT_KEY_MISSING`，不会静默使用仓库里的默认密钥
+- 开发与测试环境在 `config/development/crypt.php`、`config/test/crypt.php` 各自提供本地密钥（仅用于本地 / 测试，禁止用于生产）
+- 生产环境必须在 `config/production/crypt.php` 自行配置独立密钥（不入版本库）；该文件默认不存在，需要部署时自行创建
+- 密钥为 32 字节随机值（base64，可带 `base64:` 前缀）；轮换时在 `keys` 中新增 key id 并把 `current_key_id` 指向新值，旧 key 保留，跑 `php public/cli.php crypt:backfill --entity=实体名` 回填后再删除旧 key
+
 ### config/blade.php
 
 ```php

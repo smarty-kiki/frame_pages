@@ -23,7 +23,7 @@ class user_dao extends dao
 dao($class_name, $with_deleted = false)
 ```
 
-获取 DAO 实例的工厂函数。`$class_name` 为实体类名（内部映射到 `{实体名}_dao`，如 `'user'` → `user_dao`）；`$with_deleted = true` 时查询包含软删除记录。DAO 实例按类名单例化（`instance()` 容器），同一次请求内重复获取复用同一实例；**每次调用 `dao()` 都会用第二个参数重置这个共享实例的 `$with_deleted` 开关**（不传即重置为 `false`）。
+获取 DAO 实例的工厂函数。`$class_name` 为实体类名（内部映射到 `{实体名}_dao`，如 `'user'` → `user_dao`）；`$with_deleted = true` 时查询包含软删除记录。DAO 实例按 `(class_name, with_deleted)` **分别缓存**：`dao('user')` 与 `dao('user', true)` 各自持有独立实例，同一组合重复调用复用同一实例，交错调用不会改变已取得实例的过滤行为（`$with_deleted` 归一化为布尔值）。
 
 ```php
 $user_dao = dao('user');
@@ -38,15 +38,13 @@ $all      = dao('user', true)->find_all();   // 含软删除
 public function set_with_deleted($with_deleted)
 ```
 
-切换当前 DAO 实例是否查询软删除记录。
+切换当前 DAO 实例是否查询软删除记录。只影响这一实例（即 `(class_name, with_deleted)` 对应的缓存实例），切换后通过同一组合取到的仍是这个实例；需要临时包含软删除记录时，优先直接用 `dao('user', true)`——它与默认实例互不影响。
 
 ```php
 $user_dao = dao('user');
 $user_dao->set_with_deleted(true);
 $all = $user_dao->find_all();
 ```
-
-注意不要写成 `dao('user')->set_with_deleted(true);` 后另起一句 `dao('user')->find_all();`——第二次 `dao()` 已把开关重置回 `false`，查询仍会过滤软删除记录。
 
 ## 查询单条
 
@@ -75,6 +73,56 @@ find_by_column(array $columns)
 
 ```php
 $user = dao('user')->find_by_column(['name' => '张三']);
+```
+
+> 加密字段（实体 `$encrypted` 声明的字段）不能直接作为条件：`find_by_column` / `find_all_by_column` / 按列分页遇到会抛 `CRYPT_QUERY_UNSUPPORTED`（`is null` 条件可用）；等值查询改用 `find_by_blind_index()`，末四位查询改用 `find_by_last4()`（见下文与[字段加密与盲索引](crypt.md)）。自定义 `find_by_condition()` / 原生 SQL 不会被自动拦截，需要自己避开加密字段。
+
+### find_by_blind_index
+
+```php
+find_by_blind_index($field, $value)
+```
+
+按**盲索引**列查询单条。`$field` 传实体 `$encrypted` 中声明的加密字段名，`$value` 传明文；框架用 `config/{env}/crypt.php` 里所有 key id 生成候选 token 做 `IN` 查询（密钥轮换期间新旧数据都能查到）。字段未声明为加密字段抛 `CRYPT_FIELD_NOT_ENCRYPTED`，未声明 `blind_index` 抛 `CRYPT_BLIND_INDEX_MISSING`。默认过滤软删除，可用 `dao('user', true)` 包含软删除记录。
+
+```php
+$user = dao('user')->find_by_blind_index('identity_number', '440101199001011234');
+```
+
+### find_all_by_blind_index
+
+```php
+find_all_by_blind_index($field, $value)
+```
+
+按盲索引查多条，返回以实体 id 为键的实体数组；口径同 `find_by_blind_index()`。
+
+```php
+$users = dao('user')->find_all_by_blind_index('identity_number', $identity_number);
+```
+
+### find_by_last4
+
+```php
+find_by_last4($field, $last4)
+```
+
+按**末四位派生列**查询单条。`$field` 传加密字段名，`$last4` 传末尾 1~4 位后缀原文；字段未声明 `last4` 抛 `CRYPT_LAST4_MISSING`，`$last4` 非标量抛 `CRYPT_QUERY_VALUE_INVALID`。
+
+```php
+$user = dao('user')->find_by_last4('identity_number', '1234');
+```
+
+### find_all_by_last4
+
+```php
+find_all_by_last4($field, $last4)
+```
+
+按末四位派生列查多条，返回以实体 id 为键的实体数组；口径同 `find_by_last4()`。
+
+```php
+$users = dao('user')->find_all_by_last4('identity_number', '1234');
 ```
 
 ### find_by_condition
@@ -142,6 +190,18 @@ find_all_order_by_id_desc()
 
 ```php
 $users = dao('user')->find_all_order_by_id_desc();
+```
+
+### find_all_by_id_greater_than
+
+```php
+find_all_by_id_greater_than($last_id, $limit = 200)
+```
+
+按 `id` 升序分批取下一批（`id > $last_id`，最多 `$limit` 条，默认 200），返回以实体 id 为键的实体数组；是否包含软删除由 DAO 的 `with_deleted` 决定。供回填 / 批处理命令（如 `crypt:backfill`）循环游标使用。
+
+```php
+$entities = dao('user', true)->find_all_by_id_greater_than($last_id, 200);
 ```
 
 ### find_all_by_column

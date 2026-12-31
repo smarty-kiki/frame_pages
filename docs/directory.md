@@ -4,12 +4,15 @@
 
 ```
 php-vibe-coding-frame/
-├── bootstrap.php            # 公共引导：定义常量、include 11 个 frame 核心文件（队列实现二选一）、注册 config 目录、加载 util/domain/queue_job
+├── bootstrap.php            # 公共引导：定义常量、include 12 个 frame 核心文件（队列实现二选一）、注册 config 目录、加载 util/domain/queue_job
 ├── CLAUDE.md                # 根级 AI 编码约定
+├── SKILL.md                 # 项目级技能：开发容器内协同编码（dev-container-coding）
+├── phpunit.xml              # PHPUnit 配置（unit 测试套件，引导 tests/unit/bootstrap.php）
 ├── LICENSE                  # MIT（版权 2026）
 ├── README.md                # 项目介绍 / 快速上手 / 设计理念
 ├── frame/                   # ★框架核心库（只读，禁止修改）
 │   ├── base_function.php    # 数组/字符串/配置/HTTP/日期/单例工具函数
+│   ├── crypt.php            # 字段级加密（AES-256-GCM）+ 盲索引 / 末四位派生值
 │   ├── orm_entity.php       # entity 基类 + null_entity + 关系体系 + dao 基类 + 本地缓存
 │   ├── otherwise.php        # 断言与业务异常
 │   ├── database_mysql.php   # PDO 连接池、读写分离、事务、simple 系列
@@ -25,7 +28,7 @@ php-vibe-coding-frame/
 │   ├── view_blade.php       # 轻量 Blade 引擎
 │   ├── cli_command.php      # CLI 命令注册与参数解析
 │   ├── sse.php              # SSE 流式服务
-│   └── CLAUDE.md            # frame/ 目录文档（API 速查表）
+│   └── CLAUDE.md            # frame/ 目录文档（文件索引与实现细节）
 ├── config/                  # PHP 数组配置 + 各环境整份配置（存在即整份替换，不合并）
 │   ├── mysql.php            # MySQL（migrate / entity / default 三个库位）
 │   ├── redis.php            # Redis（default / idgenter / lock 三个库位）
@@ -33,18 +36,19 @@ php-vibe-coding-frame/
 │   ├── kafka.php            # Kafka 连接（brokers / flush 超时）
 │   ├── queue.php            # 队列 tube/topic 映射与消费参数
 │   ├── clickhouse.php       # ClickHouse（default / migrate 两个库位）
+│   ├── crypt.php            # 字段加密密钥（基础文件为空密钥，各环境自行配置）
 │   ├── blade.php            # Blade 编译路径
 │   ├── log.php              # 日志路径 + service 名
 │   ├── error_code.php       # 业务错误码文案
-│   ├── development/         # ENV=development 整份配置（mysql 连接、blade compiled_cache=false）
-│   ├── test/                # ENV=test 整份配置（mysql/clickhouse/queue/log/blade，独立实例）
-│   └── production/          # ENV=production 整份配置（默认）
-├── public/                  # Web 根目录（nginx root）
+│   ├── development/         # ENV=development 整份配置（mysql 连接、blade compiled_cache=false、本地 crypt 密钥）
+│   ├── test/                # ENV=test 整份配置（mysql/clickhouse/queue/log/blade/crypt，独立实例）
+│   └── production/          # ENV=production 整份配置（默认；生产 crypt.php 需自行配置，不入版本库）
+├── public/                  # Web 根目录（nginx root / Caddy root）
 │   ├── index.php            # 页面入口（HTML）
 │   ├── api.php              # API 入口（JSON）
 │   ├── cli.php              # CLI 入口
 │   ├── sse.php              # SSE 入口
-│   └── assets/              # css/js/img 静态资源（nginx 直接返回，缓存 30 天）
+│   └── assets/              # css/js/img 静态资源（nginx/Caddy 直接返回，缓存 30 天）
 ├── controller/              # 页面路由（闭包，返回 HTML 字符串）
 │   └── base.php             # 首页 /health_check
 ├── controller_api/          # API 路由（闭包，路由以 /api/ 开头，返回 JSON）
@@ -58,9 +62,10 @@ php-vibe-coding-frame/
 │   ├── autoload.php         # classmap（spl_autoload_register）
 │   └── load.php             # 入口
 ├── command/                 # CLI 命令
+│   ├── crypt.php            # crypt:backfill
 │   ├── entity.php           # entity:restep-last-id
 │   ├── migration/
-│   │   ├── migrate.php      # MySQL 迁移命令（8 个）
+│   │   ├── migrate.php      # MySQL 迁移命令（7 个）
 │   │   ├── migrate_clickhouse.php  # ClickHouse 分析库迁移命令
 │   │   ├── sql/             # 迁移 SQL 文件 + merged/ 归档
 │   │   └── clickhouse_sql/  # ClickHouse 迁移 SQL 文件
@@ -77,6 +82,9 @@ php-vibe-coding-frame/
 ├── util/                    # 外部能力封装（支付/短信/OSS，纯函数 + classmap）
 │   ├── load.php
 │   └── autoload.php
+├── tests/                   # 测试
+│   ├── unit/                # PHPUnit 单元测试（bootstrap.php、DemoTestCase 与各测试文件）
+│   └── e2e/                 # 黑盒测试辅助入口（entity_demo_write.php）
 └── project/                 # 部署配置与工具脚本
     ├── config/              # 各环境的 nginx、caddy、supervisor、php_fpm_pool、bash 配置
     │   ├── development/     # 开发环境（nginx、supervisor + queue_job_watch、SSE pool、bash 补全）

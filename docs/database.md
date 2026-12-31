@@ -14,6 +14,8 @@
 
 **绑定参数约定**：SQL 中绑定参数支持 `:name` 命名占位符；**数组值的绑定会自动展开为 `IN` 子句**，所以 `where id in :ids` + `[':ids' => ['1','2']]` 也能正确生成。另外，走 `_mysql_sql_binds` 的 DML（`db_query` / `db_update` / `db_insert` / `db_write` 等）执行前会自动加一段链路追踪注释前缀（`trace_sql_comment()`，见[链路追踪](trace.md)），便于在 MySQL 的 general_log / slow log 里把语句关联回具体请求；`db_structure` 的 DDL 不走该路径、不注入注释。
 
+> 实体 `$encrypted` 声明的加密字段只在 Entity / DAO 的 SQL 边界自动加解密与维护派生列：`db_*` 直连读写、导入脚本不经过加解密（见[字段加密与盲索引](crypt.md)）。
+
 ## 查询
 
 ### db_query

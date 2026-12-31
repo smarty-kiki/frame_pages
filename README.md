@@ -1,6 +1,9 @@
 # frame_pages
 
-此项目是核心库 [frame](https://github.com/smarty-kiki/frame_pages) 的在线文档源码
+`php-vibe-coding-frame`（[核心库](https://github.com/smarty-kiki/php-vibe-coding-frame)）的官方网站与在线文档源码，由 docsify 托管在 [php-frame.cn](https://php-frame.cn/)。
+
+- `docs/index.html`：官网首页（产品介绍、核心优势、框架对比、架构与快速开始），样式在 `docs/landing.css`，脚本在 `docs/landing.js`
+- `docs/docs.html`：文档中心（docsify 应用），读取 `docs/` 下的 Markdown 文档与 `docs/sidebar.md`
 
 如果需要本地编程，请确保本地安装了 `node` 和 `npm`，在本地执行如下命令安装 `docsify`
 
@@ -13,6 +16,11 @@ npm i docsify-cli -g
 ```shell
 docsify serve docs
 ```
+
+- 官网首页：`http://localhost:3000/`
+- 文档中心：`http://localhost:3000/docs.html#/intro`
+
+新增或调整文档后，同步更新 `docs/sidebar.md`；文档中的链接使用相对路径（如 `entity.md`），docsify 会转换为站内路由。
 
 
 ## 维护者原则

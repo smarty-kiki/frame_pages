@@ -1,63 +1,623 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <title>php-vibe-coding-frame</title>
+  <title>php-vibe-coding-frame — 为 Vibe Coding 而生的 PHP 框架</title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-  <meta name="keywords" content="php,frame,mvc,php-fpm,orm,unit-of-work,queue,cache,database,migration,blade,redis,beanstalkd">
-  <meta name="description" content="一个专为 PHP-FPM 快速开发设计、对 Vibe Coding 友好的单层 MVC PHP 框架">
-  <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-  <link rel="stylesheet" href="//unpkg.com/docsify/lib/themes/vue.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="keywords" content="php,php 框架,php-fpm,vibe coding,mvc,orm,unit of work,queue,cache,database,migration,blade,redis,beanstalkd,kafka,clickhouse,sse">
+  <meta name="description" content="php-vibe-coding-frame 是一个专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架：路由即闭包，控制器即函数，无 DI 容器、无注解、无 Composer autoload；内置工作单元、队列、缓存、分布式锁、链路追踪、SSE、ClickHouse 与字段级加密，对 Vibe Coding 友好。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="php-vibe-coding-frame — 为 Vibe Coding 而生的 PHP 框架">
+  <meta property="og:description" content="框架退后一步，让意图站到前面。专为 PHP-FPM 设计的单层 MVC PHP 框架。">
+  <meta property="og:url" content="https://php-frame.cn/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="landing.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-  <div id="app"></div>
-  <script>
-    window.$docsify = {
-        name: 'php-vibe-coding-frame',
-        search: {
-            maxAge: 86400000,
-            paths: 'auto',
-            placeholder: '这里搜索',
-            noData: '没有相关结果',
-            depth: 4,
-            hideOtherSidebarContent: true,
-        },
-        copyCode: {
-            buttonText : '点击复制',
-            errorText  : '有 bug',
-            successText: '已复制'
-        },
-        repo: 'http://github.com/smarty-kiki/php-vibe-coding-frame',
-        notFoundPage: '404.md',
-        coverpage: 'coverpage.md',
-        loadSidebar: 'sidebar.md',
-        homepage: 'intro.md',
-        mergeNavbar: true,
-        subMaxLevel: 4,
-        plugins: [
-            function(hook) {
-                var footer = [
-                    '<footer style="text-align: center;">',
-                    '<span><a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank">粤ICP备18019973号</a></span>',
-                    '</footer>'
-                ].join('');
 
-                hook.afterEach(function(html) {
-                    return html + footer;
-                });
-            }
-        ]
-    }
-  </script>
-  <script src="//unpkg.com/docsify/lib/docsify.min.js"></script>
-  <script src="//unpkg.com/prismjs/components/prism-php.min.js"></script>
-  <script src="//unpkg.com/prismjs/components/prism-sql.min.js"></script>
-  <script src="//unpkg.com/prismjs/components/prism-bash.min.js"></script>
-  <script src="//unpkg.com/prismjs/components/prism-yaml.min.js"></script>
-  <script src="//unpkg.com/docsify/lib/plugins/search.min.js"></script>
-  <script src="//unpkg.com/docsify/lib/plugins/zoom-image.min.js"></script>
-  <script src="//unpkg.com/docsify-copy-code"></script>
-  <script src="//unpkg.com/docsify-pagination/dist/docsify-pagination.min.js"></script>
+<a class="skip-link" href="#main">跳到正文</a>
 
+<header class="site-header" id="siteHeader">
+  <div class="container nav">
+    <a class="brand" href="#top" aria-label="php-vibe-coding-frame 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>
+      </span>
+      <span>php-vibe-coding-frame</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="#why">为什么是它</a>
+      <a href="#features">核心优势</a>
+      <a href="#compare">框架对比</a>
+      <a href="#architecture">架构</a>
+      <a href="#capabilities">内置能力</a>
+      <a href="#quickstart">快速开始</a>
+      <a href="docs.html#/intro">文档</a>
+    </nav>
+
+    <div class="nav-cta">
+      <a class="btn btn-ghost btn-sm nav-github" href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <a class="btn btn-primary btn-sm" href="docs.html#/quickstart">开始上手</a>
+      <button class="nav-toggle" id="navToggle" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="pulse"></span>PHP · 单层 MVC · 为 Vibe Coding 而生</p>
+      <h1>框架退后一步，<br><span class="grad">让意图站到前面</span></h1>
+      <p class="lead">
+        <strong>php-vibe-coding-frame</strong> 是一个专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架。
+        没有 DI 容器、没有注解、没有 Composer autoload——路由即闭包，控制器即函数，写完即跑。
+        让 AI 与人都能一眼读懂整条请求链路。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="docs.html#/quickstart">开始上手
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="docs.html#/intro">阅读文档</a>
+        <a class="link-arrow" href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">在 GitHub 查看源码
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+      <ul class="hero-pills" aria-label="核心特征">
+        <li>零服务容器</li>
+        <li>零注解</li>
+        <li>零魔法</li>
+        <li>原生 PHP-FPM</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <div class="code-window">
+        <div class="code-bar">
+          <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="code-file">controller_api/order.php</span>
+          <button class="copy-btn" type="button" data-copy>复制</button>
+        </div>
+<pre><code><span class="tok-p">&lt;?php</span>
+
+<span class="tok-f">if_get</span>(<span class="tok-s">'/api/order/*'</span>, <span class="tok-k">function</span> (<span class="tok-v">$order_id</span>) {
+    <span class="tok-k">return</span> <span class="tok-f">dao</span>(<span class="tok-s">'order'</span>)-&gt;<span class="tok-f">find_by_id</span>(<span class="tok-v">$order_id</span>);
+});
+
+<span class="tok-f">if_post</span>(<span class="tok-s">'/api/order'</span>, <span class="tok-k">function</span> () {
+    <span class="tok-v">$order</span> = <span class="tok-f">order::create</span>(<span class="tok-f">input</span>(<span class="tok-s">'user_id'</span>), <span class="tok-f">input</span>(<span class="tok-s">'amount'</span>));
+    <span class="tok-k">return</span> <span class="tok-v">$order</span>;   <span class="tok-c">// 闭包结束，unit_of_work 自动提交</span>
+});</code></pre>
+        <div class="hero-output" aria-hidden="true">
+          <span class="method get">GET</span>
+          <code class="path">/api/order/1001</code>
+          <span class="out-arrow">→</span>
+          <code class="json">{<span class="tok-s">"code"</span>:<span class="tok-n">0</span>,<span class="tok-s">"msg"</span>:<span class="tok-s">""</span>,<span class="tok-s">"data"</span>:{...}}</code>
+        </div>
+      </div>
+      <div class="float-chip chip-1">
+        <span class="chip-dot"></span>返回实体即 JSON
+      </div>
+      <div class="float-chip chip-2">
+        <span class="chip-dot cyan"></span>无 save()，自动持久化
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats" role="list">
+      <div class="stat" role="listitem">
+        <div class="stat-num">4</div>
+        <div class="stat-label">入口承接场景<br>页面 · API · CLI · SSE</div>
+      </div>
+      <div class="stat" role="listitem">
+        <div class="stat-num">12</div>
+        <div class="stat-label">个核心文件<br>一次 include 完成启动</div>
+      </div>
+      <div class="stat" role="listitem">
+        <div class="stat-num">0</div>
+        <div class="stat-label">DI 容器 / 注解 / 魔法<br>所有调用都能追到源码</div>
+      </div>
+      <div class="stat" role="listitem">
+        <div class="stat-num">1</div>
+        <div class="stat-label">个请求 = 1 个工作单元<br>事务与乐观锁自动完成</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY ============ -->
+<section class="section" id="why">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">为什么是它</p>
+      <h2>AI 写代码的时代，<br>框架的复杂度就是最大的成本</h2>
+      <p class="section-lead">
+        过去十年，软件工程积累了为「人类团队分工与长期维护」而生的模式：接口隔离、依赖反转、分层架构、DI 容器。
+        在 AI 辅助编程下，这些前提正在改变。
+      </p>
+    </div>
+
+    <div class="why-grid">
+      <article class="why-card reveal">
+        <div class="why-num">01</div>
+        <h3>AI 能在一个文件里理解全部逻辑</h3>
+        <p>Controller → Service → Repository 的分层，对人来说是导航地图，对 AI 来说是额外的上下文噪音。扁平直接的代码，理解准确率最高。</p>
+      </article>
+      <article class="why-card reveal">
+        <div class="why-num">02</div>
+        <h3>生成成本趋近于零，抽象就该剪掉</h3>
+        <p>功能随时可以重写。过去为「以后可能要换数据库」「可能要拆微服务」预留的接口与扩展点，在 Vibe Coding 中成了多余的耦合对象。</p>
+      </article>
+      <article class="why-card reveal">
+        <div class="why-num">03</div>
+        <h3>每多一层间接调用，就多一次猜错路径</h3>
+        <p>没有 <code>__call</code> 代理、没有 Facade 静态代理、没有注解解析。函数就是那个函数，类就是那个类——静态分析不会被元编程绕晕。</p>
+      </article>
+    </div>
+
+    <div class="quote-band reveal">
+      <p class="quote-main">这不是阉割，是剪枝。</p>
+      <p class="quote-sub">当 AI 能处理系统复杂度时，很多过去必须有的中间层变成了纯粹的摩擦成本。<br>这个框架的目标，是把摩擦降到最低——让你和 AI 写的每一个字符，都直接作用于业务意图。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="section section-soft" id="features">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">核心优势</p>
+      <h2>六项为 Vibe Coding 而生的设计</h2>
+      <p class="section-lead">在从想法到代码的每一个关键路径上，都选择更短、更直白的那一条。</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card reveal">
+        <div class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M14 4l-4 16"/></svg></div>
+        <h3>路由即闭包，控制器即函数</h3>
+        <p>一行规则直接绑定处理逻辑：<code>if_get('/user/*', function ($id) { ... })</code>。没有 Controller 类、没有方法跳转，<code>include</code> 一行就注册完成。</p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="icon-box icon-cyan" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg></div>
+        <h3>入口决定响应格式</h3>
+        <p><code>controller/</code> 只出 HTML，<code>controller_api/</code> 只出 JSON，<code>controller_sse/</code> 只出事件流。返回数组就是 JSON，不需要 <code>response()-&gt;json()</code> 这种包装。</p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="icon-box icon-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></div>
+        <h3>自动持久化的工作单元</h3>
+        <p>页面与 API 入口的路由闭包自动包在 <code>unit_of_work()</code> 中：创建实体、改属性，闭包结束统一 INSERT / UPDATE，事务与乐观锁自动生效。</p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="icon-box icon-rose" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>没有魔法，一切可追踪</h3>
+        <p>无容器绑定、无反射注入、无注解扫描。Ctrl+Click 能追到源码，grep 能找到所有引用——AI 与人都不会被框架的元编程绕晕。</p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="icon-box icon-emerald" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
+        <h3>一个文件就是一个功能</h3>
+        <p>路由、参数校验、业务调用写在同一个闭包里；复杂逻辑只向 <code>domain/knowledge/</code> 下沉一个方向。修改一个功能，改一个文件就够。</p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="icon-box icon-indigo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <h3>基础设施全部内置</h3>
+        <p>缓存、分布式锁、队列（Beanstalkd / Kafka）、日志、全链路 Trace、SSE、ClickHouse、字段级加密与盲索引、迁移、轻量 Blade、CLI——开箱即用。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUBTRACTION ============ -->
+<section class="section" id="subtraction">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">主动做减法</p>
+      <h2>传统可维护性封装，<br>在 Vibe Coding 下可以剪枝</h2>
+      <p class="section-lead">这个框架在常见的堆栈上主动做了减法：用更短的路径，完成同样的事。</p>
+    </div>
+
+    <div class="table-card reveal">
+      <div class="table-scroll">
+        <table class="subtract-table">
+          <thead>
+            <tr><th>传统封装</th><th>这里的替代</th><th>为什么够用</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>路由文件 + Controller 类分离</td><td><code>if_get()</code> 闭包一个文件写完</td><td>AI 一次性看到请求进来的全部逻辑，不需要来回翻文件</td></tr>
+            <tr><td>Service 层</td><td>复杂逻辑下沉 <code>domain/knowledge/</code></td><td>只有一个下沉方向，没有横向分层</td></tr>
+            <tr><td>DI 容器 / 自动注入</td><td>显式 <code>include</code> + 函数调用</td><td>AI 不会在容器绑定的隐式依赖上迷路</td></tr>
+            <tr><td>Repository 接口 + 实现</td><td>DAO 直接继承，调用方式统一</td><td>只有一个数据库，不需要接口隔离</td></tr>
+            <tr><td>DTO / FormRequest</td><td><code>input()</code> / <code>input_json()</code> 直接取值</td><td>入参一次性消费，不需要类型化的中间对象</td></tr>
+            <tr><td>事件 + 监听器</td><td><code>if_unit_of_work_executed()</code> 钩子</td><td>只有成功 / 失败两个时刻，不需要事件总线</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPARE ============ -->
+<section class="section section-soft" id="compare">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">框架对比</p>
+      <h2>和常见 PHP 方案放在一起看</h2>
+      <p class="section-lead">它不追求成为所有场景的答案，只在「快速交付、AI 协作、中小型服务」这几件事上做到极致。</p>
+    </div>
+
+    <div class="table-card compare-card reveal">
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th class="col-ours"><span class="th-badge">本文主角</span>php-vibe-coding-frame</th>
+              <th>Laravel</th>
+              <th>ThinkPHP</th>
+              <th>原生 PHP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>核心模型</th><td class="col-ours">单层 MVC，闭包即控制器</td><td>全栈 MVC + 服务容器</td><td>国内流行全栈 MVC</td><td>无框架</td></tr>
+            <tr><th>代码分层</th><td class="col-ours">路由闭包 + Entity / DAO，复杂逻辑下沉 knowledge</td><td>Controller → Service → Repository 常见</td><td>Controller / Model / 中间件</td><td>自行设计</td></tr>
+            <tr><th>依赖注入</th><td class="col-ours">无——显式 include 与函数调用</td><td>服务容器自动注入</td><td>容器（6.x 起）</td><td>无</td></tr>
+            <tr><th>路由</th><td class="col-ours"><code>if_get()</code> / <code>if_post()</code> 闭包</td><td>Route 门面 → Controller 方法</td><td>路由文件 / 注解</td><td>自行实现</td></tr>
+            <tr><th>ORM 与事务</th><td class="col-ours">自研 ActiveRecord + 自动 Unit of Work + 乐观锁</td><td>Eloquent + 手动事务</td><td>模型 + 查询构造器 + 手动事务</td><td>手写 SQL</td></tr>
+            <tr><th>字段级加密</th><td class="col-ours">内置 AES-256-GCM + 盲索引 + 末四位派生列</td><td>encrypted cast（盲索引需自行实现）</td><td>需自行实现</td><td>需自行实现</td></tr>
+            <tr><th>模板</th><td class="col-ours">自实现轻量 Blade（输出 / 控制流 / 包含）</td><td>完整 Blade + 组件系统</td><td>Think 模板引擎</td><td>混编 PHP</td></tr>
+            <tr><th>类加载</th><td class="col-ours">classmap 直接 include</td><td>Composer PSR-4</td><td>Composer</td><td>include / require</td></tr>
+            <tr><th>配置</th><td class="col-ours">PHP 数组 + 环境整份覆盖</td><td>.env + config</td><td>配置文件 + .env</td><td>自行组织</td></tr>
+            <tr><th>启动开销</th><td class="col-ours">仅 include 十余个核心文件</td><td>启动大量类与服务提供者</td><td>中等</td><td>最低，但功能都要自己写</td></tr>
+            <tr><th>学习曲线</th><td class="col-ours">低——读一遍框架源码即可</td><td>中高，概念体系庞大</td><td>中等</td><td>低，但缺少基础设施</td></tr>
+            <tr><th>生态</th><td class="col-ours">精简自建，按需封装</td><td>非常丰富</td><td>丰富（国内）</td><td>—</td></tr>
+            <tr><th>最适合</th><td class="col-ours">快速原型、API、中小型项目、AI 协作</td><td>大型全功能 Web 应用</td><td>国内传统业务项目</td><td>一次性脚本 / 极简页面</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="positioning-note reveal">
+      <div>
+        <h3>定位不同，不是谁替代谁</h3>
+        <p>需要庞大的包生态、成熟的团队规范与现成组件时，Laravel 是更好的选择；想要更短的从想法到上线路径、让 AI 少犯错、让每个请求的开销尽可能低时，这个框架值得一试。</p>
+      </div>
+      <a class="btn btn-ghost" href="docs.html#/diff_other">查看与 Laravel 的详细差异
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section class="section section-dark" id="architecture">
+  <div class="container">
+    <div class="section-head section-head-dark">
+      <p class="kicker kicker-dark">架构一览</p>
+      <h2>入口决定响应格式</h2>
+      <p class="section-lead">四个入口承接不同场景，共用同一个 <code>bootstrap.php</code> 与 <code>frame/</code> 核心库；页面与 API 入口的路由闭包自动包在 <code>unit_of_work()</code> 里。</p>
+    </div>
+
+    <div class="arch-diagram reveal">
+      <div class="arch-top">
+        <div class="arch-node">
+          <span class="node-title">浏览器 · 客户端 · 终端</span>
+          <span class="node-sub">发起请求或执行命令</span>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">
+          <svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h28M23 3l7 7-7 7"/></svg>
+        </div>
+        <div class="arch-node">
+          <span class="node-title">Web Server / PHP-FPM</span>
+          <span class="node-sub">nginx / Caddy 分流 · PHP-FPM 执行</span>
+        </div>
+      </div>
+
+      <div class="arch-entries">
+        <div class="arch-entry">
+          <div class="entry-tag tag-page">页面</div>
+          <div class="entry-flow"><code>public/index.php</code><span aria-hidden="true">→</span><code>controller/</code></div>
+          <div class="entry-out">HTML 响应</div>
+        </div>
+        <div class="arch-entry">
+          <div class="entry-tag tag-api">API</div>
+          <div class="entry-flow"><code>public/api.php</code><span aria-hidden="true">→</span><code>controller_api/</code></div>
+          <div class="entry-out">JSON <code>{code, msg, data}</code></div>
+        </div>
+        <div class="arch-entry">
+          <div class="entry-tag tag-sse">SSE</div>
+          <div class="entry-flow"><code>public/sse.php</code><span aria-hidden="true">→</span><code>controller_sse/</code></div>
+          <div class="entry-out">text/event-stream 事件流</div>
+        </div>
+        <div class="arch-entry">
+          <div class="entry-tag tag-cli">CLI</div>
+          <div class="entry-flow"><code>public/cli.php</code><span aria-hidden="true">→</span><code>command/</code></div>
+          <div class="entry-out">命令行输出</div>
+        </div>
+      </div>
+
+      <div class="arch-core">
+        <span class="core-label">bootstrap.php</span>
+        <span class="core-arrow" aria-hidden="true">→</span>
+        <span class="core-title">frame/ 核心库</span>
+        <div class="core-chips">
+          <span>ORM / Entity / DAO</span><span>Unit of Work</span><span>MySQL · 读写分离</span><span>Redis 缓存</span><span>分布式锁</span><span>队列 · Beanstalkd / Kafka</span><span>ClickHouse</span><span>日志</span><span>全链路 Trace</span><span>字段加密</span><span>轻量 Blade</span><span>SSE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAPABILITIES ============ -->
+<section class="section" id="capabilities">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">内置能力</p>
+      <h2>小而完整：开箱即用的基础设施</h2>
+      <p class="section-lead">不是只有一个路由壳子。日常服务端开发需要的能力，框架里都已经准备好，函数式调用、风格统一。</p>
+    </div>
+
+    <div class="cap-grid">
+      <article class="cap-card reveal">
+        <h3><span class="cap-dot dot-a"></span>HTTP 层</h3>
+        <ul>
+          <li>闭包路由：<code>if_get</code> / <code>if_post</code> / <code>if_put</code> / <code>if_delete</code> / <code>if_any</code></li>
+          <li>全局函数读请求：<code>input()</code>、<code>input_json()</code>、<code>input_file()</code>、<code>cookie()</code></li>
+          <li>入口约定响应：HTML / JSON / SSE，按入口自动处理与统一报错</li>
+          <li>拦截器：入口唯一 <code>if_verify</code> + 路由内显式校验函数</li>
+          <li>断言与错误码：<code>otherwise()</code>、<code>otherwise_error_code()</code></li>
+          <li>轻量 Blade 模板：<code>render()</code> + <code>@include</code> 组合布局</li>
+        </ul>
+      </article>
+      <article class="cap-card reveal">
+        <h3><span class="cap-dot dot-b"></span>数据层</h3>
+        <ul>
+          <li>Entity（ActiveRecord）：五个系统字段自动管理，<code>null_entity</code> 空对象模式</li>
+          <li>DAO：查询 / 分页 / 软删除过滤 / 关联与 <code>relationship_batch_load()</code></li>
+          <li>Unit of Work：闭包结束自动提交 + 事务 + 乐观锁 + 生命周期钩子</li>
+          <li>迁移：<code># up</code> / <code># down</code> SQL 文件与 <code>migrate:*</code> 命令</li>
+          <li>字段级加密：AES-256-GCM + 盲索引 + 末四位派生列 + 密钥轮换回填</li>
+          <li>ClickHouse：<code>ch_*()</code> 查询 / 批量写入 / <code>clickhouse:*</code> 迁移</li>
+        </ul>
+      </article>
+      <article class="cap-card reveal">
+        <h3><span class="cap-dot dot-c"></span>基础设施</h3>
+        <ul>
+          <li>Redis 缓存：KV / Hash / List / Bitmap 与原子比较操作</li>
+          <li>分布式锁：<code>singly_run()</code> 互斥、<code>serially_run()</code> 排队串行</li>
+          <li>队列：Beanstalkd 与 Kafka 两套实现，函数名一致可切换</li>
+          <li>日志：JSON Lines 三类日志，自动带 trace 上下文</li>
+          <li>全链路 Trace：W3C Trace Context，串起 Web / PHP / SQL / Redis / 队列 / 出站 HTTP</li>
+          <li>SSE 流式服务：Generator <code>yield</code> 即推送，运行在 PHP-FPM</li>
+        </ul>
+      </article>
+      <article class="cap-card reveal">
+        <h3><span class="cap-dot dot-d"></span>工程体验</h3>
+        <ul>
+          <li>Docker 一键开发环境：启动即建库、迁移、起队列 worker</li>
+          <li>PHPUnit 单元测试基础设施 + 黑盒测试辅助入口</li>
+          <li><code>classmap.sh</code> 自动生成类映射，无 Composer autoload</li>
+          <li><code>naming_project.sh</code> 一键重命名项目</li>
+          <li>nginx / Caddy / supervisor / cron 配置模板与部署脚本</li>
+          <li><code>SKILL.md</code> 开发容器 AI 协作规范</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CODE SHOWCASE ============ -->
+<section class="section section-soft" id="code">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">代码即文档</p>
+      <h2>看一眼，就知道它做什么</h2>
+      <p class="section-lead">意图直接写在代码里，没有需要脑补的隐式行为。下面是一个完整的接口——从实体到路由，总共两个文件。</p>
+    </div>
+
+    <div class="showcase-grid">
+      <div class="code-window reveal">
+        <div class="code-bar">
+          <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="code-file">domain/entity/order.php + controller_api/order.php</span>
+          <button class="copy-btn" type="button" data-copy>复制</button>
+        </div>
+<pre><code><span class="tok-c">// domain/entity/order.php</span>
+<span class="tok-k">class</span> <span class="tok-v">order</span> <span class="tok-k">extends</span> <span class="tok-f">entity</span>
+{
+    <span class="tok-k">public</span> <span class="tok-v">$structs</span> = [
+        <span class="tok-s">'user_id'</span> =&gt; <span class="tok-n">0</span>,
+        <span class="tok-s">'amount'</span>  =&gt; <span class="tok-n">0</span>,
+        <span class="tok-s">'status'</span>  =&gt; <span class="tok-s">'pending'</span>,
+    ];
+}
+
+<span class="tok-c">// controller_api/order.php</span>
+<span class="tok-f">if_post</span>(<span class="tok-s">'/api/order'</span>, <span class="tok-k">function</span> () {
+    <span class="tok-v">$order</span> = <span class="tok-f">order::create</span>(<span class="tok-f">input</span>(<span class="tok-s">'user_id'</span>), <span class="tok-f">input</span>(<span class="tok-s">'amount'</span>));
+    <span class="tok-k">return</span> <span class="tok-v">$order</span>;   <span class="tok-c">// 自动 INSERT → 包装成 JSON</span>
+});</code></pre>
+      </div>
+
+      <div class="checklist-card reveal">
+        <h3>你不需要做的事</h3>
+        <ul class="check-list">
+          <li><span class="check" aria-hidden="true">✓</span>无需注册 ServiceProvider 或绑定容器</li>
+          <li><span class="check" aria-hidden="true">✓</span>无需调用 <code>save()</code> / <code>flush()</code>、无需手写事务</li>
+          <li><span class="check" aria-hidden="true">✓</span>无需 <code>json_encode()</code> 或包装 Response 对象</li>
+          <li><span class="check" aria-hidden="true">✓</span>无需预热路由缓存、配置缓存</li>
+          <li><span class="check" aria-hidden="true">✓</span>无需为「以后可能换实现」写接口与实现类</li>
+          <li><span class="check" aria-hidden="true">✓</span>无需引入庞大的 Composer autoload</li>
+        </ul>
+        <a class="link-arrow" href="docs.html#/quickstart">查看完整快速上手
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUICKSTART ============ -->
+<section class="section" id="quickstart">
+  <div class="container quickstart-grid">
+    <div class="quickstart-copy">
+      <p class="kicker">快速开始</p>
+      <h2>10 秒看到 Hello World</h2>
+      <p class="section-lead">只需要 Docker。脚本会拉起开发容器并自动完成日志初始化、建库授权与数据库迁移。</p>
+      <ol class="steps">
+        <li>
+          <span class="step-num">1</span>
+          <div><strong>克隆并启动开发容器</strong><span>在项目根目录执行启动脚本，等待容器就绪。</span></div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div><strong>打开浏览器</strong><span>访问 <code>http://127.0.0.1/</code>，看到 "hello world" 页面。</span></div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div><strong>开始写业务</strong><span>在 <code>controller_api/</code> 加一个闭包路由，在 <code>domain/</code> 加实体与 DAO。</span></div>
+        </li>
+      </ol>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="docs.html#/quickstart">快速上手指南</a>
+        <a class="btn btn-ghost" href="docs.html#/directory">查看目录结构</a>
+      </div>
+    </div>
+
+    <div class="code-window terminal reveal">
+      <div class="code-bar">
+        <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="code-file">Terminal</span>
+        <button class="copy-btn" type="button" data-copy>复制</button>
+      </div>
+<pre><code><span class="tok-p">$</span> git clone git@github.com:smarty-kiki/php-vibe-coding-frame.git my-project
+<span class="tok-p">$</span> cd my-project
+<span class="tok-p">$</span> sh project/tool/start_development_server.sh   <span class="tok-c"># 需要 Docker</span>
+
+<span class="tok-c"># 浏览器打开 http://127.0.0.1/ → hello world</span>
+<span class="tok-c"># 端口冲突？用环境变量覆盖（传 0 表示不映射）：</span>
+<span class="tok-p">$</span> HTTP_PORT=8001 MYSQL_PORT=0 sh project/tool/start_development_server.sh</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="section section-soft" id="docs">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">文档</p>
+      <h2>需要查细节？完整文档都在这里</h2>
+      <p class="section-lead">从入门到每个函数签名：函数级细写的参考手册，支持站内搜索。</p>
+    </div>
+
+    <div class="docs-grid">
+      <a class="doc-card reveal" href="docs.html#/quickstart">
+        <span class="doc-arrow" aria-hidden="true">→</span>
+        <h3>快速上手</h3>
+        <p>走完「新建路由 → Entity/DAO → 建表迁移 → 渲染页面」的完整流程。</p>
+      </a>
+      <a class="doc-card reveal" href="docs.html#/directory">
+        <span class="doc-arrow" aria-hidden="true">→</span>
+        <h3>目录结构与配置</h3>
+        <p>每个目录与关键文件的用途，配置加载与环境整份覆盖机制。</p>
+      </a>
+      <a class="doc-card reveal" href="docs.html#/router">
+        <span class="doc-arrow" aria-hidden="true">→</span>
+        <h3>路由与控制器</h3>
+        <p>闭包路由、通配符捕获、三个入口的编排顺序与返回约定。</p>
+      </a>
+      <a class="doc-card reveal" href="docs.html#/entity">
+        <span class="doc-arrow" aria-hidden="true">→</span>
+        <h3>实体与 DAO</h3>
+        <p>ActiveRecord 实体、关系懒加载、查询、分页与软删除过滤。</p>
+      </a>
+      <a class="doc-card reveal" href="docs.html#/unitofwork">
+        <span class="doc-arrow" aria-hidden="true">→</span>
+        <h3>工作单元</h3>
+        <p>自动持久化、事务提交、乐观锁、生命周期钩子与嵌套防护。</p>
+      </a>
+      <a class="doc-card reveal" href="docs.html#/crypt">
+        <span class="doc-arrow" aria-hidden="true">→</span>
+        <h3>字段加密与盲索引</h3>
+        <p>AES-256-GCM 字段级加密、盲索引 / 末四位查询与密钥轮换回填。</p>
+      </a>
+      <a class="doc-card reveal" href="docs.html#/queue">
+        <span class="doc-arrow" aria-hidden="true">→</span>
+        <h3>队列</h3>
+        <p>Beanstalkd 与 Kafka 两套实现的注册、投递、消费与管理命令。</p>
+      </a>
+      <a class="doc-card reveal" href="docs.html#/sse">
+        <span class="doc-arrow" aria-hidden="true">→</span>
+        <h3>SSE 流式服务</h3>
+        <p>用 Generator 描述推送序列，在 PHP-FPM 上提供流式响应。</p>
+      </a>
+      <a class="doc-card reveal" href="docs.html#/diff_other">
+        <span class="doc-arrow" aria-hidden="true">→</span>
+        <h3>与 Laravel 的差异</h3>
+        <p>概念对应表、关键差异对照与设计取舍的完整说明。</p>
+      </a>
+    </div>
+
+    <div class="docs-cta reveal">
+      <p>还有路由、请求、响应、缓存、锁、链路追踪、ClickHouse、命令行、辅助函数等全部文档。</p>
+      <a class="btn btn-primary" href="docs.html#/intro">进入文档中心
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-dark" href="#top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>
+          </span>
+          <span>php-vibe-coding-frame</span>
+        </a>
+        <p>专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架。<br>框架退后一步，让意图站到前面。</p>
+      </div>
+      <div class="footer-col">
+        <h4>文档</h4>
+        <a href="docs.html#/intro">介绍</a>
+        <a href="docs.html#/quickstart">快速上手</a>
+        <a href="docs.html#/config">配置</a>
+        <a href="docs.html#/function">辅助函数</a>
+      </div>
+      <div class="footer-col">
+        <h4>核心</h4>
+        <a href="docs.html#/entity">实体与 DAO</a>
+        <a href="docs.html#/unitofwork">工作单元</a>
+        <a href="docs.html#/crypt">字段加密</a>
+        <a href="docs.html#/queue">队列</a>
+      </div>
+      <div class="footer-col">
+        <h4>项目</h4>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+        <a href="docs.html#/diff_other">与 Laravel 的差异</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 php-vibe-coding-frame · MIT License</span>
+      <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a>
+    </div>
+  </div>
+</footer>
+
+<script src="landing.js"></script>
 </body>
 </html>

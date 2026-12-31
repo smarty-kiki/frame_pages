@@ -1,6 +1,6 @@
 # 迁移
 
-迁移（Migration）把数据库结构变更纳入版本管理：每个变更是一个带时间戳的 SQL 文件，由 CLI 命令按顺序执行、可回滚。本框架的迁移基于「`# up` / `# down` 双段 SQL 文件」。
+迁移（Migration）把数据库结构变更纳入版本管理：每个变更是一个带时间戳的 SQL 文件，由 CLI 命令按顺序执行、可回滚。本框架的迁移基于「`# up` / `# down` 双段 SQL 文件」，迁移文件直接手写创建，不提供自动生成迁移的命令。
 
 ## 迁移文件
 
@@ -13,6 +13,8 @@ YYYY_mm_dd_HH_MM_SS_描述.sql
 ```
 
 例如 `2026_08_19_10_30_00_create_user_table.sql`。文件名自带顺序，执行时按文件名排序逐个执行。
+
+新建迁移：直接在 `command/migration/sql/` 下创建文件即可（`# up` 写正向变更，`# down` 写回滚变更；多条 SQL 用 `;` 分隔）。**文件名中的时分秒必须使用当前实际时间**，不要用 `00_00_00` 占位。
 
 ### 文件格式
 
@@ -72,28 +74,15 @@ php public/cli.php migrate:dry-run
 
 预演执行：打印将要执行的迁移 SQL，**不实际执行**。用于上线前检查。
 
-### migrate:make
-
-```bash
-php public/cli.php migrate:make --name=create_user_table
-```
-
-**对比数据库自动生成迁移**，用于「先在数据库里手工改结构、再固化为迁移」的流程：
-
-1. 执行全部迁移文件后快照当前库结构（包含手工改动的部分）
-2. 回滚全部迁移、重建出「仅迁移文件」的结构并再次快照
-3. 两次快照对比，差异（即手工改动）写成 `command/migration/sql/` 下带时间戳的新文件：`# up` 应用改动、`# down` 反向回滚
-4. 自动重跑一遍，把新迁移应用并记录
-
-两次快照无差异时输出 `no different!`，不生成文件。`--name` 为迁移描述。
-
 ### migrate:make-merge
 
 ```bash
 php public/cli.php migrate:make-merge
 ```
 
-归档已执行的迁移文件：移入 `command/migration/sql/merged/<时间戳><签名>/` 目录，并生成一份 `<时间戳>_merge_generated.sql` 基线（归档后等价的结构快照），用于控制迁移文件数量增长。后续执行迁移时会自动识别归档与基线文件。
+归档已执行的迁移文件：把现有迁移文件移入 `command/migration/sql/merged/<时间戳><签名>/` 目录，并生成一份 `<时间戳>_merge_generated.sql` 基线（等价于全部迁移执行完后的结构快照），用于控制迁移文件数量增长。后续执行迁移时会自动识别归档目录与基线文件。
+
+> 该命令会先把已执行的迁移全部回滚、再重新执行全部迁移文件来生成基线——**会重置当前数据库**（表与数据都会重建），只在开发环境使用。
 
 ### migrate:rollback
 
@@ -121,7 +110,7 @@ php public/cli.php migrate:reset
 | `migration` | 迁移文件名（varchar(255)，utf8_unicode_ci） |
 | `batch` | 批次号，`migrate` 每次执行记为一批 |
 
-`migrate` 写入记录；`migrate:rollback` 回滚最近一批并删除对应记录；`migrate:reset` 清空全部记录。`migrate:make` 对比结构时会跳过这张表。
+`migrate` 写入记录；`migrate:rollback` 回滚最近一批并删除对应记录；`migrate:reset` 回滚全部迁移并清空记录。
 
 ## ClickHouse 迁移
 

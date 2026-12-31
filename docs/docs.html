@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>文档 · php-vibe-coding-frame</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+  <meta name="description" content="php-vibe-coding-frame 完整框架文档：快速上手、路由、控制器、实体、DAO、工作单元、字段加密、迁移、队列、链路追踪、SSE 与 ClickHouse。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="//unpkg.com/docsify/lib/themes/vue.css">
+  <style>
+    :root {
+      --theme-color: #4f46e5;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", Helvetica, Arial, sans-serif;
+    }
+    .sidebar {
+      background: #fbfcfe;
+      border-right: 1px solid #e8ebf2;
+    }
+    .sidebar > h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0 16px 0.6rem;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e8ebf2;
+    }
+    .sidebar > h1 a.app-name-link {
+      color: #0f172a;
+    }
+    .sidebar ul li a {
+      color: #475569;
+      border-radius: 6px;
+      transition: color .15s ease, background .15s ease;
+    }
+    .sidebar ul li a:hover {
+      color: #4f46e5;
+      text-decoration: none;
+      background: #eef2ff;
+    }
+    .sidebar ul li.active > a {
+      color: #4f46e5;
+      background: #eef2ff;
+      border-right: 2px solid #4f46e5;
+    }
+    .sidebar li > p {
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .02em;
+      margin-top: 18px;
+    }
+    .sidebar ul li a.back-home {
+      display: inline-block;
+      margin: 0 16px 14px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #eef2ff;
+      color: #4338ca !important;
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    .sidebar ul li a.back-home:hover {
+      background: #e0e7ff;
+      text-decoration: none;
+    }
+    .sidebar .sidebar-nav {
+      padding-bottom: 48px;
+    }
+    .markdown-section {
+      font-size: 15px;
+      color: #334155;
+      font-family: inherit;
+    }
+    .markdown-section h1, .markdown-section h2, .markdown-section h3, .markdown-section h4, .markdown-section strong {
+      color: #0f172a;
+    }
+    .markdown-section code, .markdown-section pre {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    .markdown-section code {
+      background: #f1f5f9;
+      color: #be185d;
+    }
+    .markdown-section pre {
+      background: #0f172a;
+      border-radius: 10px;
+    }
+    .markdown-section pre > code {
+      color: #e2e8f0;
+      background: transparent;
+      padding: 1.6em 5px;
+    }
+    .markdown-section pre:after {
+      color: #94a3b8;
+    }
+    .markdown-section blockquote {
+      background: #f8fafc;
+      border-radius: 0 8px 8px 0;
+      padding: 10px 18px;
+    }
+    .markdown-section blockquote p {
+      font-weight: 500;
+    }
+    .markdown-section table td, .markdown-section table th {
+      border-color: #e2e8f0;
+    }
+    .markdown-section tr:nth-child(2n) {
+      background-color: #f8fafc;
+    }
+    .markdown-section a {
+      font-weight: 500;
+    }
+    .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #64748b; }
+    .token.keyword, .token.function { color: #c084fc; }
+    .token.string, .token.attr-value { color: #86efac; }
+    .token.number, .token.boolean { color: #fdba74; }
+    .token.punctuation { color: #94a3b8; }
+    .token.variable { color: #7dd3fc; }
+    .token.property { color: #fcd34d; }
+    .search {
+      border-bottom: 1px solid #e8ebf2;
+      margin-bottom: 8px;
+    }
+    .search input {
+      font-family: inherit;
+    }
+    footer {
+      color: #64748b;
+      font-size: 13px;
+      padding: 28px 0 36px;
+    }
+    footer a {
+      color: #64748b;
+    }
+    @media screen and (max-width: 768px) {
+      .sidebar > h1 { text-align: left; padding-left: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">Loading...</div>
+  <script>
+    window.$docsify = {
+        name: 'php-vibe-coding-frame',
+        nameLink: 'index.html',
+        basePath: '/',
+        search: {
+            maxAge: 86400000,
+            paths: 'auto',
+            placeholder: '搜索文档',
+            noData: '没有相关结果',
+            depth: 4,
+            hideOtherSidebarContent: true,
+        },
+        copyCode: {
+            buttonText: '点击复制',
+            errorText: '复制失败',
+            successText: '已复制'
+        },
+        repo: 'https://github.com/smarty-kiki/php-vibe-coding-frame',
+        notFoundPage: '404.md',
+        loadSidebar: 'sidebar.md',
+        homepage: 'intro.md',
+        subMaxLevel: 4,
+        plugins: [
+            function(hook) {
+                var footer = [
+                    '<footer style="text-align: center;">',
+                    '<span>php-vibe-coding-frame 文档 · <a href="index.html">返回官网首页</a> · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank">粤ICP备18019973号</a></span>',
+                    '</footer>'
+                ].join('');
+
+                hook.afterEach(function(html) {
+                    return html + footer;
+                });
+            }
+        ]
+    }
+  </script>
+  <script src="//unpkg.com/docsify/lib/docsify.min.js"></script>
+  <script src="//unpkg.com/prismjs/components/prism-php.min.js"></script>
+  <script src="//unpkg.com/prismjs/components/prism-sql.min.js"></script>
+  <script src="//unpkg.com/prismjs/components/prism-bash.min.js"></script>
+  <script src="//unpkg.com/prismjs/components/prism-yaml.min.js"></script>
+  <script src="//unpkg.com/docsify/lib/plugins/search.min.js"></script>
+  <script src="//unpkg.com/docsify/lib/plugins/zoom-image.min.js"></script>
+  <script src="//unpkg.com/docsify-copy-code"></script>
+  <script src="//unpkg.com/docsify-pagination/dist/docsify-pagination.min.js"></script>
+</body>
+</html>
