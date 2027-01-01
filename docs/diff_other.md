@@ -22,7 +22,12 @@
 | 请求延迟 | 毫秒级，无需路由/配置缓存预热 | 生产环境必须靠路由缓存 + 配置缓存 + Octane 优化 |
 | 部署形态 | PHP-FPM 原生友好，无需常驻进程 | FPM 下性能一般，生产常需 Octane/Swoole 加持 |
 | 分布式主键 | 内置 Redis 全局 ID 生成器 + `bigint unsigned` 主键，适配分库分表 | 默认自增，可换 UUID / ULID，全局有序发号需自行接入 |
-| 并发写一致性 | 工作单元自动乐观锁：`version` 条件更新 + 受影响行数校验 + 整批回滚 | 需自行实现 `version` 字段与条件更新 |
+| 并发写一致性 | 工作单元自动乐观锁：`version` 条件更新 + 受影响行数校验 + 整批回滚 | Eloquent 未内置乐观锁，需自行实现 `version` 字段与条件更新 |
+| 读写分离 | 配置 `read` / `write` / `schema` 库位自动路由，事务强制走写库 | 连接配置原生支持 `read` / `write` 读写分离 |
+| 分布式锁 | 内置 `singly_run()` 互斥 / `serially_run()` 排队串行，令牌校验 + TTL 自愈 | `Cache::lock` 原子锁，支持阻塞等待 |
+| 异步队列 | Beanstalkd / Kafka 两套内置实现，函数同名切换；Kafka 支持消费组、死信与 lag 观测 | database / Redis / SQS 等驱动 + Horizon；Kafka 需扩展包 |
+| 全链路追踪 | 内置 W3C Trace Context，日志 / SQL / Redis / 队列 / 出站 HTTP 同一条链路 | 需接入 OpenTelemetry 或第三方 APM（Telescope 偏开发调试） |
+| 大数据分析 | 内置 ClickHouse `ch_*()` 查询 / 批量写入 / `clickhouse:*` 迁移 | 需接入扩展包 |
 
 ## 高并发与大数据量场景
 
