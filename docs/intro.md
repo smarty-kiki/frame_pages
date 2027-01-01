@@ -29,7 +29,7 @@ Vibe Coding 的核心是**从想法到代码的路径最短**——没有仪式�
 - **分布式 ID 默认适配分库分表**：`entity::init()` 在写库前通过 Redis `INCR` 生成全局唯一 ID，以实体类名为标记，每张表一套独立序列；主键不依赖 MySQL 自增，多库多表不撞号、可提前获知 ID，便于按 ID 规划分片路由。主键列统一为 `bigint unsigned`（64 位）。详见[工作单元](unitofwork.md)。
 - **为吞吐设计的数据层**：`read` / `write` / `schema` 库位自动读写分离（事务期间强制走写库）、原生 PDO 预处理绑定、只更新变更列、请求级 Identity Map 与 `relationship_batch_load()` 避免重复查询。详见[数据库](database.md)。
 - **低请求开销与水平扩展**：每个请求只加载约 12 个核心文件，无 DI 容器、注解、反射与 Composer autoload；PHP-FPM 进程隔离、无状态，随 worker 与机器水平扩容。
-- **削峰、互斥与可观测**：Redis 原子操作与 `singly_run()` / `serially_run()` 分布式锁、Beanstalkd / Kafka 队列、ClickHouse 分析库、W3C Trace Context 全链路追踪与 JSON Lines 日志。见[锁](lock.md)、[队列](queue.md)、[ClickHouse](clickhouse.md)、[链路追踪](trace.md)。
+- **削峰、互斥与可观测**：Redis 原子操作与 `singly_run()` / `serially_run()` 分布式锁、Beanstalkd 队列、ClickHouse 分析库、W3C Trace Context 全链路追踪与 JSON Lines 日志。见[锁](lock.md)、[队列](queue.md)、[ClickHouse](clickhouse.md)、[链路追踪](trace.md)。
 
 ## 设计原则
 

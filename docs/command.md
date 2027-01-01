@@ -12,7 +12,7 @@
 | `clickhouse:*` | ClickHouse 迁移（install / make / migrate / dry-run / rollback / reset / status / uninstall） | [ClickHouse](clickhouse.md) |
 | `crypt:backfill` | 用当前密钥重写加密字段密文并回填盲索引 / 末四位派生列 | [字段加密与盲索引](crypt.md) |
 | `entity:restep-last-id` | 刷新 ID 生成器的最新 id | [工作单元](unitofwork.md) |
-| `queue:*` | 队列 worker 与管理命令（beanstalk / kafka 两套） | [队列](queue.md) |
+| `queue:*` | 队列 worker 与管理命令（Beanstalkd） | [队列](queue.md) |
 
 ## 声明一个命令
 

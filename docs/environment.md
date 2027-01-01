@@ -142,7 +142,6 @@ ClickHouse 初始化脚本，测试与生产共用，由各环境的部署脚本
 - 开发版 `queue_worker`：`numprocs=5`、`user=root`、`stopwaitsecs=5`、`memory_limit=10485760`（10MB）；另有 `queue_job_watch` 程序跑 md5 watch 脚本（仅开发）
 - 测试版 `queue_worker`：`user=www-data`、显式 `ENV=test`、`stopwaitsecs=60` + 日志轮转（10MB，落 `/var/log/php-vibe-coding-frame/queue_worker.log`）
 - 生产版 `queue_worker`：`user=www-data`、`stopwaitsecs=60` + 日志轮转
-- 三个环境都带一份 Kafka 版模板（`*_queue_worker_kafka.conf`），与 Beanstalk 版**二选一启用**，见[队列](queue.md)
 
 ### Caddy（测试与生产）
 

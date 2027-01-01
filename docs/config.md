@@ -14,7 +14,7 @@
 
 ## midwares → resources 模式
 
-使用 `I/O` 组件（`mysql`、`redis`、`beanstalk`、`kafka`、`clickhouse` 等）的配置，采用 `midwares → resources` 标准写法：
+使用 `I/O` 组件（`mysql`、`redis`、`beanstalk`、`clickhouse` 等）的配置，采用 `midwares → resources` 标准写法：
 
 ```php
 // config/redis.php
@@ -143,61 +143,18 @@ return [
 ];
 ```
 
-### config/kafka.php
-
-```php
-return [
-    'midwares' => [
-        'default' => 'local',
-        'queue'   => 'local',
-    ],
-    'resources' => [
-        'local' => [
-            'brokers' => '127.0.0.1:9092',
-            'timeout' => 5,           // 连接、元数据与 offset 查询超时（秒）
-            // 投递后等回执的上限（秒）：必须大于 message_timeout，否则会把「可能仍会送达」的消息误报成失败
-            'flush_timeout' => 15,
-            // 单条消息的投递超时（秒）：只有 broker 不可达或 topic 不存在才等满
-            'message_timeout' => 10,
-        ],
-    ],
-];
-```
-
-队列驱动为 Kafka 时使用（运行环境需装 `php-rdkafka` 扩展），框架固定取 `queue` midware。见[队列](queue.md)。
-
 ### config/queue.php
 
 ```php
 return [
-    // ---- beanstalk 驱动 ----
+    // tube_key → 真实 tube 名
     'tubes' => [
         'default' => 'default',
-    ],
-
-    // ---- kafka 驱动 ----
-    'topics' => [
-        'default' => 'default',
-    ],
-
-    // 死信 topic = 真实 topic + 后缀（queue:dead-letter 人工重投）
-    'dead_letter_suffix' => '_dead',
-
-    'consumer' => [
-        // 消费组名前缀：建新项目时随 naming_project.sh 替换，避免多项目共用一个集群时串组
-        'group_prefix' => 'php-vibe-coding-frame',
-        // 无已提交 offset 时的起点：earliest（队列语义，worker 不在时投递的任务不丢）/ latest（当事件流用）
-        'auto_offset_reset' => 'earliest',
-        // 单条消息的处理上限（含进程内重试等待），超时被判离场、触发再均衡
-        'max_poll_interval_ms' => 300000,
-        'session_timeout_ms' => 45000,
-        // 每轮消费的阻塞等待（秒），到点回到循环做内存检查与信号响应
-        'consume_timeout' => 5,
     ],
 ];
 ```
 
-队列的服务端对象名（tube / topic）不在业务代码里写死：业务侧统一写 key，右边是队列服务里的真实名称，**未映射的 key 直接报错**。各环境目录放一份完整的 `queue.php` 即可换真实对象（整份替换、不与本文件合并，四段要写全）——`config/test/queue.php` 与 `config/production/queue.php` 都映射为带项目名的 `php-vibe-coding-frame-default`，业务代码不用改。`consumer` 段只有 Kafka 驱动读。
+队列的服务端 tube 名不在业务代码里写死：业务侧统一写 `tube_key`，右边是队列服务里的真实名称，**未映射的 key 直接报错**。各环境目录放一份完整的 `queue.php` 即可换真实 tube（整份替换、不与本文件合并）——`config/test/queue.php` 与 `config/production/queue.php` 都映射为带项目名的 `php-vibe-coding-frame-default`，业务代码不用改。
 
 ### config/clickhouse.php
 

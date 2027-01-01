@@ -25,7 +25,7 @@
 | 并发写一致性 | 工作单元自动乐观锁：`version` 条件更新 + 受影响行数校验 + 整批回滚 | Eloquent 未内置乐观锁，需自行实现 `version` 字段与条件更新 |
 | 读写分离 | 配置 `read` / `write` / `schema` 库位自动路由，事务强制走写库 | 连接配置原生支持 `read` / `write` 读写分离 |
 | 分布式锁 | 内置 `singly_run()` 互斥 / `serially_run()` 排队串行，令牌校验 + TTL 自愈 | `Cache::lock` 原子锁，支持阻塞等待 |
-| 异步队列 | Beanstalkd / Kafka 两套内置实现，函数同名切换；Kafka 支持消费组、死信与 lag 观测 | database / Redis / SQS 等驱动 + Horizon；Kafka 需扩展包 |
+| 异步队列 | 内置 Beanstalkd 队列：优先级、延时投递、TTR 续期、重试与 bury 管理 | database / Redis / SQS 等驱动 + Horizon |
 | 全链路追踪 | 内置 W3C Trace Context，日志 / SQL / Redis / 队列 / 出站 HTTP 同一条链路 | 需接入 OpenTelemetry 或第三方 APM（Telescope 偏开发调试） |
 | 大数据分析 | 内置 ClickHouse `ch_*()` 查询 / 批量写入 / `clickhouse:*` 迁移 | 需接入扩展包 |
 
@@ -37,7 +37,7 @@
 - **分布式 ID**：Redis `INCR` 全局发号，以实体类名为标记每张表独立序列；写库前拿到主键，多库多表不撞号，`bigint unsigned` 主键（64 位）
 - **数据层**：`read` / `write` / `schema` 读写分离、原生预处理、只更新变更列、请求级 Identity Map、批量加载避免 N+1（见[数据库](database.md)、[DAO](dao.md)）
 - **低开销**：每请求约 12 个核心文件、无 DI 容器 / 注解 / 反射 / Composer autoload，PHP-FPM 无状态水平扩展
-- **生产设施**：Redis 原子操作与分布式锁、Beanstalkd / Kafka 队列、ClickHouse 分析库、W3C Trace Context 全链路追踪（见[锁](lock.md)、[队列](queue.md)、[ClickHouse](clickhouse.md)、[链路追踪](trace.md)）
+- **生产设施**：Redis 原子操作与分布式锁、Beanstalkd 队列、ClickHouse 分析库、W3C Trace Context 全链路追踪（见[锁](lock.md)、[队列](queue.md)、[ClickHouse](clickhouse.md)、[链路追踪](trace.md)）
 
 ## 对应关系
 
@@ -57,7 +57,7 @@ Laravel 的概念在本框架中的对应实现：
 | `php artisan` | `php public/cli.php` |
 | Blade 布局继承（`@extends` / `@section` / `@yield`） | `@include('layout/header')` 组合 |
 | `Cache` / `Redis` facade | `cache_*()` 函数族（见[缓存](cache.md)） |
-| `Queue::push()` | `queue_push()` 投递 + `queue:worker` 消费（Beanstalkd / Kafka 两套，见[队列](queue.md)） |
+| `Queue::push()` | `queue_push()` 投递 + `queue:worker` 消费（Beanstalkd，见[队列](queue.md)） |
 | `php artisan migrate` | `migrate:*` 命令 + `command/migration/sql` 下的 SQL 文件（见[数据迁移](migrate.md)） |
 | `Log::info()` | `log_notice()` / `log_module()`（JSON Lines，见[日志](log.md)） |
 | `Cache::lock()` | `singly_run()` / `serially_run()`（见[锁](lock.md)） |
@@ -68,7 +68,7 @@ Laravel 的概念在本框架中的对应实现：
 
 ## 设计取舍
 
-- **不要的组件**：ServiceProvider、Facade、事件系统、任务调度器、重量级消息系统（自带 Beanstalkd / Kafka 两套轻量队列）、验证器（用 `otherwise` 断言代替）、迁移生成器（用 SQL 文件代替）
+- **不要的组件**：ServiceProvider、Facade、事件系统、任务调度器、重量级消息系统（自带 Beanstalkd 轻量队列）、验证器（用 `otherwise` 断言代替）、迁移生成器（用 SQL 文件代替）
 - **换来什么**：一个请求只需 `include` 约 12 个核心文件，内存与延迟开销极低，代码路径全部可静态追踪
 - **代价**：生态与第三方包很少，复杂场景（如权限、多租户、队列调度）需要自己封装，这正是**纯函数 + 静态方法**的用武之地
 

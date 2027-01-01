@@ -36,7 +36,7 @@ $log   = config('log');                // ['exception_path' => '/tmp/php_excepti
 config_midware($file_name, $midware_name)
 ```
 
-`midwares → resources` 间接寻址：取 `midwares[$midware_name]` 作为资源键，再从 `resources[$resource_key]` 取实际连接参数。I/O 组件（mysql / redis / clickhouse / beanstalk / kafka）通过它拿到真实连接配置：
+`midwares → resources` 间接寻址：取 `midwares[$midware_name]` 作为资源键，再从 `resources[$resource_key]` 取实际连接参数。I/O 组件（mysql / redis / clickhouse / beanstalk）通过它拿到真实连接配置：
 
 ```php
 $local_mysql = config_midware('mysql', 'default');

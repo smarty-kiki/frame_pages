@@ -4,7 +4,7 @@
 
 ```
 php-vibe-coding-frame/
-├── bootstrap.php            # 公共引导：定义常量、include 12 个 frame 核心文件（队列实现二选一）、注册 config 目录、加载 util/domain/queue_job
+├── bootstrap.php            # 公共引导：定义常量、include 12 个 frame 核心文件、注册 config 目录、加载 util/domain/queue_job
 ├── CLAUDE.md                # 根级 AI 编码约定
 ├── SKILL.md                 # 项目级技能：开发容器内协同编码（dev-container-coding）
 ├── phpunit.xml              # PHPUnit 配置（unit 测试套件，引导 tests/unit/bootstrap.php）
@@ -20,7 +20,6 @@ php-vibe-coding-frame/
 │   ├── lock_cache.php       # 分布式锁（singly_run 互斥 / serially_run 排队）
 │   ├── clickhouse.php       # ClickHouse 分析库（ch_* 系列）
 │   ├── queue_beanstalk.php  # Beanstalkd 队列（纯 socket 协议 + worker）
-│   ├── queue_kafka.php      # Kafka 队列（php-rdkafka；与 beanstalk 版二选一加载）
 │   ├── orm_unitofwork.php   # 工作单元 + Redis ID 生成器
 │   ├── log.php              # JSON Lines 日志
 │   ├── trace.php            # 全链路 trace（trace_id / span 体系）
@@ -33,8 +32,7 @@ php-vibe-coding-frame/
 │   ├── mysql.php            # MySQL（migrate / entity / default 三个库位）
 │   ├── redis.php            # Redis（default / idgenter / lock 三个库位）
 │   ├── beanstalk.php        # Beanstalkd 连接
-│   ├── kafka.php            # Kafka 连接（brokers / flush 超时）
-│   ├── queue.php            # 队列 tube/topic 映射与消费参数
+│   ├── queue.php            # 队列 tube 映射
 │   ├── clickhouse.php       # ClickHouse（default / migrate 两个库位）
 │   ├── crypt.php            # 字段加密密钥（基础文件为空密钥，各环境自行配置）
 │   ├── blade.php            # Blade 编译路径
@@ -70,9 +68,8 @@ php-vibe-coding-frame/
 │   │   ├── sql/             # 迁移 SQL 文件 + merged/ 归档
 │   │   └── clickhouse_sql/  # ClickHouse 迁移 SQL 文件
 │   └── queue/
-│       ├── queue.php        # 队列命令（beanstalk 版，7 个）
-│       ├── queue_kafka.php  # 队列命令（kafka 版，4 个）
-│       └── queue_job/       # 队列任务定义（load.php + demo.php + demo_kafka.php）
+│       ├── queue.php        # 队列命令（7 个）
+│       └── queue_job/       # 队列任务定义（load.php + demo.php）
 ├── interceptor/             # 拦截器校验函数（入口 if_verify、局部显式调用）
 ├── view/                    # Blade 模板
 │   ├── index/               # 首页
@@ -98,4 +95,3 @@ php-vibe-coding-frame/
 - **类名、函数名使用蛇形小写**，Entity 类名与表名一致（单数名词），DAO 类名为 `{entity_name}_dao`
 - 无 Composer autoload，基于 `classmap.sh` 生成的 `autoload.php` 做类加载
 - `frame/` 为核心库，代码只读，禁止修改
-- 队列实现（`queue_beanstalk.php` / `queue_kafka.php`）**二选一加载**：两套实现函数同名，由 `bootstrap.php` 决定 include 哪个
