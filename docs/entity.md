@@ -8,7 +8,7 @@
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| `id` | bigint unsigned | 主键，由全局 ID 生成器产生（不依赖自增） |
+| `id` | bigint unsigned | 主键，由全局 ID 生成器产生（不依赖自增，64 位，容量上限约 1.84×10^19） |
 | `version` | int | 乐观锁版本号，`unit_of_work` 提交时校验 |
 | `create_time` | datetime(3) | 创建时间（毫秒精度） |
 | `update_time` | datetime(3) | 更新时间 |
@@ -61,7 +61,7 @@ $user->name = '张三';
 final public static function generate_id()
 ```
 
-生成该实体的全局唯一主键 ID。底层调用全局 `generate_id(get_called_class())`，以实体类名作为 ID 生成器标记（见[工作单元](unitofwork.md)）。`init()` 内部自动调用。
+生成该实体的全局唯一主键 ID。底层调用全局 `generate_id(get_called_class())`，以实体类名作为 ID 生成器标记（每张表一套独立序列，见[工作单元](unitofwork.md)）。`init()` 内部自动调用，ID 在写库前生成，适配分布式与分库分表。
 
 ```php
 $id = user::generate_id();

@@ -5,11 +5,11 @@
   <title>php-vibe-coding-frame — 为 Vibe Coding 而生的 PHP 框架</title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="keywords" content="php,php 框架,php-fpm,vibe coding,mvc,orm,unit of work,queue,cache,database,migration,blade,redis,beanstalkd,kafka,clickhouse,sse">
-  <meta name="description" content="php-vibe-coding-frame 是一个专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架：路由即闭包，控制器即函数，无 DI 容器、无注解、无 Composer autoload；内置工作单元、队列、缓存、分布式锁、链路追踪、SSE、ClickHouse 与字段级加密，对 Vibe Coding 友好。">
+  <meta name="keywords" content="php,php 框架,php-fpm,vibe coding,mvc,orm,unit of work,queue,cache,database,migration,blade,redis,beanstalkd,kafka,clickhouse,sse,高并发,乐观锁,分布式 id,分库分表,bigint,读写分离">
+  <meta name="description" content="php-vibe-coding-frame 是一个专为 PHP-FPM 设计的单层 MVC PHP 框架：路由即闭包，控制器即函数，无 DI 容器、无注解、无 Composer autoload；内置乐观锁、分布式 ID 生成器、读写分离、工作单元、队列、缓存、分布式锁、全链路追踪、SSE、ClickHouse 与字段级加密，既能快速开发，也适用于高并发、大数据量生产系统。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="php-vibe-coding-frame — 为 Vibe Coding 而生的 PHP 框架">
-  <meta property="og:description" content="框架退后一步，让意图站到前面。专为 PHP-FPM 设计的单层 MVC PHP 框架。">
+  <meta property="og:description" content="框架退后一步，让意图站到前面。专为 PHP-FPM 设计的单层 MVC PHP 框架，轻量架构同样扛得住高并发生产系统。">
   <meta property="og:url" content="https://php-frame.cn/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="landing.css">
@@ -31,6 +31,7 @@
     <nav class="nav-links" id="navLinks" aria-label="主导航">
       <a href="#why">为什么是它</a>
       <a href="#features">核心优势</a>
+      <a href="#scale">高并发生产</a>
       <a href="#compare">框架对比</a>
       <a href="#architecture">架构</a>
       <a href="#capabilities">内置能力</a>
@@ -60,9 +61,9 @@
       <p class="eyebrow"><span class="pulse"></span>PHP · 单层 MVC · 为 Vibe Coding 而生</p>
       <h1>框架退后一步，<br><span class="grad">让意图站到前面</span></h1>
       <p class="lead">
-        <strong>php-vibe-coding-frame</strong> 是一个专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架。
+        <strong>php-vibe-coding-frame</strong> 是一个专为 PHP-FPM 设计的单层 MVC PHP 框架。
         没有 DI 容器、没有注解、没有 Composer autoload——路由即闭包，控制器即函数，写完即跑。
-        让 AI 与人都能一眼读懂整条请求链路。
+        精简的是框架复杂度，不是生产能力：乐观锁、分布式 ID、读写分离、队列与全链路追踪默认就位。
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="docs.html#/quickstart">开始上手
@@ -78,6 +79,7 @@
         <li>零注解</li>
         <li>零魔法</li>
         <li>原生 PHP-FPM</li>
+        <li>高并发生产就绪</li>
       </ul>
     </div>
 
@@ -217,8 +219,113 @@
   </div>
 </section>
 
+<!-- ============ SCALE ============ -->
+<section class="section" id="scale">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">高并发 · 大数据量</p>
+      <h2>轻量，不等于轻量级：<br>同样扛得住高并发生产系统</h2>
+      <p class="section-lead">
+        精简的是框架自身的复杂度，不是生产能力。真正决定大型系统上限的，是并发写入的一致性、主键发号、I/O 效率与可观测性——这些机制在这里默认就是对的，不必等到上线前再补。
+      </p>
+    </div>
+
+    <div class="scale-grid">
+      <article class="scale-card reveal">
+        <div class="scale-card-head">
+          <div class="icon-box icon-indigo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>乐观锁兜底，并发写入不丢更新</h3>
+        </div>
+        <p>每张表内置 <code>version</code> 字段。工作单元提交时自动生成带版本条件的 UPDATE 并把版本号 +1；受影响行数不是 1 就抛出冲突、整批回滚——并发请求不会悄悄覆盖彼此的数据。</p>
+        <div class="scale-code">update `order` set ..., `version` = :version where `id` = :id and `version` = :old_version</div>
+        <ul class="scale-points">
+          <li>校验受影响行数必须为 1，冲突抛 <code>UNITOFWORK_DEFAULT_ERROR</code></li>
+          <li>多条写入同一事务，任一条冲突整批回滚</li>
+          <li>只在提交阶段短事务写入，不靠长持悲观锁</li>
+          <li>软删除 / 恢复同样经过版本条件校验</li>
+        </ul>
+      </article>
+
+      <article class="scale-card reveal">
+        <div class="scale-card-head">
+          <div class="icon-box icon-cyan" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></div>
+          <h3>分布式 ID 生成器，天生适配分库分表</h3>
+        </div>
+        <p>主键不依赖 MySQL 自增：<code>entity::init()</code> 在写库前通过 Redis <code>INCR</code> 领取全局唯一 ID，以实体类名为标记，每张表一套独立序列。多库多表共用发号器也不会撞号，可按 ID 规划分片路由。</p>
+        <div class="scale-code">`id` bigint unsigned not null primary key  -- 64 位，容量上限约 1.84×10¹⁹</div>
+        <ul class="scale-points">
+          <li>写库前已拿到主键：可提前关联、批量写入、计算分片</li>
+          <li>趋势递增：InnoDB 聚簇索引顺序追加，减少页分裂</li>
+          <li>专用 <code>idgenter</code> Redis 中间件，可独立隔离发号流量</li>
+          <li><code>entity:restep-last-id</code> 在导入 / 外部写入后对齐游标</li>
+        </ul>
+      </article>
+
+      <article class="scale-card reveal">
+        <div class="scale-card-head">
+          <div class="icon-box icon-emerald" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg></div>
+          <h3>为吞吐设计的数据访问层</h3>
+        </div>
+        <p>读写分离、原生预处理与请求级缓存一起工作：查询随机走 <code>read</code> 库、写入走 <code>write</code> 库，事务期间强制走写库，保证先写后读一致。</p>
+        <ul class="scale-points">
+          <li>原生 PDO 预处理（<code>ATTR_EMULATE_PREPARES =&gt; false</code>），全程参数绑定</li>
+          <li>脏检测只 UPDATE 变更列与系统字段，SQL 更小、锁与 binlog 更少</li>
+          <li>请求级 Identity Map 避免同一实体重复查库</li>
+          <li><code>relationship_batch_load()</code> 链式批量加载，避免 N+1</li>
+          <li>多条写入合并为一个事务，单条写入直接执行</li>
+        </ul>
+      </article>
+
+      <article class="scale-card reveal">
+        <div class="scale-card-head">
+          <div class="icon-box icon-amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></div>
+          <h3>极低单请求开销，水平扩展</h3>
+        </div>
+        <p>每个请求只 <code>include</code> 约 12 个核心文件：没有 DI 容器、注解解析、反射注入和 Composer autoload，也不需要路由 / 配置缓存预热。省下来的启动与运行开销，直接变成单机吞吐。</p>
+        <ul class="scale-points">
+          <li>PHP-FPM 进程隔离、shared-nothing，请求之间零状态污染</li>
+          <li>无状态请求模型：加 worker、加机器即可水平扩容</li>
+          <li>SSE 可配置独立 FPM 进程池，长流不挤占普通请求 worker</li>
+          <li>生产提供 nginx / Caddy、supervisor、cron 配置模板</li>
+        </ul>
+      </article>
+
+      <article class="scale-card reveal">
+        <div class="scale-card-head">
+          <div class="icon-box icon-rose" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></div>
+          <h3>削峰、互斥与异步队列</h3>
+        </div>
+        <p>Redis 原子操作（<code>SET NX EX</code>、Lua CAS、<code>INCR</code>、Bitmap）支撑高并发下的竞争控制；Beanstalkd / Kafka 队列把慢动作与峰值流量移出请求链路。</p>
+        <ul class="scale-points">
+          <li><code>singly_run()</code> 互斥、<code>serially_run()</code> 排队串行：令牌 + TTL + 原子释放，崩溃可自愈</li>
+          <li>Kafka 分区 + 消费组并行消费，同 key 保序，支持 lag 观测、回溯重放与死信 topic</li>
+          <li>常驻 worker 由 supervisor 守护，内存超限自动重启</li>
+        </ul>
+      </article>
+
+      <article class="scale-card reveal">
+        <div class="scale-card-head">
+          <div class="icon-box icon-indigo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14L17 12h4"/></svg></div>
+          <h3>大数据分析与全链路可观测</h3>
+        </div>
+        <p>分析型数据交给 ClickHouse，排障交给链路追踪：nginx access log、PHP 日志、SQL 注释、Redis 连接名与队列消息共享同一个 <code>trace_id</code>。</p>
+        <ul class="scale-points">
+          <li>ClickHouse <code>ch_query()</code> / <code>ch_insert_rows()</code> 参数绑定与批量写入，不拖累 MySQL 主库</li>
+          <li>W3C Trace Context 贯穿 Web、PHP、SQL、Redis、队列与出站 HTTP</li>
+          <li>JSON Lines 日志带毫秒时间与 trace 上下文，慢 SQL / 慢命令可按请求归属</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="quote-band reveal">
+      <p class="quote-main">轻量，不是砍掉生产能力，<br>而是不为多余的抽象付运行时成本。</p>
+      <p class="quote-sub">页面、API、CLI、SSE 共用同一套核心库。从第一行代码到高并发生产、大数据量分析，好写与能扛不必二选一。<br>乐观锁、分布式主键、读写分离、队列削峰与全链路追踪，全部默认就位。</p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ SUBTRACTION ============ -->
-<section class="section" id="subtraction">
+<section class="section section-soft" id="subtraction">
   <div class="container">
     <div class="section-head">
       <p class="kicker">主动做减法</p>
@@ -247,12 +354,12 @@
 </section>
 
 <!-- ============ COMPARE ============ -->
-<section class="section section-soft" id="compare">
+<section class="section" id="compare">
   <div class="container">
     <div class="section-head">
       <p class="kicker">框架对比</p>
       <h2>和常见 PHP 方案放在一起看</h2>
-      <p class="section-lead">它不追求成为所有场景的答案，只在「快速交付、AI 协作、中小型服务」这几件事上做到极致。</p>
+      <p class="section-lead">它不追求成为所有场景的答案：要极短的开发路径、要 AI 少犯错、要低请求开销与并发安全，从快速原型到高并发、大数据量生产系统，都在它的射程之内。</p>
     </div>
 
     <div class="table-card compare-card reveal">
@@ -272,7 +379,9 @@
             <tr><th>代码分层</th><td class="col-ours">路由闭包 + Entity / DAO，复杂逻辑下沉 knowledge</td><td>Controller → Service → Repository 常见</td><td>Controller / Model / 中间件</td><td>自行设计</td></tr>
             <tr><th>依赖注入</th><td class="col-ours">无——显式 include 与函数调用</td><td>服务容器自动注入</td><td>容器（6.x 起）</td><td>无</td></tr>
             <tr><th>路由</th><td class="col-ours"><code>if_get()</code> / <code>if_post()</code> 闭包</td><td>Route 门面 → Controller 方法</td><td>路由文件 / 注解</td><td>自行实现</td></tr>
-            <tr><th>ORM 与事务</th><td class="col-ours">自研 ActiveRecord + 自动 Unit of Work + 乐观锁</td><td>Eloquent + 手动事务</td><td>模型 + 查询构造器 + 手动事务</td><td>手写 SQL</td></tr>
+            <tr><th>ORM 与事务</th><td class="col-ours">自研 ActiveRecord + 自动 Unit of Work + 乐观锁校验回滚</td><td>Eloquent + 手动事务</td><td>模型 + 查询构造器 + 手动事务</td><td>手写 SQL</td></tr>
+            <tr><th>主键生成</th><td class="col-ours">内置 Redis 全局 ID 生成器 + <code>bigint unsigned</code> 主键，适配分库分表</td><td>默认自增，可换 UUID / ULID</td><td>默认自增，需扩展</td><td>自行设计</td></tr>
+            <tr><th>读写分离</th><td class="col-ours">配置 <code>read</code> / <code>write</code> 库位自动路由，事务强制走写库</td><td>连接配置支持读写分离</td><td>支持读写分离</td><td>自行实现</td></tr>
             <tr><th>字段级加密</th><td class="col-ours">内置 AES-256-GCM + 盲索引 + 末四位派生列</td><td>encrypted cast（盲索引需自行实现）</td><td>需自行实现</td><td>需自行实现</td></tr>
             <tr><th>模板</th><td class="col-ours">自实现轻量 Blade（输出 / 控制流 / 包含）</td><td>完整 Blade + 组件系统</td><td>Think 模板引擎</td><td>混编 PHP</td></tr>
             <tr><th>类加载</th><td class="col-ours">classmap 直接 include</td><td>Composer PSR-4</td><td>Composer</td><td>include / require</td></tr>
@@ -280,7 +389,7 @@
             <tr><th>启动开销</th><td class="col-ours">仅 include 十余个核心文件</td><td>启动大量类与服务提供者</td><td>中等</td><td>最低，但功能都要自己写</td></tr>
             <tr><th>学习曲线</th><td class="col-ours">低——读一遍框架源码即可</td><td>中高，概念体系庞大</td><td>中等</td><td>低，但缺少基础设施</td></tr>
             <tr><th>生态</th><td class="col-ours">精简自建，按需封装</td><td>非常丰富</td><td>丰富（国内）</td><td>—</td></tr>
-            <tr><th>最适合</th><td class="col-ours">快速原型、API、中小型项目、AI 协作</td><td>大型全功能 Web 应用</td><td>国内传统业务项目</td><td>一次性脚本 / 极简页面</td></tr>
+            <tr><th>最适合</th><td class="col-ours">快速原型、API 服务、高并发 / 大数据量生产系统、AI 协作</td><td>各类全功能 Web 应用，需要成熟生态时优先</td><td>国内传统业务项目</td><td>一次性脚本 / 极简页面</td></tr>
           </tbody>
         </table>
       </div>
@@ -289,7 +398,7 @@
     <div class="positioning-note reveal">
       <div>
         <h3>定位不同，不是谁替代谁</h3>
-        <p>需要庞大的包生态、成熟的团队规范与现成组件时，Laravel 是更好的选择；想要更短的从想法到上线路径、让 AI 少犯错、让每个请求的开销尽可能低时，这个框架值得一试。</p>
+        <p>需要庞大的包生态、成熟的团队规范与现成组件时，Laravel 是更好的选择；想要更短的从想法到上线路径、更低的单请求开销、并发写入默认有乐观锁兜底、主键从第一天就适配分库分表时，这个框架值得一试。</p>
       </div>
       <a class="btn btn-ghost" href="docs.html#/diff_other">查看与 Laravel 的详细差异
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -350,7 +459,7 @@
         <span class="core-arrow" aria-hidden="true">→</span>
         <span class="core-title">frame/ 核心库</span>
         <div class="core-chips">
-          <span>ORM / Entity / DAO</span><span>Unit of Work</span><span>MySQL · 读写分离</span><span>Redis 缓存</span><span>分布式锁</span><span>队列 · Beanstalkd / Kafka</span><span>ClickHouse</span><span>日志</span><span>全链路 Trace</span><span>字段加密</span><span>轻量 Blade</span><span>SSE</span>
+          <span>ORM / Entity / DAO</span><span>Unit of Work · 乐观锁</span><span>全局 ID 生成器</span><span>MySQL · 读写分离</span><span>Redis 缓存</span><span>分布式锁</span><span>队列 · Beanstalkd / Kafka</span><span>ClickHouse</span><span>日志</span><span>全链路 Trace</span><span>字段加密</span><span>轻量 Blade</span><span>SSE</span>
         </div>
       </div>
     </div>
@@ -362,8 +471,8 @@
   <div class="container">
     <div class="section-head">
       <p class="kicker">内置能力</p>
-      <h2>小而完整：开箱即用的基础设施</h2>
-      <p class="section-lead">不是只有一个路由壳子。日常服务端开发需要的能力，框架里都已经准备好，函数式调用、风格统一。</p>
+      <h2>小而完整：开箱即用的生产级基础设施</h2>
+      <p class="section-lead">不是只有一个路由壳子。日常服务端开发与高并发生产需要的能力，框架里都已经准备好，函数式调用、风格统一。</p>
     </div>
 
     <div class="cap-grid">
@@ -382,8 +491,10 @@
         <h3><span class="cap-dot dot-b"></span>数据层</h3>
         <ul>
           <li>Entity（ActiveRecord）：五个系统字段自动管理，<code>null_entity</code> 空对象模式</li>
+          <li>全局 ID 生成器：Redis <code>INCR</code> 发号，<code>bigint unsigned</code> 主键，不依赖自增，适配分库分表</li>
           <li>DAO：查询 / 分页 / 软删除过滤 / 关联与 <code>relationship_batch_load()</code></li>
-          <li>Unit of Work：闭包结束自动提交 + 事务 + 乐观锁 + 生命周期钩子</li>
+          <li>Unit of Work：闭包结束自动提交 + 事务 + 乐观锁（受影响行数校验 / 整批回滚）+ 生命周期钩子</li>
+          <li>MySQL 读写分离：<code>read</code> / <code>write</code> / <code>schema</code> 库位自动路由，事务强制走写库</li>
           <li>迁移：<code># up</code> / <code># down</code> SQL 文件与 <code>migrate:*</code> 命令</li>
           <li>字段级加密：AES-256-GCM + 盲索引 + 末四位派生列 + 密钥轮换回填</li>
           <li>ClickHouse：<code>ch_*()</code> 查询 / 批量写入 / <code>clickhouse:*</code> 迁移</li>
@@ -392,9 +503,9 @@
       <article class="cap-card reveal">
         <h3><span class="cap-dot dot-c"></span>基础设施</h3>
         <ul>
-          <li>Redis 缓存：KV / Hash / List / Bitmap 与原子比较操作</li>
-          <li>分布式锁：<code>singly_run()</code> 互斥、<code>serially_run()</code> 排队串行</li>
-          <li>队列：Beanstalkd 与 Kafka 两套实现，函数名一致可切换</li>
+          <li>Redis 缓存：KV / Hash / List / Bitmap，<code>SET NX EX</code>、Lua CAS 原子比较与自增</li>
+          <li>分布式锁：<code>singly_run()</code> 互斥、<code>serially_run()</code> 排队串行，令牌校验 + TTL 自愈</li>
+          <li>队列：Beanstalkd 与 Kafka 两套实现，函数名一致可切换；Kafka 支持消费组、死信与 lag 观测</li>
           <li>日志：JSON Lines 三类日志，自动带 trace 上下文</li>
           <li>全链路 Trace：W3C Trace Context，串起 Web / PHP / SQL / Redis / 队列 / 出站 HTTP</li>
           <li>SSE 流式服务：Generator <code>yield</code> 即推送，运行在 PHP-FPM</li>
@@ -543,7 +654,7 @@
       <a class="doc-card reveal" href="docs.html#/unitofwork">
         <span class="doc-arrow" aria-hidden="true">→</span>
         <h3>工作单元</h3>
-        <p>自动持久化、事务提交、乐观锁、生命周期钩子与嵌套防护。</p>
+        <p>自动持久化、事务提交、乐观锁冲突回滚、分布式 ID 生成器与生命周期钩子。</p>
       </a>
       <a class="doc-card reveal" href="docs.html#/crypt">
         <span class="doc-arrow" aria-hidden="true">→</span>
@@ -588,7 +699,7 @@
           </span>
           <span>php-vibe-coding-frame</span>
         </a>
-        <p>专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架。<br>框架退后一步，让意图站到前面。</p>
+        <p>专为 PHP-FPM 设计的单层 MVC PHP 框架。<br>框架退后一步，让意图站到前面；轻量架构，也扛得住高并发生产系统。</p>
       </div>
       <div class="footer-col">
         <h4>文档</h4>

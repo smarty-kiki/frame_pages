@@ -21,6 +21,16 @@ Vibe Coding 的核心是**从想法到代码的路径最短**——没有仪式�
 
 简单说：**框架退后一步，让意图站到前面。**
 
+## 高并发与大数据量生产场景
+
+轻量的框架不等于只能做小项目。精简的是框架自身的复杂度，而大型系统最依赖的并发一致性、分布式主键与 I/O 效率，在这里是默认机制：
+
+- **乐观锁自动生效**：每张表内置 `version` 字段，工作单元提交时自动生成带 `version` 条件的 UPDATE；受影响行数不为 1 即抛出 `UNITOFWORK_DEFAULT_ERROR` 并整批回滚，并发写不会悄悄覆盖。详见[工作单元](unitofwork.md)。
+- **分布式 ID 默认适配分库分表**：`entity::init()` 在写库前通过 Redis `INCR` 生成全局唯一 ID，以实体类名为标记，每张表一套独立序列；主键不依赖 MySQL 自增，多库多表不撞号、可提前获知 ID，便于按 ID 规划分片路由。主键列统一为 `bigint unsigned`（64 位）。详见[工作单元](unitofwork.md)。
+- **为吞吐设计的数据层**：`read` / `write` / `schema` 库位自动读写分离（事务期间强制走写库）、原生 PDO 预处理绑定、只更新变更列、请求级 Identity Map 与 `relationship_batch_load()` 避免重复查询。详见[数据库](database.md)。
+- **低请求开销与水平扩展**：每个请求只加载约 12 个核心文件，无 DI 容器、注解、反射与 Composer autoload；PHP-FPM 进程隔离、无状态，随 worker 与机器水平扩容。
+- **削峰、互斥与可观测**：Redis 原子操作与 `singly_run()` / `serially_run()` 分布式锁、Beanstalkd / Kafka 队列、ClickHouse 分析库、W3C Trace Context 全链路追踪与 JSON Lines 日志。见[锁](lock.md)、[队列](queue.md)、[ClickHouse](clickhouse.md)、[链路追踪](trace.md)。
+
 ## 设计原则
 
 - **显式优于隐式**：依赖靠 `include`，配置靠 PHP 数组，路由靠闭包。没有"魔法"，所有行为可见。

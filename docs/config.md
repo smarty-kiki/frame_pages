@@ -123,7 +123,7 @@ return [
 ];
 ```
 
-`idgenter` 给 ID 生成器（`generate_id()`）、`lock` 给分布式锁（[singly_run / serially_run](lock.md)）用。
+`idgenter` 给 ID 生成器（`generate_id()`）、`lock` 给分布式锁（[singly_run / serially_run](lock.md)）用。三者默认都指向 `local`，可按需新增 resource 并在 `midwares` 中分别指向，把发号、锁与普通缓存的流量隔离到不同 Redis 实例。
 
 ### config/beanstalk.php
 
