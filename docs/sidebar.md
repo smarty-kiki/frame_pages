@@ -1,4 +1,5 @@
 - <a href="index.html" class="back-home">← 返回官网首页</a>
+- <a id="github-link" href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener" class="back-home">GitHub 源码</a>
 
 - 入门指南
 

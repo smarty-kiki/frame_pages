@@ -171,7 +171,7 @@ function renderPage({ name, title, description, bodyHtml, sections }) {
       <nav class="doc-top-links" aria-label="站点导航">
         <a href="../index.html">官网首页</a>
         <a href="${docsifyUrl}">文档中心</a>
-        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+        <a id="github-link" href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
