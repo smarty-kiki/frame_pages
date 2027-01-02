@@ -20,7 +20,7 @@ import { marked } from 'marked';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
 const OUT_DIR = path.join(DOCS_DIR, 'pages');
-const SITE = 'https://www.php-frame.cn';
+const SITE = 'https://php-frame.cn';
 const SITE_NAME = 'php-vibe-coding-frame';
 const TODAY = new Date().toISOString().slice(0, 10);
 const BAIDU_HM = 'https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c';

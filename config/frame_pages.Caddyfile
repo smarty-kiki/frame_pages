@@ -1,4 +1,4 @@
-php-frame.cn, www.php-frame.cn {
+php-frame.cn {
     root * /var/www/frame_pages/docs
     encode zstd gzip
 
@@ -16,5 +16,11 @@ php-frame.cn, www.php-frame.cn {
     header @assets Cache-Control "public, max-age=86400"
 
     file_server
+    tls 378031327@qq.com
+}
+
+# 主域统一为根域名：www 永久重定向到 php-frame.cn
+www.php-frame.cn {
+    redir https://php-frame.cn{uri} permanent
     tls 378031327@qq.com
 }
