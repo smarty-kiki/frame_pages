@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字段加密与盲索引 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="frame/crypt.php 与 entity / dao 配合提供字段级加密存储能力：实体声明 public $encrypted 后，写入 SQL（INSERT / UPDATE）时自动用 AES-256-GCM …">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/crypt.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="字段加密与盲索引 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="frame/crypt.php 与 entity / dao 配合提供字段级加密存储能力：实体声明 public $encrypted 后，写入 SQL（INSERT / UPDATE）时自动用 AES-256-GCM …">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/crypt.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"字段加密与盲索引","description":"frame/crypt.php 与 entity / dao 配合提供字段级加密存储能力：实体声明 public $encrypted 后，写入 SQL（INSERT / UPDATE）时自动用 AES-256-GCM …","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/crypt.html","mainEntityOfPage":"https://www.php-frame.cn/pages/crypt.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/crypt">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html" aria-current="page">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="字段加密与盲索引">字段加密与盲索引</h1>
+<p><code>frame/crypt.php</code> 与 <code>entity</code> / <code>dao</code> 配合提供<strong>字段级加密</strong>存储能力：实体声明 <code>public $encrypted</code> 后，写入 SQL（INSERT / UPDATE）时自动用 <strong>AES-256-GCM</strong> 加密，从数据库行还原实体时自动解密；<strong>内存里始终是明文</strong>，访问器、<code>jsonSerialize()</code> 与业务代码都不用改。</p>
+<p>加密字段还可以按需声明两项派生能力：</p>
+<ul>
+<li><strong>盲索引</strong>（blind index）：为加密字段生成 HMAC-SHA256 索引，支持等值查询（<code>find_by_blind_index()</code>）</li>
+<li><strong>末四位派生列</strong>：按 UTF-8 字符取末尾 4 个字符存到派生列，支持后缀查询（<code>find_by_last4()</code>）</li>
+</ul>
+<p>密钥配置在 <code>config/{env}/crypt.php</code>（见<a href="config.html">配置</a>）。</p>
+<h2 id="实体声明">实体声明</h2>
+<h3 id="encrypted">$encrypted</h3>
+<pre><code class="language-php">public $encrypted = [];
+</code></pre>
+<p>实体上的加密字段声明。支持三种写法：</p>
+<pre><code class="language-php">class user extends entity
+{
+    public $structs = [
+        &#39;id_card&#39;         =&gt; &#39;&#39;,
+        &#39;identity_number&#39; =&gt; &#39;&#39;,
+    ];
+
+    // 1. 只加密：字段名列表
+    public $encrypted = [&#39;id_card&#39;];
+
+    // 2. 映射写法：字段名 =&gt; 选项数组
+    public $encrypted = [
+        &#39;identity_number&#39; =&gt; [
+            &#39;blind_index&#39; =&gt; &#39;identity_number_bidx&#39;,  // 盲索引列名；写 true 默认 {field}_blind_index
+            &#39;last4&#39;       =&gt; true,                      // 末四位列名；写 true 默认 {field}_last4
+        ],
+        &#39;id_card&#39; =&gt; [
+            &#39;blind_index&#39; =&gt; true,                      // 默认 id_card_blind_index
+        ],
+    ];
+
+    // 3. 简写：字段名 =&gt; 字符串，等价于 [&#39;blind_index&#39; =&gt; 该字符串]
+    // public $encrypted = [&#39;id_card&#39; =&gt; &#39;id_card_bidx&#39;];
+}
+</code></pre>
+<p>规则：</p>
+<ul>
+<li>选项里 <code>blind_index</code> / <code>last4</code> 为 <code>false</code> 或 <code>null</code> 时不启用该派生列；<code>true</code> 用默认列名 <code>{field}_blind_index</code> / <code>{field}_last4</code>；字符串且非空时用该字符串作列名</li>
+<li>列表写法与映射写法可以混用</li>
+<li><code>null</code> 不加密（继续存 <code>NULL</code>，派生列也存 <code>NULL</code>），空字符串也会加密</li>
+<li>盲索引 / 末四位派生列由框架在 INSERT / UPDATE 时自动写入、读取时自动从实体属性里剥离：<strong>不要写进 <code>$structs</code> 当业务字段，也不要手动赋值</strong></li>
+<li>加密字段列按<strong>密文长度</strong>定义（<code>text</code> / <code>mediumtext</code>），估算用 <code>crypt_ciphertext_length()</code>；盲索引列用 <code>varchar(64)</code>（HMAC-SHA256 hex）、末四位列用 <code>varchar(4)</code>，都要建索引</li>
+</ul>
+<h3 id="encrypted_field_specs">encrypted_field_specs</h3>
+<pre><code class="language-php">final public function encrypted_field_specs(): array
+</code></pre>
+<p>解析 <code>$encrypted</code> 声明，返回 <code>[字段名 =&gt; [&#39;field&#39; =&gt; 字段名, &#39;blind_index_column&#39; =&gt; 盲索引列名|null, &#39;last4_column&#39; =&gt; 末四位列名|null]]</code>。<code>$encrypted</code> 不是数组时返回空数组。</p>
+<pre><code class="language-php">$specs = $user-&gt;encrypted_field_specs();
+// [&#39;identity_number&#39; =&gt; [&#39;field&#39; =&gt; &#39;identity_number&#39;, &#39;blind_index_column&#39; =&gt; &#39;identity_number_bidx&#39;, &#39;last4_column&#39; =&gt; &#39;identity_number_last4&#39;]]
+</code></pre>
+<h3 id="encrypted_fields">encrypted_fields</h3>
+<pre><code class="language-php">final public function encrypted_fields(): array
+</code></pre>
+<p>返回声明的加密字段名列表。</p>
+<pre><code class="language-php">$fields = $user-&gt;encrypted_fields();   // [&#39;id_card&#39;, &#39;identity_number&#39;]
+</code></pre>
+<h3 id="encrypted_derived_columns">encrypted_derived_columns</h3>
+<pre><code class="language-php">final public function encrypted_derived_columns(): array
+</code></pre>
+<p>返回全部派生列名（盲索引列 + 末四位列，去重）。</p>
+<pre><code class="language-php">$columns = $user-&gt;encrypted_derived_columns();   // [&#39;identity_number_bidx&#39;, &#39;identity_number_last4&#39;]
+</code></pre>
+<h3 id="refresh_encrypted_fields">refresh_encrypted_fields</h3>
+<pre><code class="language-php">final public function refresh_encrypted_fields(): void
+</code></pre>
+<p>标记：下次工作单元提交时按<strong>当前密钥</strong>重写该实体的全部加密字段密文并重算派生列（<code>just_updated()</code> 随之为真）。供密钥轮换与 <code>crypt:backfill</code> 回填命令使用；实体没有声明加密字段时无操作。</p>
+<pre><code class="language-php">$user-&gt;refresh_encrypted_fields();   // unit_of_work 提交时生成 UPDATE 重写密文
+</code></pre>
+<h3 id="just_encrypted_dirty">just_encrypted_dirty</h3>
+<pre><code class="language-php">final public function just_encrypted_dirty(): bool
+</code></pre>
+<p>该实体是否被 <code>refresh_encrypted_fields()</code> 标记为待重写密文。</p>
+<h2 id="查询">查询</h2>
+<p>加密字段是随机密文，不能直接用于等值 / <code>IN</code> / <code>LIKE</code> 查询：</p>
+<ul>
+<li><code>find_by_column()</code> / <code>find_all_by_column()</code> / 按列分页方法遇到加密字段的非 <code>null</code> 条件会抛 <code>CRYPT_QUERY_UNSUPPORTED</code></li>
+<li><code>is null</code> 条件放行（判断字段为空）</li>
+<li>自定义 <code>find_by_condition()</code> / 原生 SQL 不会被自动拦截，需要自己避开加密字段</li>
+</ul>
+<p>等值查询使用<a href="dao.html">DAO</a>的盲索引方法，末四位查询使用末四位方法：</p>
+<h3 id="find_by_blind_index--find_all_by_blind_index">find_by_blind_index / find_all_by_blind_index</h3>
+<pre><code class="language-php">dao(&#39;user&#39;)-&gt;find_by_blind_index(&#39;identity_number&#39;, $value)
+dao(&#39;user&#39;)-&gt;find_all_by_blind_index(&#39;identity_number&#39;, $value)
+</code></pre>
+<p>见 <a href="dao.html#find_by_blind_index">DAO</a>。</p>
+<h3 id="find_by_last4--find_all_by_last4">find_by_last4 / find_all_by_last4</h3>
+<pre><code class="language-php">dao(&#39;user&#39;)-&gt;find_by_last4(&#39;identity_number&#39;, &#39;1234&#39;)
+dao(&#39;user&#39;)-&gt;find_all_by_last4(&#39;identity_number&#39;, &#39;1234&#39;)
+</code></pre>
+<p>见 <a href="dao.html#find_by_last4">DAO</a>。</p>
+<h2 id="加密函数">加密函数</h2>
+<h3 id="crypt_config">crypt_config</h3>
+<pre><code class="language-php">crypt_config(): array
+</code></pre>
+<p>读取并校验 <code>config(&#39;crypt&#39;)</code>：要求 <code>current_key_id</code> 与 <code>keys</code> 均非空，否则抛 <code>CRYPT_KEY_MISSING</code>。结果静态缓存。</p>
+<h3 id="crypt_key">crypt_key</h3>
+<pre><code class="language-php">crypt_key(string $key_id): string
+</code></pre>
+<p>按 key id 取 32 字节原始密钥。key id 只允许 <code>A-Z a-z 0-9 _ -</code>（否则抛 <code>CRYPT_KEY_INVALID</code>）；配置中没有该 key 抛 <code>CRYPT_KEY_MISSING</code>；密钥值可带 <code>base64:</code> 前缀，解码后必须为 32 字节，否则抛 <code>CRYPT_KEY_INVALID</code>。结果静态缓存。</p>
+<h3 id="crypt_current_key_id">crypt_current_key_id</h3>
+<pre><code class="language-php">crypt_current_key_id(): string
+</code></pre>
+<p>返回当前写入使用的 key id（<code>config(&#39;crypt&#39;)[&#39;current_key_id&#39;]</code>）。</p>
+<h3 id="crypt_blind_index_key">crypt_blind_index_key</h3>
+<pre><code class="language-php">crypt_blind_index_key(string $key_id): string
+</code></pre>
+<p>从该 key id 的加密密钥经 <code>HKDF-SHA256</code>（info = <code>blind_index</code>）派生 32 字节盲索引 HMAC 密钥，与 AES 密钥分离、随 key id 一起轮换。</p>
+<h3 id="crypt_encrypt">crypt_encrypt</h3>
+<pre><code class="language-php">crypt_encrypt($plaintext, string $aad = &#39;&#39;): string
+</code></pre>
+<p>用当前 key id 加密明文（<code>$plaintext</code> 必须为标量，否则抛 <code>CRYPT_ENCRYPT_FAILED</code>），返回密文信封：</p>
+<pre><code>enc:&lt;key_id&gt;:&lt;base64(iv || tag || ciphertext)&gt;
+</code></pre>
+<ul>
+<li><code>iv</code> 12 字节随机值，每次加密重新生成；<code>tag</code> 16 字节 GCM 认证标签；<code>ciphertext</code> 与明文等长</li>
+<li><code>$aad</code> 建议传「表名.字段名」：框架在 Entity / DAO 边界固定传 <code>{$table_name}.{$field}</code>，把密文绑定到列上，换列拼接的密文无法通过认证</li>
+</ul>
+<h3 id="crypt_decrypt">crypt_decrypt</h3>
+<pre><code class="language-php">crypt_decrypt($stored, string $aad = &#39;&#39;): string
+</code></pre>
+<p>解密 <code>crypt_encrypt()</code> 生成的密文信封，按信封里的 key id 取密钥（因此旧密钥加密的数据在新密钥启用后仍可解密）。格式不合法、密钥缺失、认证失败（篡改或 AAD 不对）均抛 <code>CRYPT_DECRYPT_FAILED</code>。</p>
+<h3 id="crypt_blind_index_token">crypt_blind_index_token</h3>
+<pre><code class="language-php">crypt_blind_index_token($value, string $scope, ?string $key_id = null): string
+</code></pre>
+<p>为明文生成盲索引 token：<code>HMAC-SHA256(key, $scope . &quot;\0&quot; . $value)</code> 的 hex 字符串。<code>$scope</code> 传 <code>表名.字段名</code>，同一明文在不同列得到不同 token；<code>$key_id</code> 不传时用当前密钥。<code>$value</code> 非标量抛 <code>CRYPT_QUERY_VALUE_INVALID</code>。</p>
+<pre><code class="language-php">$token = crypt_blind_index_token(&#39;440101199001011234&#39;, &#39;user.identity_number&#39;);
+</code></pre>
+<h3 id="crypt_blind_index_tokens">crypt_blind_index_tokens</h3>
+<pre><code class="language-php">crypt_blind_index_tokens($value, string $scope): array
+</code></pre>
+<p>用 <code>config(&#39;crypt&#39;)[&#39;keys&#39;]</code> 里的<strong>全部</strong> key id 生成候选 token（去重），供查询使用——密钥轮换期间新旧密钥写入的数据都能查到。</p>
+<pre><code class="language-php">$tokens = crypt_blind_index_tokens(&#39;440101199001011234&#39;, &#39;user.identity_number&#39;);
+</code></pre>
+<h3 id="crypt_last4">crypt_last4</h3>
+<pre><code class="language-php">crypt_last4($value): string
+</code></pre>
+<p>取字符串末 4 个 UTF-8 字符；空串返回空串，不足 4 个字符返回原串。</p>
+<pre><code class="language-php">crypt_last4(&#39;440101199001011234&#39;);   // &#39;1234&#39;
+</code></pre>
+<h3 id="crypt_ciphertext_length">crypt_ciphertext_length</h3>
+<pre><code class="language-php">crypt_ciphertext_length(int $plaintext_bytes, ?string $key_id = null): int
+</code></pre>
+<p>估算明文长度为 <code>$plaintext_bytes</code> 的字段加密后的密文长度（含 <code>enc:&lt;key_id&gt;:</code> 前缀与 base64 膨胀），用于迁移时定义加密列类型（<code>text</code> / <code>mediumtext</code>）。<code>$key_id</code> 不传时用当前 key id。</p>
+<pre><code class="language-php">crypt_ciphertext_length(18);   // 按当前密钥估算存储长度
+</code></pre>
+<h2 id="密钥配置与轮换">密钥配置与轮换</h2>
+<p>密钥在 <code>config/{env}/crypt.php</code>：</p>
+<pre><code class="language-php">return [
+    &#39;current_key_id&#39; =&gt; &#39;v1&#39;,
+    &#39;keys&#39; =&gt; [
+        &#39;v1&#39; =&gt; &#39;base64:&lt;32 字节密钥的 base64&gt;&#39;,
+    ],
+];
+</code></pre>
+<ul>
+<li><code>current_key_id</code>：新写入使用的 key id</li>
+<li><code>keys</code>：key id =&gt; 32 字节密钥（base64，可带 <code>base64:</code> 前缀）</li>
+<li>仓库的 <code>config/crypt.php</code> 保持空密钥；开发 / 测试环境各有本地密钥文件；生产环境必须自行配置 <code>config/production/crypt.php</code>（不入版本库），未配置时调用加密能力直接抛 <code>CRYPT_KEY_MISSING</code></li>
+</ul>
+<p><strong>轮换步骤</strong>：</p>
+<ol>
+<li>在 <code>config/{env}/crypt.php</code> 的 <code>keys</code> 中新增 key id（如 <code>v2</code>），把 <code>current_key_id</code> 指向新值；<strong>旧 key 保留</strong></li>
+<li>部署后新写入立即使用新密钥；旧数据解密按密文里的 key id 取旧密钥；盲索引查询遍历所有 key id，轮换期新旧数据都能查到</li>
+<li>跑回填命令用当前密钥重写历史数据：</li>
+</ol>
+<pre><code class="language-bash">php public/cli.php crypt:backfill --entity=user
+php public/cli.php crypt:backfill --entity=user,order --batch=500   # 多实体、自定义批大小
+</code></pre>
+<ol start="4">
+<li>回填完成后从 <code>keys</code> 中删除旧 key</li>
+</ol>
+<h3 id="cryptbackfill">crypt:backfill</h3>
+<pre><code class="language-php">// command/crypt.php
+php public/cli.php crypt:backfill --entity=实体名[,实体名...] [--batch=200]
+</code></pre>
+<p>用当前密钥重写指定实体的全部加密字段密文，并回填盲索引 / 末四位派生列（新增派生列后也用它）。参数：</p>
+<ul>
+<li><code>--entity</code>（必填）：实体名，多个用逗号分隔</li>
+<li><code>--batch</code>（可选，默认 200）：每批处理行数，必须大于 0</li>
+</ul>
+<p>实现上每批在一个 <code>unit_of_work()</code> 内用 <code>dao($entity, true)-&gt;find_all_by_id_greater_than($last_id, $batch)</code> 按 id 游标取数，对每条实体调用 <code>refresh_encrypted_fields()</code> 标记重写，由工作单元提交阶段生成 UPDATE。非 entity 子类或未声明加密字段的实体会跳过并打印 <code>[skip]</code>；完成时输出 <code>{实体名}: {行数} rows rewritten, key_id={当前 key id}</code>。</p>
+<h2 id="错误码">错误码</h2>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>触发条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>CRYPT_KEY_MISSING</code></td>
+<td><code>config/crypt.php</code> 缺 <code>current_key_id</code> / <code>keys</code>，或引用的 key id 不在 <code>keys</code> 中</td>
+</tr>
+<tr>
+<td><code>CRYPT_KEY_INVALID</code></td>
+<td>key id 含非法字符，或密钥不是 32 字节 / 派生失败</td>
+</tr>
+<tr>
+<td><code>CRYPT_ENCRYPT_FAILED</code></td>
+<td>明文非标量或加密失败</td>
+</tr>
+<tr>
+<td><code>CRYPT_DECRYPT_FAILED</code></td>
+<td>密文格式不合法、认证失败、解密失败</td>
+</tr>
+<tr>
+<td><code>CRYPT_QUERY_UNSUPPORTED</code></td>
+<td>加密字段直接作为等值 / <code>IN</code> / <code>LIKE</code> 查询条件（<code>is null</code> 除外）</td>
+</tr>
+<tr>
+<td><code>CRYPT_BLIND_INDEX_MISSING</code></td>
+<td>对未声明 <code>blind_index</code> 的字段调用盲索引查询</td>
+</tr>
+<tr>
+<td><code>CRYPT_LAST4_MISSING</code></td>
+<td>对未声明 <code>last4</code> 的字段调用末四位查询</td>
+</tr>
+<tr>
+<td><code>CRYPT_FIELD_NOT_ENCRYPTED</code></td>
+<td>查询 / 刷新传入的字段未声明在 <code>$encrypted</code> 中</td>
+</tr>
+<tr>
+<td><code>CRYPT_QUERY_VALUE_INVALID</code></td>
+<td>盲索引 / 末四位查询值非标量</td>
+</tr>
+</tbody></table>
+<h2 id="注意事项">注意事项</h2>
+<ul>
+<li>加解密与派生列维护只发生在 <strong>Entity / DAO 的 SQL 边界</strong>：直接使用 <code>db_*</code> 系列、导入脚本或外部系统读写数据库<strong>不经过加解密</strong>，也不要手写维护派生列（见<a href="database.html">数据库</a>）</li>
+<li>已有明文数据要启用加密：先加列 / 改列类型并部署密钥，再在应用层一次性读取明文、经 Entity 改写并提交，完成密文回填</li>
+<li>密钥不要提交进版本库；生产密钥必须与开发 / 测试密钥独立</li>
+</ul>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/crypt">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据库 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="本框架基于 PDO 封装了一套全局函数式的数据库访问层，支持连接池、读写分离、事务与预处理绑定。业务代码可以直接使用 db 函数执行原生 SQL，也可通过 DAO 使用更高层的实体/DAO封装。">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/database.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="数据库 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="本框架基于 PDO 封装了一套全局函数式的数据库访问层，支持连接池、读写分离、事务与预处理绑定。业务代码可以直接使用 db 函数执行原生 SQL，也可通过 DAO 使用更高层的实体/DAO封装。">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/database.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"数据库","description":"本框架基于 PDO 封装了一套全局函数式的数据库访问层，支持连接池、读写分离、事务与预处理绑定。业务代码可以直接使用 db 函数执行原生 SQL，也可通过 DAO 使用更高层的实体/DAO封装。","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/database.html","mainEntityOfPage":"https://www.php-frame.cn/pages/database.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/database">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html" aria-current="page">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="数据库">数据库</h1>
+<p>本框架基于 PDO 封装了一套<strong>全局函数式</strong>的数据库访问层，支持连接池、读写分离、事务与预处理绑定。业务代码可以直接使用 <code>db_*</code> 函数执行原生 SQL，也可通过 DAO 使用更高层的<a href="entity.html">实体</a>/<a href="dao.html">DAO</a>封装。</p>
+<h2 id="连接池与读写分离">连接池与读写分离</h2>
+<p><code>config/mysql.php</code> 中每个 resource 定义了 <code>read</code> / <code>write</code> / <code>schema</code> 三个库位（见<a href="config.html">配置</a>），框架按 SQL 类型自动路由：</p>
+<ul>
+<li>查询类（<code>db_query*</code>、<code>db_simple_query*</code>）→ <code>read</code> 库</li>
+<li>写入类（<code>db_insert</code>、<code>db_update</code>、<code>db_delete</code>、<code>db_write</code>、<code>db_simple_*</code> 写入）→ <code>write</code> 库</li>
+<li>结构类（<code>db_structure</code>，DDL，迁移使用）→ <code>schema</code> 库，不走读写分离</li>
+</ul>
+<p>多个库位时随机选取一个连接（<code>array_rand</code>）。所有函数末尾的 <code>$config_key</code> 指定使用哪个 midwares 键（默认 <code>&#39;default&#39;</code>；DAO / 实体层用 <code>&#39;entity&#39;</code>，迁移用 <code>&#39;migrate&#39;</code>，见<a href="config.html">配置</a>）。</p>
+<p><strong>绑定参数约定</strong>：SQL 中绑定参数支持 <code>:name</code> 命名占位符；<strong>数组值的绑定会自动展开为 <code>IN</code> 子句</strong>，所以 <code>where id in :ids</code> + <code>[&#39;:ids&#39; =&gt; [&#39;1&#39;,&#39;2&#39;]]</code> 也能正确生成。另外，走 <code>_mysql_sql_binds</code> 的 DML（<code>db_query</code> / <code>db_update</code> / <code>db_insert</code> / <code>db_write</code> 等）执行前会自动加一段链路追踪注释前缀（<code>trace_sql_comment()</code>，见<a href="trace.html">链路追踪</a>），便于在 MySQL 的 general_log / slow log 里把语句关联回具体请求；<code>db_structure</code> 的 DDL 不走该路径、不注入注释。</p>
+<blockquote>
+<p>实体 <code>$encrypted</code> 声明的加密字段只在 Entity / DAO 的 SQL 边界自动加解密与维护派生列：<code>db_*</code> 直连读写、导入脚本不经过加解密（见<a href="crypt.html">字段加密与盲索引</a>）。</p>
+</blockquote>
+<h2 id="查询">查询</h2>
+<h3 id="db_query">db_query</h3>
+<pre><code class="language-php">db_query($sql_template, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行 SELECT 查询，返回<strong>多行</strong>关联数组（list of row）。</p>
+<pre><code class="language-php">$rows = db_query(&#39;select * from user where age &gt; :age&#39;, [&#39;:age&#39; =&gt; 18]);
+</code></pre>
+<h3 id="db_query_first">db_query_first</h3>
+<pre><code class="language-php">db_query_first($sql_template, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行 SELECT 查询，<strong>自动追加 <code>limit 1</code></strong>，返回第一行关联数组；未找到返回 <code>false</code>。</p>
+<pre><code class="language-php">$row = db_query_first(&#39;select * from user where id = :id&#39;, [&#39;:id&#39; =&gt; $id]);
+</code></pre>
+<h3 id="db_query_column">db_query_column</h3>
+<pre><code class="language-php">db_query_column($column, $sql_template, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行 SELECT 查询，提取每行的 <code>$column</code> 列，返回一维数组。</p>
+<pre><code class="language-php">$ids = db_query_column(&#39;id&#39;, &#39;select * from user where age &gt; :age&#39;, [&#39;:age&#39; =&gt; 18]);
+</code></pre>
+<h3 id="db_query_value">db_query_value</h3>
+<pre><code class="language-php">db_query_value($value, $sql_template, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行 SELECT 查询，提取<strong>第一行</strong>的 <code>$value</code> 列；无结果返回 <code>null</code>。</p>
+<pre><code class="language-php">$count = db_query_value(&#39;count(*)&#39;, &#39;select count(*) from user&#39;);
+</code></pre>
+<h2 id="写入">写入</h2>
+<h3 id="db_insert">db_insert</h3>
+<pre><code class="language-php">db_insert($sql_template, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行 INSERT，返回 <code>lastInsertId()</code>（自增主键的插入 ID；本框架主键多用全局 ID 生成器，此时此值无意义）。</p>
+<pre><code class="language-php">db_insert(&#39;insert into user (`id`, `name`) values (:id, :name)&#39;, [&#39;:id&#39; =&gt; &#39;1001&#39;, &#39;:name&#39; =&gt; &#39;张三&#39;]);
+</code></pre>
+<h3 id="db_update">db_update</h3>
+<pre><code class="language-php">db_update($sql_template, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行 UPDATE，返回受影响行数。WHERE 条件需自行写全（可借助 <code>db_simple_where_sql</code> 拼接）。</p>
+<pre><code class="language-php">db_update(&#39;update user set `name` = :name where `id` = :id&#39;, [&#39;:name&#39; =&gt; &#39;李四&#39;, &#39;:id&#39; =&gt; $id]);
+</code></pre>
+<h3 id="db_delete">db_delete</h3>
+<pre><code class="language-php">db_delete($sql_template, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行 DELETE，返回受影响行数。</p>
+<pre><code class="language-php">db_delete(&#39;delete from user where `id` = :id&#39;, [&#39;:id&#39; =&gt; $id]);
+</code></pre>
+<h3 id="db_write">db_write</h3>
+<pre><code class="language-php">db_write($sql_template, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行任意写 SQL（INSERT / UPDATE / DELETE），返回受影响行数。</p>
+<h3 id="db_structure">db_structure</h3>
+<pre><code class="language-php">db_structure($sql, $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行结构类 SQL（DDL：create / alter / drop 等），走 <code>schema</code> 库位，不做读写分离。迁移命令内部使用。</p>
+<pre><code class="language-php">db_structure(&#39;create table `t` (`id` bigint not null)&#39;);
+</code></pre>
+<h3 id="db_force_type_write">db_force_type_write</h3>
+<pre><code class="language-php">db_force_type_write(?bool $bool = null)
+</code></pre>
+<p>获取 / 设置「强制走写库」开关。无参调用返回当前是否强制写库；传入 <code>true</code> / <code>false</code> 设置。事务期间框架会自动强制走写库（先写后读一致）。</p>
+<pre><code class="language-php">db_force_type_write(true);   // 强制后续查询走 write
+</code></pre>
+<h2 id="事务">事务</h2>
+<h3 id="db_transaction">db_transaction</h3>
+<pre><code class="language-php">db_transaction(closure $action, $config_key = &#39;default&#39;)
+</code></pre>
+<p>在事务中执行闭包：闭包内经 <code>db_*</code>（同一 <code>$config_key</code>）执行的 SQL 同进同退，事务期间自动强制走写库。闭包正常结束自动 <code>commit</code>；抛出异常自动 <code>rollback</code> 并重新抛出；<code>finally</code> 把强制写库开关复位为 <code>false</code>。实体属性变更只是内存标记，由外层 <code>unit_of_work()</code> 在闭包返回后另行提交，<strong>不属于这个 <code>db_transaction</code></strong>。</p>
+<pre><code class="language-php">db_transaction(function () use ($order) {
+    db_insert(&#39;insert into order_log (`order_id`, `status`) values (:oid, :st)&#39;, [&#39;:oid&#39; =&gt; $order-&gt;id, &#39;:st&#39; =&gt; &#39;created&#39;]);
+});
+
+// 实体变更交给外层 unit_of_work 提交，不要指望它与上面的 db_* SQL 同事务
+$order-&gt;status = &#39;paid&#39;;
+</code></pre>
+<h2 id="关闭连接">关闭连接</h2>
+<h3 id="db_close">db_close</h3>
+<pre><code class="language-php">db_close()
+</code></pre>
+<p>关闭全部 PDO 连接池，释放连接。通常无需调用（请求结束自动释放）。</p>
+<pre><code class="language-php">db_close();
+</code></pre>
+<h2 id="simple-系列">simple 系列</h2>
+<p><code>db_simple_*</code> 系列简化了「单表 + 简单条件」的常用操作。条件统一用 <code>$wheres</code> 数组表示，由 <code>db_simple_where_sql</code> 拼装。</p>
+<h3 id="db_simple_where_sql">db_simple_where_sql</h3>
+<pre><code class="language-php">db_simple_where_sql(array $wheres)
+</code></pre>
+<p>把条件数组拼成 WHERE 片段，返回 <code>[where_clause, binds]</code> 数组。<strong>值类型决定 SQL 逻辑</strong>：</p>
+<table>
+<thead>
+<tr>
+<th><code>$wheres</code> 值</th>
+<th>生成的逻辑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数组 <code>[&#39;paid&#39;, &#39;refund&#39;]</code></td>
+<td><code>in (...)</code></td>
+</tr>
+<tr>
+<td><code>null</code></td>
+<td><code>is null</code></td>
+</tr>
+<tr>
+<td>字符串 / 数字 <code>&#39;张三&#39;</code></td>
+<td><code>=</code></td>
+</tr>
+</tbody></table>
+<p><strong>标量值</strong>的键后缀会作为运算符透传：<code>&#39;age &gt;=&#39; =&gt; 18</code> → <code>`age` &gt;= :w0age</code>。反转（<code>not in</code> / <code>is not null</code>）仅适用于数组与 <code>null</code>：<code>&#39;age not&#39; =&gt; [1,2]</code> → <code>not in</code>，<code>&#39;delete_time not&#39; =&gt; null</code> → <code>is not null</code>——对标量值写 <code>not</code> 会生成非法 SQL。条件为空时返回 <code>[&#39;1 = 1&#39;, []]</code>。</p>
+<pre><code class="language-php">list($where, $binds) = db_simple_where_sql([
+    &#39;age&#39;          =&gt; 18,
+    &#39;status&#39;       =&gt; [&#39;paid&#39;, &#39;refund&#39;],
+    &#39;delete_time&#39;  =&gt; null,          // 默认过滤软删除
+    &#39;name not&#39;     =&gt; [&#39;admin&#39;],
+]);
+// $where = &#39;`age` = :w0age and `status` in :w1status and `delete_time` is null and `name` not in :w3name&#39;
+</code></pre>
+<h3 id="db_simple_insert">db_simple_insert</h3>
+<pre><code class="language-php">db_simple_insert($table, array $data, $config_key = &#39;default&#39;)
+</code></pre>
+<p>单行插入，返回 <code>lastInsertId()</code>。</p>
+<pre><code class="language-php">db_simple_insert(&#39;user&#39;, [&#39;id&#39; =&gt; &#39;1001&#39;, &#39;name&#39; =&gt; &#39;张三&#39;]);
+</code></pre>
+<h3 id="db_simple_multi_insert">db_simple_multi_insert</h3>
+<pre><code class="language-php">db_simple_multi_insert($table, array $datas, $config_key = &#39;default&#39;)
+</code></pre>
+<p>多行插入：自动合并列名生成单条 INSERT 多值语句。<code>$datas</code> 为行数组。</p>
+<pre><code class="language-php">db_simple_multi_insert(&#39;user&#39;, [
+    [&#39;id&#39; =&gt; &#39;1&#39;, &#39;name&#39; =&gt; &#39;张三&#39;],
+    [&#39;id&#39; =&gt; &#39;2&#39;, &#39;name&#39; =&gt; &#39;李四&#39;],
+]);
+</code></pre>
+<h3 id="db_simple_update">db_simple_update</h3>
+<pre><code class="language-php">db_simple_update($table, array $wheres, array $data, $config_key = &#39;default&#39;)
+</code></pre>
+<p>按条件数组更新。</p>
+<pre><code class="language-php">db_simple_update(&#39;user&#39;, [&#39;id&#39; =&gt; &#39;1&#39;], [&#39;name&#39; =&gt; &#39;王五&#39;]);
+</code></pre>
+<h3 id="db_simple_multi_update">db_simple_multi_update</h3>
+<pre><code class="language-php">db_simple_multi_update($table, array $datas, $where_column = &#39;id&#39;, $config_key = &#39;default&#39;)
+</code></pre>
+<p>批量更新多行：使用 <code>CASE WHEN</code> 在<strong>一条 SQL</strong> 中更新不同行的不同值，<code>$where_column</code> 指定行定位列（<code>$datas</code> 每行都要包含该列，且各行列集合一致）。</p>
+<pre><code class="language-php">db_simple_multi_update(&#39;user&#39;, [
+    [&#39;id&#39; =&gt; &#39;1&#39;, &#39;name&#39; =&gt; &#39;张三&#39;],
+    [&#39;id&#39; =&gt; &#39;2&#39;, &#39;name&#39; =&gt; &#39;李四&#39;],
+], &#39;id&#39;);
+</code></pre>
+<h3 id="db_simple_delete">db_simple_delete</h3>
+<pre><code class="language-php">db_simple_delete($table, array $wheres, $config_key = &#39;default&#39;)
+</code></pre>
+<p>按条件数组删除。</p>
+<pre><code class="language-php">db_simple_delete(&#39;user&#39;, [&#39;age&#39; =&gt; 0]);
+</code></pre>
+<h3 id="db_simple_query">db_simple_query</h3>
+<pre><code class="language-php">db_simple_query($table, array $wheres = [], $option_sql = &#39;order by id&#39;, $config_key = &#39;default&#39;)
+</code></pre>
+<p>按条件数组查询多行。<code>$option_sql</code> 可追加 <code>order by</code> / <code>limit</code> 等片段。</p>
+<pre><code class="language-php">$rows = db_simple_query(&#39;user&#39;, [&#39;age&#39; =&gt; 18]);
+$rows = db_simple_query(&#39;user&#39;, [], &#39;order by create_time desc limit 10&#39;);
+</code></pre>
+<h3 id="db_simple_query_first">db_simple_query_first</h3>
+<pre><code class="language-php">db_simple_query_first($table, array $wheres, $option_sql = &#39;&#39;, $config_key = &#39;default&#39;)
+</code></pre>
+<p>按条件数组查询第一行。</p>
+<h3 id="db_simple_query_column">db_simple_query_column</h3>
+<pre><code class="language-php">db_simple_query_column($table, $column, array $wheres = [], $option_sql = &#39;&#39;, $config_key = &#39;default&#39;)
+</code></pre>
+<p>按条件数组查询指定列的值列表。</p>
+<h3 id="db_simple_query_indexed">db_simple_query_indexed</h3>
+<pre><code class="language-php">db_simple_query_indexed($table, $indexed, array $wheres = [], $option_sql = &#39;order by id&#39;, $config_key = &#39;default&#39;)
+</code></pre>
+<p>按条件数组查询，结果以 <code>$indexed</code> 列的值作为返回数组的 key。</p>
+<pre><code class="language-php">$by_id = db_simple_query_indexed(&#39;user&#39;, &#39;id&#39;, []);
+// [&#39;1&#39; =&gt; [...], &#39;2&#39; =&gt; [...]]
+</code></pre>
+<h3 id="db_simple_query_value">db_simple_query_value</h3>
+<pre><code class="language-php">db_simple_query_value($table, $value, array $wheres, $option_sql = &#39;&#39;, $config_key = &#39;default&#39;)
+</code></pre>
+<p>按条件数组查询单列单值。<code>$value</code> 只能是普通列名（内部会反引号包裹后拼进 SQL），聚合或表达式请改用 <code>db_query_value()</code>。</p>
+<pre><code class="language-php">$name = db_simple_query_value(&#39;user&#39;, &#39;name&#39;, [&#39;age&#39; =&gt; 18]);
+
+$count = db_query_value(&#39;count&#39;, &#39;select count(*) as `count` from `user` where `age` = :age&#39;, [&#39;:age&#39; =&gt; 18]);
+</code></pre>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/database">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

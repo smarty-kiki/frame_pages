@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快速上手 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="以一个简单的用户模块为例，走完「新建路由 → 新建 Entity/DAO → 创建数据表 → 渲染页面」的完整流程。">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/quickstart.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="快速上手 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="以一个简单的用户模块为例，走完「新建路由 → 新建 Entity/DAO → 创建数据表 → 渲染页面」的完整流程。">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/quickstart.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"快速上手","description":"以一个简单的用户模块为例，走完「新建路由 → 新建 Entity/DAO → 创建数据表 → 渲染页面」的完整流程。","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/quickstart.html","mainEntityOfPage":"https://www.php-frame.cn/pages/quickstart.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/quickstart">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html" aria-current="page">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="快速上手">快速上手</h1>
+<p>以一个简单的用户模块为例，走完「新建路由 → 新建 Entity/DAO → 创建数据表 → 渲染页面」的完整流程。</p>
+<h2 id="1-新建一个路由">1. 新建一个路由</h2>
+<p>接口路由放在 <code>controller_api/</code> 下，例如 <code>controller_api/user.php</code>：</p>
+<pre><code class="language-php">&lt;?php
+
+if_get(&#39;/api/user/*&#39;, function ($user_id) {
+    return dao(&#39;user&#39;)-&gt;find_by_id($user_id); // 返回实体 → JSON
+});
+
+if_post(&#39;/api/user&#39;, function () {
+    $name = input(&#39;name&#39;);
+    return user::create($name); // Entity 实现了 JsonSerializable → JSON
+});
+</code></pre>
+<p>页面路由放在 <code>controller/</code> 下，例如 <code>controller/user.php</code>：</p>
+<pre><code class="language-php">&lt;?php
+
+if_get(&#39;/user/list&#39;, function () {
+    $users = dao(&#39;user&#39;)-&gt;find_all();
+    return render(&#39;user/list&#39;, [&#39;users&#39; =&gt; $users]);  // render() 返回 HTML 字符串
+});
+</code></pre>
+<p>然后在对应入口文件中各加一行 <code>include</code>：</p>
+<pre><code class="language-php">// public/index.php
+include CONTROLLER_DIR.&#39;/base.php&#39;;
+include CONTROLLER_DIR.&#39;/user.php&#39;;  // 新增
+
+// public/api.php
+include API_DIR.&#39;/base.php&#39;;
+include API_DIR.&#39;/user.php&#39;;  // 新增
+</code></pre>
+<blockquote>
+<p>页面路由放在 <code>controller/</code> 下由 <code>public/index.php</code> 加载，只返回 HTML 字符串；接口路由放在 <code>controller_api/</code> 下由 <code>public/api.php</code> 加载，路由以 <code>/api/</code> 开头，任意返回值统一包装成 <code>{code, msg, data}</code> JSON。详见<a href="controller.html">控制器</a>。
+规则<strong>命中即执行</strong>：本例中 <code>/api/user/*</code> 只匹配单段路径（<code>/api/user/123</code>），不会挡住 <code>/api/user</code>；同类资源有通配与精确规则时，精确规则要写在通配规则之前（详见<a href="router.html">路由</a>）。</p>
+</blockquote>
+<h2 id="2-新建一个-entity--dao">2. 新建一个 Entity + DAO</h2>
+<p><strong>Entity</strong>（<code>domain/entity/user.php</code>）：</p>
+<pre><code class="language-php">&lt;?php
+
+class user extends entity
+{
+    public $structs = [
+        &#39;name&#39;   =&gt; &#39;&#39;,
+    ];
+
+    public static function create(string $name): user
+    {
+        $user = parent::init();
+        $user-&gt;name = $name;
+        return $user;
+    }
+}
+</code></pre>
+<p><strong>DAO</strong>（<code>domain/dao/user.php</code>）：</p>
+<pre><code class="language-php">&lt;?php
+
+class user_dao extends dao
+{
+    protected $table_name = &#39;user&#39;;
+    protected $db_config_key = &#39;entity&#39;;
+}
+</code></pre>
+<blockquote>
+<p><code>$db_config_key</code> 是 DAO 连接的库位，默认 <code>entity</code>：<code>entity</code> 实体读写（与工作单元同一连接）、<code>migrate</code> 迁移、<code>default</code> 自由用途，对应 <code>config/mysql.php</code> 的 <code>midwares</code> 映射。</p>
+</blockquote>
+<p><strong>注册类映射</strong>——运行一条命令即可：</p>
+<pre><code class="language-bash">sh project/tool/classmap.sh domain
+</code></pre>
+<p>该命令会扫描 <code>domain/</code> 目录下的类，重新生成 <code>domain/autoload.php</code>。</p>
+<h2 id="3-创建数据库表">3. 创建数据库表</h2>
+<p>在 <code>command/migration/sql/</code> 下直接创建迁移文件，文件名格式 <code>YYYY_mm_dd_HH_MM_SS_描述.sql</code>（时分秒写当前实际时间，全部下划线分隔，描述用英文蛇形小写），例如 <code>2026_08_19_10_30_00_create_user_table.sql</code>，内容：</p>
+<pre><code class="language-sql"># up
+create table `user` (
+    `id` bigint unsigned not null,
+    `version` int not null default 0,
+    `create_time` datetime(3) not null,
+    `update_time` datetime(3) not null,
+    `delete_time` datetime(3) default null,
+    `name` varchar(255) not null default &#39;&#39;,
+    primary key (`id`)
+) engine=InnoDB default charset=utf8mb4;
+
+# down
+drop table `user`;
+</code></pre>
+<p>执行迁移（新环境第一次先跑 <code>migrate:install</code> 初始化迁移记录表；开发容器启动钩子已自动执行过）：</p>
+<pre><code class="language-bash">php public/cli.php migrate:install   # 新环境首次
+php public/cli.php migrate
+</code></pre>
+<p>迁移文件格式与全部迁移命令见<a href="migrate.html">迁移</a>。</p>
+<h2 id="4-渲染页面">4. 渲染页面</h2>
+<p>创建模板 <code>view/user/list.php</code>：</p>
+<pre><code class="language-html">@include(&#39;layout/header&#39;)
+
+&lt;h1&gt;用户列表&lt;/h1&gt;
+
+@foreach ($users as $user)
+    &lt;div&gt;
+        &lt;span&gt;{{ $user-&gt;name }}&lt;/span&gt;
+    &lt;/div&gt;
+@endforeach
+
+@include(&#39;layout/footer&#39;)
+</code></pre>
+<p>在浏览器访问对应的页面路由即可看到渲染结果。</p>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/quickstart">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

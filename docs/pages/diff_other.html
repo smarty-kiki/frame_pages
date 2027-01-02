@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>与 Laravel 的差异 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="本框架与 Laravel 走的是完全不同的两条路线：Laravel 是「全功能、约定、容器」的完整生态，本框架是「显式、轻量、纯函数」的单层 MVC。选择本框架意味着放弃 Laravel 的大部分组件，换取更低的启动开销…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/diff_other.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="与 Laravel 的差异 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="本框架与 Laravel 走的是完全不同的两条路线：Laravel 是「全功能、约定、容器」的完整生态，本框架是「显式、轻量、纯函数」的单层 MVC。选择本框架意味着放弃 Laravel 的大部分组件，换取更低的启动开销…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/diff_other.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"与 Laravel 的差异","description":"本框架与 Laravel 走的是完全不同的两条路线：Laravel 是「全功能、约定、容器」的完整生态，本框架是「显式、轻量、纯函数」的单层 MVC。选择本框架意味着放弃 Laravel 的大部分组件，换取更低的启动开销…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/diff_other.html","mainEntityOfPage":"https://www.php-frame.cn/pages/diff_other.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/diff_other">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html" aria-current="page">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="与-laravel-的差异">与 Laravel 的差异</h1>
+<p>本框架与 Laravel 走的是完全不同的两条路线：Laravel 是「全功能、约定、容器」的完整生态，本框架是「显式、轻量、纯函数」的单层 MVC。选择本框架意味着放弃 Laravel 的大部分组件，换取更低的启动开销、更直白的代码路径与对 Vibe Coding 更友好的心智模型。</p>
+<h2 id="关键差异对照">关键差异对照</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>php-vibe-coding-frame</th>
+<th>Laravel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>路由</td>
+<td>闭包直接注册在 <code>controller/*.php</code> / <code>controller_api/*.php</code></td>
+<td><code>routes/web.php</code> 指向 Controller 类方法</td>
+</tr>
+<tr>
+<td>控制器</td>
+<td>闭包即控制器</td>
+<td>Controller 类 + 方法</td>
+</tr>
+<tr>
+<td>DI</td>
+<td>无，依赖显式 <code>include</code></td>
+<td>服务容器自动注入</td>
+</tr>
+<tr>
+<td>ORM</td>
+<td>自定义 ActiveRecord + UoW</td>
+<td>Eloquent</td>
+</tr>
+<tr>
+<td>字段加密</td>
+<td>Entity <code>$encrypted</code> 声明，AES-256-GCM 自动加解密 + 盲索引 / 末四位派生列（<code>crypt:backfill</code> 支持密钥轮换回填）</td>
+<td><code>encrypted</code> cast（盲索引 / 派生列需自行实现）</td>
+</tr>
+<tr>
+<td>测试</td>
+<td>PHPUnit 基础设施（<code>phpunit.xml</code> + <code>tests/unit</code>）+ e2e 辅助入口</td>
+<td>内置 PHPUnit / Pest 与完整的测试工具链</td>
+</tr>
+<tr>
+<td>配置</td>
+<td>PHP 数组 + 各环境整份配置（存在即整份替换，不合并）</td>
+<td><code>.env</code> + <code>config/*.php</code></td>
+</tr>
+<tr>
+<td>模板</td>
+<td>自实现 Blade（输出 / 控制流 / 包含）</td>
+<td>完整 Blade + 组件系统</td>
+</tr>
+<tr>
+<td>类加载</td>
+<td>class map（<code>spl_autoload_register</code>）</td>
+<td>Composer PSR-4</td>
+</tr>
+<tr>
+<td>启动方式</td>
+<td>Docker 一键启动</td>
+<td><code>php artisan serve</code> / Sail</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>快速原型、API 服务、高并发 / 大数据量生产系统</td>
+<td>各类全功能 Web 应用，需要成熟生态时优先</td>
+</tr>
+<tr>
+<td>启动开销</td>
+<td>仅 include ~12 个核心文件</td>
+<td>启动数百个类，注册数十个 ServiceProvider</td>
+</tr>
+<tr>
+<td>内存占用</td>
+<td>低（无容器、无绑定、无注解缓存）</td>
+<td>较高（容器绑定、facade、事件监听器常驻）</td>
+</tr>
+<tr>
+<td>请求延迟</td>
+<td>毫秒级，无需路由/配置缓存预热</td>
+<td>生产环境必须靠路由缓存 + 配置缓存 + Octane 优化</td>
+</tr>
+<tr>
+<td>部署形态</td>
+<td>PHP-FPM 原生友好，无需常驻进程</td>
+<td>FPM 下性能一般，生产常需 Octane/Swoole 加持</td>
+</tr>
+<tr>
+<td>分布式主键</td>
+<td>内置 Redis 全局 ID 生成器 + <code>bigint unsigned</code> 主键，适配分库分表</td>
+<td>默认自增，可换 UUID / ULID，全局有序发号需自行接入</td>
+</tr>
+<tr>
+<td>并发写一致性</td>
+<td>工作单元自动乐观锁：<code>version</code> 条件更新 + 受影响行数校验 + 整批回滚</td>
+<td>Eloquent 未内置乐观锁，需自行实现 <code>version</code> 字段与条件更新</td>
+</tr>
+<tr>
+<td>读写分离</td>
+<td>配置 <code>read</code> / <code>write</code> / <code>schema</code> 库位自动路由，事务强制走写库</td>
+<td>连接配置原生支持 <code>read</code> / <code>write</code> 读写分离</td>
+</tr>
+<tr>
+<td>分布式锁</td>
+<td>内置 <code>singly_run()</code> 互斥 / <code>serially_run()</code> 排队串行，令牌校验 + TTL 自愈</td>
+<td><code>Cache::lock</code> 原子锁，支持阻塞等待</td>
+</tr>
+<tr>
+<td>异步队列</td>
+<td>内置 Beanstalkd 队列：优先级、延时投递、TTR 续期、重试与 bury 管理</td>
+<td>database / Redis / SQS 等驱动 + Horizon</td>
+</tr>
+<tr>
+<td>全链路追踪</td>
+<td>内置 W3C Trace Context，日志 / SQL / Redis / 队列 / 出站 HTTP 同一条链路</td>
+<td>需接入 OpenTelemetry 或第三方 APM（Telescope 偏开发调试）</td>
+</tr>
+<tr>
+<td>大数据分析</td>
+<td>内置 ClickHouse <code>ch_*()</code> 查询 / 批量写入 / <code>clickhouse:*</code> 迁移</td>
+<td>需接入扩展包</td>
+</tr>
+</tbody></table>
+<h2 id="高并发与大数据量场景">高并发与大数据量场景</h2>
+<p>轻量不等于只能做小项目。本框架在大型生产系统里同样适用的机制：</p>
+<ul>
+<li><strong>乐观锁</strong>：每张表内置 <code>version</code>，UPDATE 自动附带版本条件，受影响行数不为 1 即抛错并整批回滚，避免并发写覆盖（见<a href="unitofwork.html">工作单元</a>）</li>
+<li><strong>分布式 ID</strong>：Redis <code>INCR</code> 全局发号，以实体类名为标记每张表独立序列；写库前拿到主键，多库多表不撞号，<code>bigint unsigned</code> 主键（64 位）</li>
+<li><strong>数据层</strong>：<code>read</code> / <code>write</code> / <code>schema</code> 读写分离、原生预处理、只更新变更列、请求级 Identity Map、批量加载避免 N+1（见<a href="database.html">数据库</a>、<a href="dao.html">DAO</a>）</li>
+<li><strong>低开销</strong>：每请求约 12 个核心文件、无 DI 容器 / 注解 / 反射 / Composer autoload，PHP-FPM 无状态水平扩展</li>
+<li><strong>生产设施</strong>：Redis 原子操作与分布式锁、Beanstalkd 队列、ClickHouse 分析库、W3C Trace Context 全链路追踪（见<a href="lock.html">锁</a>、<a href="queue.html">队列</a>、<a href="clickhouse.html">ClickHouse</a>、<a href="trace.html">链路追踪</a>）</li>
+</ul>
+<h2 id="对应关系">对应关系</h2>
+<p>Laravel 的概念在本框架中的对应实现：</p>
+<table>
+<thead>
+<tr>
+<th>Laravel</th>
+<th>php-vibe-coding-frame</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Route::get()</code></td>
+<td><code>if_get()</code></td>
+</tr>
+<tr>
+<td>Controller 方法</td>
+<td>路由闭包</td>
+</tr>
+<tr>
+<td><code>Request</code> 对象</td>
+<td>全局函数 <code>input()</code> / <code>request_method()</code> / <code>uri()</code></td>
+</tr>
+<tr>
+<td><code>Response</code> 对象</td>
+<td>入口约定的返回值（字符串 → HTML、数组 → JSON）</td>
+</tr>
+<tr>
+<td>Eloquent Model</td>
+<td><code>entity</code> 基类 + <code>dao</code> 基类</td>
+</tr>
+<tr>
+<td>事务（DB::transaction）</td>
+<td><code>unit_of_work()</code></td>
+</tr>
+<tr>
+<td>中间件</td>
+<td><code>interceptor/</code> 校验函数 + 入口唯一的 <code>if_verify</code> 闭包（见<a href="interceptor.html">拦截器</a>）</td>
+</tr>
+<tr>
+<td><code>.env</code></td>
+<td><code>config/{env()}/{file}.php</code> 整份配置（存在即整份替换）</td>
+</tr>
+<tr>
+<td>Composer autoload</td>
+<td><code>classmap.sh</code> 生成的 <code>autoload.php</code></td>
+</tr>
+<tr>
+<td><code>php artisan</code></td>
+<td><code>php public/cli.php</code></td>
+</tr>
+<tr>
+<td>Blade 布局继承（<code>@extends</code> / <code>@section</code> / <code>@yield</code>）</td>
+<td><code>@include(&#39;layout/header&#39;)</code> 组合</td>
+</tr>
+<tr>
+<td><code>Cache</code> / <code>Redis</code> facade</td>
+<td><code>cache_*()</code> 函数族（见<a href="cache.html">缓存</a>）</td>
+</tr>
+<tr>
+<td><code>Queue::push()</code></td>
+<td><code>queue_push()</code> 投递 + <code>queue:worker</code> 消费（Beanstalkd，见<a href="queue.html">队列</a>）</td>
+</tr>
+<tr>
+<td><code>php artisan migrate</code></td>
+<td><code>migrate:*</code> 命令 + <code>command/migration/sql</code> 下的 SQL 文件（见<a href="migrate.html">数据迁移</a>）</td>
+</tr>
+<tr>
+<td><code>Log::info()</code></td>
+<td><code>log_notice()</code> / <code>log_module()</code>（JSON Lines，见<a href="log.html">日志</a>）</td>
+</tr>
+<tr>
+<td><code>Cache::lock()</code></td>
+<td><code>singly_run()</code> / <code>serially_run()</code>（见<a href="lock.html">锁</a>）</td>
+</tr>
+<tr>
+<td>无直接对应（靠 Telescope / 第三方包）</td>
+<td>内置链路追踪 <code>trace_*</code>（W3C Trace Context，日志 / SQL / 队列 / 出站请求全链路，见<a href="trace.html">链路追踪</a>）</td>
+</tr>
+<tr>
+<td><code>encrypted</code> cast（仅加密字段本身）</td>
+<td>字段级加密 + 盲索引 / 末四位派生列（见<a href="crypt.html">字段加密与盲索引</a>）</td>
+</tr>
+<tr>
+<td>无直接对应</td>
+<td>内置 SSE 流式推送（<code>sse_route()</code> + Generator，见<a href="sse.html">SSE</a>）</td>
+</tr>
+<tr>
+<td>需第三方扩展</td>
+<td>内置 ClickHouse 查询（<code>ch_*()</code>）与迁移（<code>clickhouse:*</code>，见<a href="clickhouse.html">ClickHouse</a>）</td>
+</tr>
+</tbody></table>
+<h2 id="设计取舍">设计取舍</h2>
+<ul>
+<li><strong>不要的组件</strong>：ServiceProvider、Facade、事件系统、任务调度器、重量级消息系统（自带 Beanstalkd 轻量队列）、验证器（用 <code>otherwise</code> 断言代替）、迁移生成器（用 SQL 文件代替）</li>
+<li><strong>换来什么</strong>：一个请求只需 <code>include</code> 约 12 个核心文件，内存与延迟开销极低，代码路径全部可静态追踪</li>
+<li><strong>代价</strong>：生态与第三方包很少，复杂场景（如权限、多租户、队列调度）需要自己封装，这正是<strong>纯函数 + 静态方法</strong>的用武之地</li>
+</ul>
+<h2 id="编码约定差异">编码约定差异</h2>
+<pre><code class="language-php">// Laravel：类方法 + 依赖注入
+class UserController extends Controller
+{
+    public function show(Request $request, UserService $service)
+    {
+        return User::find($request-&gt;id);
+    }
+}
+</code></pre>
+<pre><code class="language-php">// php-vibe-coding-frame：闭包 + 全局函数
+if_get(&#39;/user/*&#39;, function ($user_id) {
+    return dao(&#39;user&#39;)-&gt;find_by_id($user_id);
+});
+</code></pre>
+<p>两种方式各有适用场景，本框架的定位是：<strong>快速原型、API 服务，以及需要低请求开销、并发安全写入、分库分表友好主键的高并发 / 大数据量生产系统</strong>——在这些场景下，闭包路由与纯函数能显著降低理解成本与上线时间，内建的并发与数据层机制也让系统上线后扛得住。</p>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/diff_other">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

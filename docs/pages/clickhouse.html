@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClickHouse · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="ClickHouse 是面向分析的列式数据库，本框架通过 HTTP 接口（默认 8123 端口）访问它：ch 全局函数与 db 风格一致，每次请求按配置拼 URL 直接发（HTTP 无长连接状态）。查询与写入分离：查询走…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/clickhouse.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ClickHouse · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="ClickHouse 是面向分析的列式数据库，本框架通过 HTTP 接口（默认 8123 端口）访问它：ch 全局函数与 db 风格一致，每次请求按配置拼 URL 直接发（HTTP 无长连接状态）。查询与写入分离：查询走…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/clickhouse.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ClickHouse","description":"ClickHouse 是面向分析的列式数据库，本框架通过 HTTP 接口（默认 8123 端口）访问它：ch 全局函数与 db 风格一致，每次请求按配置拼 URL 直接发（HTTP 无长连接状态）。查询与写入分离：查询走…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/clickhouse.html","mainEntityOfPage":"https://www.php-frame.cn/pages/clickhouse.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/clickhouse">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html" aria-current="page">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="clickhouse">ClickHouse</h1>
+<p>ClickHouse 是面向分析的列式数据库，本框架通过 HTTP 接口（默认 8123 端口）访问它：<code>ch_*</code> 全局函数与 <a href="database.html">db_*</a> 风格一致，每次请求按配置拼 URL 直接发（HTTP 无长连接状态）。查询与写入分离：查询走 <code>{name:Type}</code> 占位符绑定，批量写入按行 JSON 提交。</p>
+<h2 id="配置">配置</h2>
+<p>连接参数在 <code>config/clickhouse.php</code> 中配置（见<a href="config.html">配置</a>）：</p>
+<pre><code class="language-php">&#39;resources&#39; =&gt; [
+    &#39;local&#39; =&gt; [
+        &#39;host&#39; =&gt; &#39;127.0.0.1&#39;,
+        &#39;port&#39; =&gt; 8123,
+        &#39;database&#39; =&gt; &#39;default&#39;,
+        &#39;username&#39; =&gt; &#39;default&#39;,
+        &#39;password&#39; =&gt; &#39;&#39;,
+        &#39;timeout&#39; =&gt; 10,          // 单次 HTTP 请求超时秒数（分析型查询偏慢，比 Redis 宽松）
+        &#39;settings&#39; =&gt; [],         // 随每次请求下发的 ClickHouse 设置
+    ],
+],
+</code></pre>
+<ul>
+<li><code>settings</code> 是随每次请求下发的 ClickHouse 设置项（如 <code>max_execution_time</code>）</li>
+<li>框架默认补上 <code>output_format_json_quote_64bit_integers</code> / <code>output_format_json_quote_decimals</code> 两项，让 64 位整数与 Decimal 以<strong>字符串</strong>返回——JSON 里它们会退化成 double，超过 2^53 的值静默丢精度；需要数字类型时在这两项上显式设 <code>0</code> 覆盖</li>
+<li>所有函数末尾的 <code>$config_key</code> 指定使用哪个 midwares 键（默认 <code>&#39;default&#39;</code>；<code>clickhouse:*</code> 迁移命令用 <code>&#39;migrate&#39;</code>）</li>
+<li>配置缺少 <code>host</code> / <code>port</code> 时抛 <code>CLICKHOUSE_CONFIG</code></li>
+</ul>
+<h2 id="查询">查询</h2>
+<p>绑定值走 <code>param_*</code> 查询串 + SQL 里的 <code>{name:Type}</code> 占位符，由 ClickHouse 服务端做转义，避免拼接 SQL：</p>
+<pre><code class="language-php">$rows = ch_query(
+    &#39;select * from `log` where `user_id` = {user_id:UInt64} and `level` in {levels:Array(String)}&#39;,
+    [&#39;user_id&#39; =&gt; 1001, &#39;levels&#39; =&gt; [&#39;error&#39;, &#39;fatal&#39;]]
+);
+</code></pre>
+<ul>
+<li>绑定值的键<strong>不带冒号</strong>（<code>&#39;user_id&#39;</code> 而非 <code>&#39;:user_id&#39;</code>），SQL 里用 <code>{user_id:UInt64}</code> 接收</li>
+<li>标量直接传；数组 / 映射会拼成 ClickHouse 字面量 <code>[&#39;a&#39;,&#39;b&#39;]</code> / <code>{&#39;k&#39;:&#39;v&#39;}</code>（不能交给 <code>http_build_query</code> 展开成 <code>param_x[0]=a</code>，服务端认不出）</li>
+<li>输出格式统一走 <code>default_format=JSONEachRow</code>，响应体按行解析 JSON——不要在 SQL 末尾自己拼 <code>format</code>（会被 SQL 末尾的行注释吃掉、分号结尾还会变成多语句报错）；SQL 里显式写了非 JSONEachRow 的 format 会直接报错</li>
+</ul>
+<h3 id="ch_query">ch_query</h3>
+<pre><code class="language-php">ch_query($sql, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>查询返回关联数组列表（每行一个关联数组）。</p>
+<h3 id="ch_query_first">ch_query_first</h3>
+<pre><code class="language-php">ch_query_first($sql, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>查询第一行；SQL 未带 <code>limit</code> 时自动追加 <code>limit 1</code>；未找到返回 <code>null</code>。</p>
+<pre><code class="language-php">$row = ch_query_first(&#39;select * from `log` order by `create_time` desc&#39;, []);
+</code></pre>
+<h3 id="ch_query_column">ch_query_column</h3>
+<pre><code class="language-php">ch_query_column($column, $sql, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>提取每行的 <code>$column</code> 列，返回一维数组。</p>
+<h3 id="ch_query_value">ch_query_value</h3>
+<pre><code class="language-php">ch_query_value($value, $sql, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>取第一行的 <code>$value</code> 列；未找到返回 <code>null</code>。</p>
+<h2 id="写入">写入</h2>
+<h3 id="ch_write">ch_write</h3>
+<pre><code class="language-php">ch_write($sql, array $binds = [], $config_key = &#39;default&#39;)
+</code></pre>
+<p>执行建表、insert、改写（<code>ALTER TABLE ... UPDATE</code> / <code>DELETE</code>）等语句，返回值取自响应头 <code>X-ClickHouse-Summary</code> 的 <code>written_rows</code>。</p>
+<blockquote>
+<p><strong>不能用返回值判断写入是否生效</strong>：DDL 与 mutation 的 <code>written_rows</code> 恒为 0，开启异步插入时也可能为 0。</p>
+</blockquote>
+<h3 id="ch_insert_rows">ch_insert_rows</h3>
+<pre><code class="language-php">ch_insert_rows($table, array $rows, $config_key = &#39;default&#39;)
+</code></pre>
+<p>批量写入：<code>$rows</code> 为字段一致的关联数组列表，按行 JSON 编码（JSONEachRow）后作为请求体传输，无需拼占位符。返回写入行数。</p>
+<ul>
+<li>每行的键必须一致：<strong>缺键的列</strong> ClickHouse 会静默填默认值（DateTime 变 1970-01-01），<strong>多余的键</strong>会静默丢弃</li>
+<li>单个值超过 2^53 时 PHP 里已经是 float、<code>json_encode</code> 会输出科学计数法导致写入失败——框架直接抛出 <code>CLICKHOUSE_INT_OVERFLOW</code>，请以字符串形式传入</li>
+</ul>
+<pre><code class="language-php">ch_insert_rows(&#39;log&#39;, [
+    [&#39;user_id&#39; =&gt; &#39;1001&#39;, &#39;level&#39; =&gt; &#39;error&#39;, &#39;create_time&#39; =&gt; datetime()],
+    [&#39;user_id&#39; =&gt; &#39;1002&#39;, &#39;level&#39; =&gt; &#39;info&#39;,  &#39;create_time&#39; =&gt; datetime()],
+]);
+</code></pre>
+<h3 id="ch_ping">ch_ping</h3>
+<pre><code class="language-php">ch_ping($config_key = &#39;default&#39;)
+</code></pre>
+<p>健康检查：连接或认证失败返回 <code>false</code>。部署脚本用它判断 ClickHouse 可达性（见下文）。</p>
+<h2 id="错误处理与重试">错误处理与重试</h2>
+<ul>
+<li>非 200 响应抛异常，消息带基础地址、状态码与响应体（<code>clickhouse {地址} [{code}] {响应体}</code>）——查询串里有 <code>param_*</code> 绑定值，不出现在异常消息里</li>
+<li><strong>不做重试</strong>：写请求重试可能重复写入，所有 <code>ch_*</code> 请求都只发一次</li>
+</ul>
+<h2 id="迁移">迁移</h2>
+<p>ClickHouse 的表结构迁移与 MySQL 版并列（<code>command/migration/migrate_clickhouse.php</code>），迁移文件放 <code>command/migration/clickhouse_sql/</code>，格式沿用同一套 <code># up</code> / <code># down</code> 约定。</p>
+<p>命令：</p>
+<pre><code class="language-bash">php public/cli.php clickhouse:install            # 建迁移记录表
+php public/cli.php clickhouse:make --name=xxx    # 生成迁移模板
+php public/cli.php clickhouse:migrate            # 执行未应用的迁移
+php public/cli.php clickhouse:dry-run            # 打印将执行的 SQL，不实际执行
+php public/cli.php clickhouse:rollback           # 回滚最近一批
+php public/cli.php clickhouse:reset              # 回滚全部
+php public/cli.php clickhouse:status             # 查看已应用 / 待应用
+php public/cli.php clickhouse:uninstall          # 删除迁移记录表
+</code></pre>
+<ul>
+<li>迁移记录表为 ClickHouse 中的 <code>migrations</code>（<code>migration</code> / <code>batch</code> / <code>create_time</code>），<code>clickhouse:rollback</code> 会反序执行 down 并同步删除记录</li>
+<li>ClickHouse <strong>没有事务</strong>：迁移 SQL 应自带 <code>if not exists</code> / <code>if exists</code> 保证重跑安全</li>
+<li>改 <code>ORDER BY</code> / 分区键 / 引擎无法 <code>ALTER</code>，只能重建表，down 会丢数据</li>
+<li>HTTP 接口不接受一次提交多条语句：迁移文件按 <code>;</code> 拆开逐条执行（整行的 <code>--</code> 注释会先剥掉；字符串字面量里的 <code>;</code> 会被误拆，注意规避）</li>
+</ul>
+<p>测试 / 生产部署由 <code>project/tool/clickhouse_migrate.sh</code> 执行：ClickHouse 可达时建库（库名取自配置）后依次跑 <code>clickhouse:install</code> / <code>clickhouse:migrate</code>，不可达则跳过（见<a href="environment.html">环境</a>）。</p>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/clickhouse">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

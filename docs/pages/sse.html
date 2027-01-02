@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSE 流式服务 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="SSE（Server-Sent Events）允许服务器向浏览器单向持续推送数据，本框架通过 public/sse.php 入口提供流式服务。业务写在 controllersse/ 目录，用 Generator（yiel…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/sse.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SSE 流式服务 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="SSE（Server-Sent Events）允许服务器向浏览器单向持续推送数据，本框架通过 public/sse.php 入口提供流式服务。业务写在 controllersse/ 目录，用 Generator（yiel…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/sse.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"SSE 流式服务","description":"SSE（Server-Sent Events）允许服务器向浏览器单向持续推送数据，本框架通过 public/sse.php 入口提供流式服务。业务写在 controllersse/ 目录，用 Generator（yiel…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/sse.html","mainEntityOfPage":"https://www.php-frame.cn/pages/sse.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/sse">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html" aria-current="page">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="sse-流式服务">SSE 流式服务</h1>
+<p>SSE（Server-Sent Events）允许服务器向浏览器<strong>单向持续推送</strong>数据，本框架通过 <code>public/sse.php</code> 入口提供流式服务。业务写在 <code>controller_sse/</code> 目录，用 Generator（yield）描述推送序列——每个 <code>yield</code> 发一个 SSE <code>data:</code> 事件。</p>
+<h2 id="sse-入口">SSE 入口</h2>
+<ul>
+<li>路由由 <code>sse_route()</code> 注册，控制器文件放在 <code>controller_sse/</code>，由 <code>public/sse.php</code> 引入</li>
+<li>web server 对 <code>/sse/</code> 分流到 <code>sse.php</code> 并关闭缓冲、放宽超时（nginx 的 <code>location ^~ /sse/</code> 与 Caddy 的 <code>handle /sse/*</code> 两套配置，见<a href="environment.html">环境</a>），保证长连接不被截断</li>
+<li>开发环境使用独立 FPM pool（<code>pm=ondemand</code>、<code>request_terminate_timeout=0</code>），长流不被杀掉</li>
+<li>入口编排：OPTIONS 预检直接 <code>204</code> + CORS 放行 → <code>trace_begin_request()</code>（一条流一个 trace 上下文）→ 注册 404 与异常兜底 → 引入 <code>controller_sse/</code> 下的业务文件 → 末尾 <code>not_found()</code> 触发 404</li>
+</ul>
+<h2 id="声明一个-sse-路由">声明一个 SSE 路由</h2>
+<pre><code class="language-php">&lt;?php
+// controller_sse/echo.php
+
+sse_route(&#39;/echo&#39;, function ($params) {
+    $text = $params[&#39;text&#39;] ?? &#39;hello&#39;;
+    foreach (str_split($text) as $char) {
+        yield $char;   // 逐字推送
+        usleep(1000000);
+    }
+    yield true;   // 流结束
+});
+</code></pre>
+<h3 id="sse_route">sse_route</h3>
+<pre><code class="language-php">sse_route($path, closure $closure)
+</code></pre>
+<p>注册 SSE 路由：<code>$path</code> 匹配剥离 <code>/sse</code> 前缀后的请求路径（业务路由不写 <code>/sse</code>），<strong>命中当前请求即立即分发执行并结束请求</strong>（不做注册与遍历）。<code>$closure</code> 接收 <code>$params</code>：query string 与 JSON POST body 合并（不区分 GET / POST；body 非 JSON 时并入表单参数）。</p>
+<pre><code class="language-php">sse_route(&#39;/progress&#39;, function ($params) {
+    foreach (range(1, 100) as $i) {
+        yield [&#39;percent&#39; =&gt; $i];   // 推送 JSON 数据
+        usleep(50000);
+    }
+    yield true;
+});
+</code></pre>
+<h3 id="分发与返回约定">分发与返回约定</h3>
+<p>路由闭包按返回值分发：</p>
+<ul>
+<li>返回 <strong>Generator</strong> → 同步迭代，每个 <code>yield</code> 发一个 SSE <code>data:</code> 事件（流式主用法）</li>
+<li>返回 <code>true</code>（严格 bool）→ 不发送数据，直接关闭流</li>
+<li>返回其他非 <code>null</code> 值 → 一次性发送后关闭流</li>
+<li>返回 <code>null</code> → 视为闭包内已自行 <code>sse_send</code> / <code>sse_close</code>，结束后补关闭</li>
+</ul>
+<p>Generator 内部：</p>
+<ul>
+<li><code>yield true</code>（严格 bool）＝ 流结束：该值不发送，其后代码<strong>不再执行</strong></li>
+<li><code>yield null</code> → 跳过不发；其他值 → 走 <code>sse_send</code></li>
+<li>Generator 自然结束（没有 <code>yield true</code>）＝ 流结束</li>
+<li>客户端断开（<code>connection_aborted()</code>）→ 停止流</li>
+</ul>
+<h3 id="sse_send">sse_send</h3>
+<pre><code class="language-php">sse_send($data, $event = null)
+</code></pre>
+<p>发一个 SSE 事件：<code>$data</code> 是字符串时原样输出，其他类型 <code>json()</code> 编码；多行内容逐行输出为多条 <code>data:</code> 行。<code>$event</code> 指定事件名（输出 <code>event:</code> 行），客户端可用 <code>EventSource.addEventListener</code> 监听。内容 <code>echo</code> 后立即 <code>flush</code>，保证实时到达。</p>
+<p><code>$event</code> 用于区分同一流里的不同消息类型：</p>
+<pre><code class="language-php">sse_route(&#39;/chat&#39;, function ($params) {
+    foreach (fetch_chat_lines() as $line) {
+        sse_send($line, &#39;chat&#39;);          // 事件名 chat
+        sse_send([&#39;typing&#39; =&gt; false]);    // 默认事件 message
+    }
+    yield true;
+});
+</code></pre>
+<p>约定：<code>sse_send(true)</code>（严格 bool）＝ 流结束，关闭流、不发送数据。</p>
+<h3 id="sse_close">sse_close</h3>
+<pre><code class="language-php">sse_close()
+</code></pre>
+<p>主动关闭流：置流结束标记后停止输出（FPM 模式下没有 socket 可关，脚本结束由 FPM 关闭响应，客户端收到 EOF 即流结束）。关闭后继续调用 <code>sse_send</code> 不再输出。</p>
+<h2 id="流式环境">流式环境</h2>
+<p>分发时框架自动设置流式响应环境：</p>
+<ul>
+<li>响应头：<code>Content-Type: text/event-stream; charset=utf-8</code>、<code>Cache-Control: no-cache</code>、<code>X-Accel-Buffering: no</code>（通知 nginx 关闭该响应的缓冲）、<code>Access-Control-Allow-Origin: *</code></li>
+<li><code>set_time_limit(0)</code>：长流不受 <code>max_execution_time</code> 限制</li>
+<li>关闭输出缓冲与压缩、开启隐式 flush：每次 <code>flush</code> 立即到达 web server → 客户端</li>
+<li>关闭错误回显（<code>display_errors=0</code>）：notice / warning 被 echo 进流会破坏 SSE 帧（错误仍写入 FPM 错误日志）</li>
+</ul>
+<p>跨域预检（OPTIONS 请求）由入口直接 <code>204</code> + CORS 放行（允许 <code>GET, POST, OPTIONS</code>）。</p>
+<h2 id="拦截器与错误">拦截器与错误</h2>
+<ul>
+<li><code>if_verify</code> 可按需注册（鉴权、日志等）：分发前包装路由闭包，注册的拦截器收到 <code>($closure, [$params])</code> 并返回闭包的执行结果。与页面 / API 入口的 <code>if_verify</code> 同名但<strong>各自独立实现</strong>（三类入口不会同时加载）</li>
+<li>路由闭包抛异常 → <code>if_has_exception</code> 注册的处理器。<code>public/sse.php</code> 默认注册：<code>business_exception</code>（或消息含 <code>---</code> 分隔符）记模块日志 <code>business_exception</code>，其余 <code>log_exception</code> 记异常日志——然后发一条 <code>{&quot;error&quot;: 消息}</code> 事件并关闭流</li>
+<li>未命中任何 <code>sse_route</code> → <code>not_found()</code>：<code>404</code> + <code>if_not_found</code> 注册的处理（未注册时 <code>text/plain</code> 的 <code>Not Found</code>）</li>
+</ul>
+<h2 id="客户端示例">客户端示例</h2>
+<pre><code class="language-html">&lt;script&gt;
+const source = new EventSource(&#39;/sse/echo?text=hello&#39;);
+source.onmessage = (e) =&gt; console.log(e.data);
+&lt;/script&gt;
+</code></pre>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/sse">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

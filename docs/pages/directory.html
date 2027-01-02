@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>目录结构 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="php-vibe-coding-frame 项目的完整目录结构如下，标注了每个目录和关键文件的用途。">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/directory.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="目录结构 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="php-vibe-coding-frame 项目的完整目录结构如下，标注了每个目录和关键文件的用途。">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/directory.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"目录结构","description":"php-vibe-coding-frame 项目的完整目录结构如下，标注了每个目录和关键文件的用途。","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/directory.html","mainEntityOfPage":"https://www.php-frame.cn/pages/directory.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/directory">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html" aria-current="page">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="目录结构">目录结构</h1>
+<p><code>php-vibe-coding-frame</code> 项目的完整目录结构如下，标注了每个目录和关键文件的用途。</p>
+<pre><code>php-vibe-coding-frame/
+├── bootstrap.php            # 公共引导：定义常量、include 12 个 frame 核心文件、注册 config 目录、加载 util/domain/queue_job
+├── CLAUDE.md                # 根级 AI 编码约定
+├── SKILL.md                 # 项目级技能：开发容器内协同编码（dev-container-coding）
+├── phpunit.xml              # PHPUnit 配置（unit 测试套件，引导 tests/unit/bootstrap.php）
+├── LICENSE                  # MIT（版权 2026）
+├── README.md                # 项目介绍 / 快速上手 / 设计理念
+├── frame/                   # ★框架核心库（只读，禁止修改）
+│   ├── base_function.php    # 数组/字符串/配置/HTTP/日期/单例工具函数
+│   ├── crypt.php            # 字段级加密（AES-256-GCM）+ 盲索引 / 末四位派生值
+│   ├── orm_entity.php       # entity 基类 + null_entity + 关系体系 + dao 基类 + 本地缓存
+│   ├── otherwise.php        # 断言与业务异常
+│   ├── database_mysql.php   # PDO 连接池、读写分离、事务、simple 系列
+│   ├── cache_redis.php      # Redis 连接池、KV/Hash/List/Bitmap
+│   ├── lock_cache.php       # 分布式锁（singly_run 互斥 / serially_run 排队）
+│   ├── clickhouse.php       # ClickHouse 分析库（ch_* 系列）
+│   ├── queue_beanstalk.php  # Beanstalkd 队列（纯 socket 协议 + worker）
+│   ├── orm_unitofwork.php   # 工作单元 + Redis ID 生成器
+│   ├── log.php              # JSON Lines 日志
+│   ├── trace.php            # 全链路 trace（trace_id / span 体系）
+│   ├── php_fpm.php          # 路由/输入/响应/重定向/视图/异常（HTTP）
+│   ├── view_blade.php       # 轻量 Blade 引擎
+│   ├── cli_command.php      # CLI 命令注册与参数解析
+│   ├── sse.php              # SSE 流式服务
+│   └── CLAUDE.md            # frame/ 目录文档（文件索引与实现细节）
+├── config/                  # PHP 数组配置 + 各环境整份配置（存在即整份替换，不合并）
+│   ├── mysql.php            # MySQL（migrate / entity / default 三个库位）
+│   ├── redis.php            # Redis（default / idgenter / lock 三个库位）
+│   ├── beanstalk.php        # Beanstalkd 连接
+│   ├── queue.php            # 队列 tube 映射
+│   ├── clickhouse.php       # ClickHouse（default / migrate 两个库位）
+│   ├── crypt.php            # 字段加密密钥（基础文件为空密钥，各环境自行配置）
+│   ├── blade.php            # Blade 编译路径
+│   ├── log.php              # 日志路径 + service 名
+│   ├── error_code.php       # 业务错误码文案
+│   ├── development/         # ENV=development 整份配置（mysql 连接、blade compiled_cache=false、本地 crypt 密钥）
+│   ├── test/                # ENV=test 整份配置（mysql/clickhouse/queue/log/blade/crypt，独立实例）
+│   └── production/          # ENV=production 整份配置（默认；生产 crypt.php 需自行配置，不入版本库）
+├── public/                  # Web 根目录（nginx root / Caddy root）
+│   ├── index.php            # 页面入口（HTML）
+│   ├── api.php              # API 入口（JSON）
+│   ├── cli.php              # CLI 入口
+│   ├── sse.php              # SSE 入口
+│   └── assets/              # css/js/img 静态资源（nginx/Caddy 直接返回，缓存 30 天）
+├── controller/              # 页面路由（闭包，返回 HTML 字符串）
+│   └── base.php             # 首页 /health_check
+├── controller_api/          # API 路由（闭包，路由以 /api/ 开头，返回 JSON）
+│   └── base.php             # /api/error_code_maps
+├── controller_sse/          # SSE 业务（sse_route 命中即分发）
+│   └── echo.php             # 示例：/echo 逐字流式返回 text 参数
+├── domain/                  # 领域层
+│   ├── entity/              # Active Record 实体（demo.php 示例）
+│   ├── dao/                 # 数据访问对象（demo_dao 示例）
+│   ├── knowledge/           # 复杂业务逻辑封装（纯函数）
+│   ├── autoload.php         # classmap（spl_autoload_register）
+│   └── load.php             # 入口
+├── command/                 # CLI 命令
+│   ├── crypt.php            # crypt:backfill
+│   ├── entity.php           # entity:restep-last-id
+│   ├── migration/
+│   │   ├── migrate.php      # MySQL 迁移命令（7 个）
+│   │   ├── migrate_clickhouse.php  # ClickHouse 分析库迁移命令
+│   │   ├── sql/             # 迁移 SQL 文件 + merged/ 归档
+│   │   └── clickhouse_sql/  # ClickHouse 迁移 SQL 文件
+│   └── queue/
+│       ├── queue.php        # 队列命令（7 个）
+│       └── queue_job/       # 队列任务定义（load.php + demo.php）
+├── interceptor/             # 拦截器校验函数（入口 if_verify、局部显式调用）
+├── view/                    # Blade 模板
+│   ├── index/               # 首页
+│   ├── error/               # 404.php / 500.php
+│   ├── layout/              # 公共布局约定（header/footer/pagination，按需创建）
+│   └── blade/               # 编译缓存（自动生成）
+├── util/                    # 外部能力封装（支付/短信/OSS，纯函数 + classmap）
+│   ├── load.php
+│   └── autoload.php
+├── tests/                   # 测试
+│   ├── unit/                # PHPUnit 单元测试（bootstrap.php、DemoTestCase 与各测试文件）
+│   └── e2e/                 # 黑盒测试辅助入口（entity_demo_write.php）
+└── project/                 # 部署配置与工具脚本
+    ├── config/              # 各环境的 nginx、caddy、supervisor、php_fpm_pool、bash 配置
+    │   ├── development/     # 开发环境（nginx、supervisor + queue_job_watch、SSE pool、bash 补全）
+    │   ├── test/            # 测试环境（nginx、caddy、supervisor、SSE pool、cron.d）
+    │   └── production/      # 生产环境（nginx、caddy、supervisor、cron.d）
+    └── tool/                # 开发启动 / 本机测试 harness / 重命名 / classmap / ClickHouse / 部署脚本
+</code></pre>
+<h2 id="核心约定">核心约定</h2>
+<ul>
+<li><strong>类名、函数名使用蛇形小写</strong>，Entity 类名与表名一致（单数名词），DAO 类名为 <code>{entity_name}_dao</code></li>
+<li>无 Composer autoload，基于 <code>classmap.sh</code> 生成的 <code>autoload.php</code> 做类加载</li>
+<li><code>frame/</code> 为核心库，代码只读，禁止修改</li>
+</ul>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/directory">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

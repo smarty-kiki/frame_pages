@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>配置 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="框架的所有配置文件都保存在 config 目录中，不同组件或者业务模块的配置建议放在不同的文件中。根目录放置各环境共用的基础配置，根目录下可以创建名为对应环境名的文件夹（development、test、producti…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/config.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="配置 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="框架的所有配置文件都保存在 config 目录中，不同组件或者业务模块的配置建议放在不同的文件中。根目录放置各环境共用的基础配置，根目录下可以创建名为对应环境名的文件夹（development、test、producti…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/config.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"配置","description":"框架的所有配置文件都保存在 config 目录中，不同组件或者业务模块的配置建议放在不同的文件中。根目录放置各环境共用的基础配置，根目录下可以创建名为对应环境名的文件夹（development、test、producti…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/config.html","mainEntityOfPage":"https://www.php-frame.cn/pages/config.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/config">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html" aria-current="page">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="配置">配置</h1>
+<p>框架的所有配置文件都保存在 <code>config</code> 目录中，不同组件或者业务模块的配置建议放在不同的文件中。根目录放置各环境共用的基础配置，根目录下可以创建名为对应环境名的文件夹（<code>development</code>、<code>test</code>、<code>production</code>），环境文件夹下的同名文件是<strong>该环境的完整配置</strong>：存在就整份读取它，不存在才读根目录的基础配置，<strong>两者不做合并</strong>。</p>
+<h2 id="加载机制">加载机制</h2>
+<ul>
+<li><code>bootstrap.php</code> 中 <code>config_dir(ROOT_DIR.&#39;/config&#39;)</code> 注册配置根目录</li>
+<li><code>config($file_name)</code> 先看 <code>config/{env()}/{file}.php</code> 是否存在：存在就<strong>整份读取它</strong>，不再读基础配置；不存在才退回 <code>config/{file}.php</code>。结果静态缓存</li>
+<li>多次 <code>config_dir()</code> 注册多个目录时按注册顺序遍历，后注册目录的同名文件整份覆盖先前的</li>
+<li>环境文件就是完整配置，不会从基础配置补齐字段——新增配置项时基础文件与各环境同名文件要一起改，环境文件漏了必需字段会直接报错</li>
+<li><code>env()</code> 取 <code>$_SERVER[&#39;ENV&#39;]</code>，<strong>默认 <code>production</code></strong>；nginx/php-fpm 通过 <code>fastcgi_param ENV development;</code> 切换，CLI 用 <code>ENV=test php public/cli.php ...</code> 显式指定</li>
+</ul>
+<p>完整函数说明见<a href="function.html">辅助函数</a>。</p>
+<h2 id="midwares-→-resources-模式">midwares → resources 模式</h2>
+<p>使用 <code>I/O</code> 组件（<code>mysql</code>、<code>redis</code>、<code>beanstalk</code>、<code>clickhouse</code> 等）的配置，采用 <code>midwares → resources</code> 标准写法：</p>
+<pre><code class="language-php">// config/redis.php
+
+return [
+    &#39;midwares&#39; =&gt; [
+        &#39;default&#39; =&gt; &#39;local&#39;,   // 逻辑名 → 资源名
+        &#39;idgenter&#39; =&gt; &#39;local&#39;,
+        &#39;lock&#39; =&gt; &#39;local&#39;,
+    ],
+
+    &#39;resources&#39; =&gt; [
+        &#39;local&#39; =&gt; [            // 实际连接参数
+            &#39;host&#39; =&gt; &#39;127.0.0.1&#39;,
+            &#39;port&#39; =&gt; 6379,
+            &#39;timeout&#39; =&gt; 1,
+        ],
+    ],
+];
+</code></pre>
+<p>同一份配置里换连接只改 <code>resources</code>，<code>midwares</code> 映射原地保留。<strong>在环境目录放同名文件时，要把基础配置整份复制过去再改值</strong>——环境文件不与基础配置合并，只写一段 <code>resources</code> 会让 <code>midwares</code> 整个缺失。通过 <code>config_midware(&#39;redis&#39;, &#39;default&#39;)</code> 获取 <code>default</code> 对应的 resource 配置：</p>
+<pre><code class="language-php">// config/production/redis.php —— 完整配置，从 config/redis.php 整份复制后改连接参数
+
+return [
+    &#39;midwares&#39; =&gt; [
+        &#39;default&#39; =&gt; &#39;local&#39;,
+        &#39;idgenter&#39; =&gt; &#39;local&#39;,
+        &#39;lock&#39; =&gt; &#39;local&#39;,
+    ],
+
+    &#39;resources&#39; =&gt; [
+        &#39;local&#39; =&gt; [
+            &#39;host&#39; =&gt; &#39;192.168.1.123&#39;,
+            &#39;port&#39; =&gt; 6379,
+            &#39;timeout&#39; =&gt; 1,
+        ],
+    ],
+];
+</code></pre>
+<h2 id="各配置文件结构">各配置文件结构</h2>
+<h3 id="configmysqlphp">config/mysql.php</h3>
+<pre><code class="language-php">return [
+    &#39;midwares&#39; =&gt; [
+        &#39;migrate&#39; =&gt; &#39;local&#39;,
+        &#39;entity&#39;  =&gt; &#39;local&#39;,
+        &#39;default&#39; =&gt; &#39;local&#39;,
+    ],
+    &#39;resources&#39; =&gt; [
+        &#39;local&#39; =&gt; [
+            &#39;charset&#39;   =&gt; &#39;utf8mb4&#39;,
+            &#39;collation&#39; =&gt; &#39;utf8mb4_unicode_ci&#39;,
+            &#39;database&#39;  =&gt; &#39;default&#39;,
+            &#39;username&#39;  =&gt; &#39;default&#39;,
+            &#39;password&#39;  =&gt; &#39;password&#39;,
+
+            // 连接端点由各环境自己声明（config/{env}/mysql.php）：host =&gt; port 走 TCP，字符串值走 unix socket。
+            // 基础层留空占位：环境文件是整份配置、不与本文件合并，各环境文件需把三个端点写全
+            &#39;read&#39;   =&gt; [],
+            &#39;write&#39;  =&gt; [],
+            &#39;schema&#39; =&gt; [],
+
+            &#39;options&#39; =&gt; [
+                PDO::ATTR_CASE =&gt; PDO::CASE_NATURAL,
+                PDO::ATTR_ORACLE_NULLS =&gt; PDO::NULL_NATURAL,
+                PDO::ATTR_ERRMODE =&gt; PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_STRINGIFY_FETCHES =&gt; false,
+                PDO::ATTR_EMULATE_PREPARES =&gt; false,
+                PDO::ATTR_PERSISTENT =&gt; false,
+            ],
+        ],
+    ],
+];
+</code></pre>
+<ul>
+<li><code>read</code>、<code>write</code>、<code>schema</code> 三个库位实现了<strong>读写分离</strong>：查询走 <code>read</code>，写入走 <code>write</code>，DDL 走 <code>schema</code>。元素写法：<code>host =&gt; port</code> 走 TCP、字符串值走 unix socket，多元素时随机挑一个</li>
+<li>端点都在环境配置里声明：这些环境文件都是整份配置，<code>config/development/mysql.php</code> 与 <code>config/test/mysql.php</code> 走本机 socket，<code>config/production/mysql.php</code> 用 TCP <code>[&#39;127.0.0.1&#39; =&gt; 3306]</code>；测试与生产的库名/账号/密码统一为带项目名的 <code>php-vibe-coding-frame</code></li>
+<li><code>midwares</code> 的三个库位用途不同：<code>entity</code> 实体读写（DAO 的 <code>$db_config_key</code> 默认值，与工作单元共用连接）、<code>migrate</code> 迁移、<code>default</code> 自由用途</li>
+</ul>
+<h3 id="configredisphp">config/redis.php</h3>
+<pre><code class="language-php">return [
+    &#39;midwares&#39; =&gt; [
+        &#39;default&#39; =&gt; &#39;local&#39;,
+        &#39;idgenter&#39; =&gt; &#39;local&#39;,
+        &#39;lock&#39; =&gt; &#39;local&#39;,
+    ],
+    &#39;resources&#39; =&gt; [
+        &#39;local&#39; =&gt; [
+            &#39;host&#39; =&gt; &#39;127.0.0.1&#39;,
+            &#39;port&#39; =&gt; 6379,
+            &#39;timeout&#39; =&gt; 1,
+            // 可选: &#39;sock&#39; =&gt; ..., &#39;database&#39; =&gt; 0, &#39;auth&#39; =&gt; &#39;foobared&#39;
+            &#39;options&#39; =&gt; [
+                Redis::OPT_SERIALIZER =&gt; Redis::SERIALIZER_PHP,
+            ],
+        ],
+    ],
+];
+</code></pre>
+<p><code>idgenter</code> 给 ID 生成器（<code>generate_id()</code>）、<code>lock</code> 给分布式锁（<a href="lock.html">singly_run / serially_run</a>）用。三者默认都指向 <code>local</code>，可按需新增 resource 并在 <code>midwares</code> 中分别指向，把发号、锁与普通缓存的流量隔离到不同 Redis 实例。</p>
+<h3 id="configbeanstalkphp">config/beanstalk.php</h3>
+<pre><code class="language-php">return [
+    &#39;midwares&#39; =&gt; [
+        &#39;default&#39; =&gt; &#39;local&#39;,
+        &#39;queue&#39;   =&gt; &#39;local&#39;,
+    ],
+    &#39;resources&#39; =&gt; [
+        &#39;local&#39; =&gt; [
+            &#39;host&#39; =&gt; &#39;127.0.0.1&#39;,
+            &#39;port&#39; =&gt; 11300,
+            &#39;timeout&#39; =&gt; 1,
+        ],
+    ],
+];
+</code></pre>
+<h3 id="configqueuephp">config/queue.php</h3>
+<pre><code class="language-php">return [
+    // tube_key → 真实 tube 名
+    &#39;tubes&#39; =&gt; [
+        &#39;default&#39; =&gt; &#39;default&#39;,
+    ],
+];
+</code></pre>
+<p>队列的服务端 tube 名不在业务代码里写死：业务侧统一写 <code>tube_key</code>，右边是队列服务里的真实名称，<strong>未映射的 key 直接报错</strong>。各环境目录放一份完整的 <code>queue.php</code> 即可换真实 tube（整份替换、不与本文件合并）——<code>config/test/queue.php</code> 与 <code>config/production/queue.php</code> 都映射为带项目名的 <code>php-vibe-coding-frame-default</code>，业务代码不用改。</p>
+<h3 id="configclickhousephp">config/clickhouse.php</h3>
+<pre><code class="language-php">return [
+    &#39;midwares&#39; =&gt; [
+        &#39;default&#39; =&gt; &#39;local&#39;,
+        &#39;migrate&#39; =&gt; &#39;local&#39;,
+    ],
+    &#39;resources&#39; =&gt; [
+        &#39;local&#39; =&gt; [
+            &#39;host&#39; =&gt; &#39;127.0.0.1&#39;,
+            &#39;port&#39; =&gt; 8123,
+            &#39;database&#39; =&gt; &#39;default&#39;,
+            &#39;username&#39; =&gt; &#39;default&#39;,
+            &#39;password&#39; =&gt; &#39;&#39;,
+            // 单次 HTTP 请求超时秒数，分析型查询偏慢，默认比 redis 宽松
+            &#39;timeout&#39; =&gt; 10,
+            // 随每次请求下发的 ClickHouse 设置
+            // 框架默认会补上 output_format_json_quote_64bit_integers / _decimals（64 位整数与 Decimal
+            // 以字符串返回，避免 JSON 走 double 丢精度）；显式设 0 可覆盖回数字类型
+            &#39;settings&#39; =&gt; [],
+        ],
+    ],
+];
+</code></pre>
+<p><code>migrate</code> 库位给 <code>clickhouse:*</code> 迁移命令用；测试与生产的 <code>config/{env}/clickhouse.php</code> 是整份配置，<code>database</code> 为带项目名的 <code>php-vibe-coding-frame</code>。见 <a href="clickhouse.html">ClickHouse</a>。</p>
+<h3 id="configcryptphp">config/crypt.php</h3>
+<p>字段级加密与盲索引的密钥配置（见<a href="crypt.html">字段加密与盲索引</a>）：</p>
+<pre><code class="language-php">return [
+    &#39;current_key_id&#39; =&gt; &#39;v1&#39;,   // 当前写入使用的 key id
+    &#39;keys&#39; =&gt; [
+        &#39;v1&#39; =&gt; &#39;base64:&lt;32 字节密钥的 base64&gt;&#39;,
+    ],
+];
+</code></pre>
+<ul>
+<li>基础文件 <code>config/crypt.php</code> 保持空密钥（<code>current_key_id</code> 与 <code>keys</code> 为空）：没配真实密钥时调用加密能力直接抛 <code>CRYPT_KEY_MISSING</code>，不会静默使用仓库里的默认密钥</li>
+<li>开发与测试环境在 <code>config/development/crypt.php</code>、<code>config/test/crypt.php</code> 各自提供本地密钥（仅用于本地 / 测试，禁止用于生产）</li>
+<li>生产环境必须在 <code>config/production/crypt.php</code> 自行配置独立密钥（不入版本库）；该文件默认不存在，需要部署时自行创建</li>
+<li>密钥为 32 字节随机值（base64，可带 <code>base64:</code> 前缀）；轮换时在 <code>keys</code> 中新增 key id 并把 <code>current_key_id</code> 指向新值，旧 key 保留，跑 <code>php public/cli.php crypt:backfill --entity=实体名</code> 回填后再删除旧 key</li>
+</ul>
+<h3 id="configbladephp">config/blade.php</h3>
+<pre><code class="language-php">return [
+    &#39;compiled_path&#39; =&gt; ROOT_DIR.&#39;/view/blade/&#39;,
+];
+</code></pre>
+<ul>
+<li><code>config/development/blade.php</code>：完整配置，<code>compiled_path</code> 同上、<code>compiled_cache</code> 为 <code>false</code>（开发不缓存编译结果，走 stream wrapper）</li>
+<li><code>config/test/blade.php</code> 与 <code>config/production/blade.php</code>：完整配置，<code>compiled_path</code> 同上、<code>compiled_cache</code> 为 <code>true</code>（写文件缓存，改了模板要清一次 <code>view/blade/*.php</code>）</li>
+</ul>
+<h3 id="configlogphp">config/log.php</h3>
+<pre><code class="language-php">return [
+    &#39;service&#39; =&gt; &#39;php-vibe-coding-frame&#39;,
+    &#39;exception_path&#39; =&gt; &#39;/tmp/php_exception.log&#39;,
+    &#39;notice_path&#39;    =&gt; &#39;/tmp/php_notice.log&#39;,
+    &#39;module_path&#39;    =&gt; &#39;/tmp/php_module.log&#39;,
+];
+</code></pre>
+<ul>
+<li><code>service</code> 是日志里的来源服务名，建新项目时随 <code>naming_project.sh</code> 替换</li>
+<li>开发环境落 <code>/tmp/php_*.log</code>；<code>config/test/log.php</code> 与 <code>config/production/log.php</code> 是整份配置，三类路径都指向 <code>/var/log/php-vibe-coding-frame/*.log</code>（目录由部署脚本建好）</li>
+<li>日志为 JSON Lines 格式，字段与规范见<a href="log.html">日志</a></li>
+</ul>
+<h3 id="configerror_codephp">config/error_code.php</h3>
+<pre><code class="language-php">return [
+    &#39;USER_NOT_FOUND&#39; =&gt; &#39;user not found&#39;,
+];
+</code></pre>
+<p>键 = 英文大写错误码，值 = 文案，支持 <code>{param}</code> 占位符（由 <code>otherwise_error_code</code> 第三个参数替换）。</p>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/config">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

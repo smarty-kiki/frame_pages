@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>缓存 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="本框架基于 Redis 封装了一套全局函数式的缓存 API，覆盖字符串、Hash、List、Bitmap 等常用数据结构。连接参数在 config/redis.php 中配置（见配置）。">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/cache.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="缓存 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="本框架基于 Redis 封装了一套全局函数式的缓存 API，覆盖字符串、Hash、List、Bitmap 等常用数据结构。连接参数在 config/redis.php 中配置（见配置）。">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/cache.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"缓存","description":"本框架基于 Redis 封装了一套全局函数式的缓存 API，覆盖字符串、Hash、List、Bitmap 等常用数据结构。连接参数在 config/redis.php 中配置（见配置）。","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/cache.html","mainEntityOfPage":"https://www.php-frame.cn/pages/cache.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/cache">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html" aria-current="page">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="缓存">缓存</h1>
+<p>本框架基于 Redis 封装了一套全局函数式的缓存 API，覆盖字符串、Hash、List、Bitmap 等常用数据结构。连接参数在 <code>config/redis.php</code> 中配置（见<a href="config.html">配置</a>）。</p>
+<p>所有函数末尾的 <code>$config_key</code> 指定使用哪个 midwares 键（默认 <code>&#39;default&#39;</code>）。</p>
+<p>连接池复用（支持 TCP 与 Unix Socket）。取用连接时会把连接名设为 <code>trace:{trace_id 前 24 位}</code>（无 trace 时为 <code>app</code>），Redis 7+ 的 <code>CLIENT LIST</code> / SLOWLOG 据此把命令归属到请求——连接在常驻进程里跨任务复用，只有期望的连接名变化时才真正发 <code>CLIENT SETNAME</code>，命名失败不影响缓存读写。详见<a href="trace.html">链路追踪</a>。</p>
+<h2 id="字符串-kv">字符串 KV</h2>
+<h3 id="cache_get">cache_get</h3>
+<pre><code class="language-php">cache_get($key, $config_key = &#39;default&#39;)
+</code></pre>
+<p>读取缓存值（自动反序列化）。键不存在返回 <code>false</code>（与存储的布尔 <code>false</code> 无法区分）。</p>
+<pre><code class="language-php">$data = cache_get(&#39;user:1&#39;);
+</code></pre>
+<h3 id="cache_multi_get">cache_multi_get</h3>
+<pre><code class="language-php">cache_multi_get(array $keys, $config_key = &#39;default&#39;)
+</code></pre>
+<p>一次读取多个键（MGET），返回 <code>[键 =&gt; 值]</code> 数组，不存在的键值为 <code>false</code>。</p>
+<pre><code class="language-php">$data = cache_multi_get([&#39;user:1&#39;, &#39;user:2&#39;, &#39;user:3&#39;]);
+</code></pre>
+<h3 id="cache_set">cache_set</h3>
+<pre><code class="language-php">cache_set($key, $value, $expires = 0, $config_key = &#39;default&#39;)
+</code></pre>
+<p>写入缓存。<code>$value</code> 会被 PHP 序列化存储；<code>$expires</code> 为过期秒数，<code>0</code> 表示永不过期。返回 <code>true</code> / <code>false</code>。</p>
+<pre><code class="language-php">cache_set(&#39;user:1&#39;, $user_data, 3600);   // 1 小时后过期
+cache_set(&#39;config:version&#39;, &#39;20260826&#39;);
+</code></pre>
+<h3 id="cache_add">cache_add</h3>
+<pre><code class="language-php">cache_add($key, $value, $expires = 0, $config_key = &#39;default&#39;)
+</code></pre>
+<p>仅当键<strong>不存在</strong>时写入（<code>SET NX</code>，带过期时 <code>SET NX EX</code>）。成功返回 <code>true</code>，键已存在返回 <code>false</code>。常用于防并发、幂等标记。</p>
+<pre><code class="language-php">$locked = cache_add(&#39;pay:lock:1001&#39;, 1, 30);   // 加锁成功才返回 true
+</code></pre>
+<h3 id="cache_replace">cache_replace</h3>
+<pre><code class="language-php">cache_replace($key, $value, $expires = 0, $config_key = &#39;default&#39;)
+</code></pre>
+<p>仅当键<strong>已存在</strong>时覆盖写入（<code>SET XX</code>）。键不存在返回 <code>false</code>。</p>
+<pre><code class="language-php">cache_replace(&#39;user:1&#39;, $updated, 3600);
+</code></pre>
+<h3 id="cache_delete">cache_delete</h3>
+<pre><code class="language-php">cache_delete($key, $config_key = &#39;default&#39;)
+</code></pre>
+<p>删除缓存键，返回删除的键数量（<code>int</code>，0 或 1）。</p>
+<pre><code class="language-php">cache_delete(&#39;user:1&#39;);
+</code></pre>
+<h3 id="cache_multi_delete">cache_multi_delete</h3>
+<pre><code class="language-php">cache_multi_delete(array $keys, $config_key = &#39;default&#39;)
+</code></pre>
+<p>一次删除多个键。</p>
+<pre><code class="language-php">cache_multi_delete([&#39;user:1&#39;, &#39;user:2&#39;]);
+</code></pre>
+<h3 id="cache_compare_delete">cache_compare_delete</h3>
+<pre><code class="language-php">cache_compare_delete($key, $value, $config_key = &#39;default&#39;)
+</code></pre>
+<p><strong>值相等才删除</strong>（Lua 里比较与删除原子完成），返回删除条数：<code>1</code> 表示确实删掉了自己的值，<code>0</code> 表示值已被别人改写（未删除）。用于安全释放锁——避免误删别人的锁。</p>
+<pre><code class="language-php">cache_compare_delete(&#39;pay:lock:1001&#39;, $token);
+</code></pre>
+<h3 id="cache_compare_set">cache_compare_set</h3>
+<pre><code class="language-php">cache_compare_set($key, $expect, $value, $expires = 0, $config_key = &#39;default&#39;)
+</code></pre>
+<p><strong>值等于 <code>$expect</code> 时才替换为 <code>$value</code></strong>（Lua 里比较与替换原子完成），返回是否替换成功；<code>$expires</code> 为 <code>0</code> 时不设过期。用于锁交接、状态机流转等 CAS 场景（见<a href="lock.html">锁</a>）。</p>
+<pre><code class="language-php">cache_compare_set(&#39;pay:lock:1001&#39;, $old_token, $new_token, 30);
+</code></pre>
+<h3 id="cache_increment">cache_increment</h3>
+<pre><code class="language-php">cache_increment($key, $number = 1, $expires = 0, $config_key = &#39;default&#39;)
+</code></pre>
+<p>原子自增，<code>$number</code> 为增量（可传负数实现自减）。返回自增后的值。常用于计数器、库存。</p>
+<pre><code class="language-php">$page_view = cache_increment(&#39;page_view:20260826&#39;);
+cache_increment(&#39;stock:1001&#39;, -1);   // 自减
+</code></pre>
+<h3 id="cache_decrement">cache_decrement</h3>
+<pre><code class="language-php">cache_decrement($key, $number = 1, $expires = 0, $config_key = &#39;default&#39;)
+</code></pre>
+<p>原子自减，<code>$number</code> 为减量。返回自减后的值。</p>
+<pre><code class="language-php">cache_decrement(&#39;coupon:1001&#39;);
+</code></pre>
+<h3 id="cache_keys">cache_keys</h3>
+<pre><code class="language-php">cache_keys($pattern = &#39;*&#39;, $config_key = &#39;default&#39;)
+</code></pre>
+<p>按通配符匹配模式列出键名（<code>KEYS pattern</code>）。<code>*</code> 匹配任意字符，默认列出全部键。</p>
+<pre><code class="language-php">$keys = cache_keys(&#39;user:*&#39;);
+</code></pre>
+<h2 id="hash">Hash</h2>
+<h3 id="cache_hmset">cache_hmset</h3>
+<pre><code class="language-php">cache_hmset($key, array $array, $expires = 0, $config_key = &#39;default&#39;)
+</code></pre>
+<p>批量设置 Hash 的多个字段。</p>
+<pre><code class="language-php">cache_hmset(&#39;user:1001&#39;, [&#39;name&#39; =&gt; &#39;张三&#39;, &#39;age&#39; =&gt; 18]);
+</code></pre>
+<h3 id="cache_hmget">cache_hmget</h3>
+<pre><code class="language-php">cache_hmget($key, array $fields, $config_key = &#39;default&#39;)
+</code></pre>
+<p>一次读取 Hash 的多个字段，返回 <code>[字段 =&gt; 值]</code>。</p>
+<pre><code class="language-php">$info = cache_hmget(&#39;user:1001&#39;, [&#39;name&#39;, &#39;age&#39;]);
+</code></pre>
+<h2 id="list">List</h2>
+<h3 id="cache_lpush">cache_lpush</h3>
+<pre><code class="language-php">cache_lpush($key, $values, $expires = 0, $config_key = &#39;default&#39;)
+</code></pre>
+<p>从列表<strong>左侧</strong>压入元素。<code>$values</code> 可为单个值或值数组（一次压入多个）。返回列表长度。</p>
+<pre><code class="language-php">cache_lpush(&#39;notify_queue&#39;, $notify);
+cache_lpush(&#39;notify_queue&#39;, [&#39;a&#39;, &#39;b&#39;, &#39;c&#39;]);
+</code></pre>
+<h3 id="cache_blpop">cache_blpop</h3>
+<pre><code class="language-php">cache_blpop($keys, $wait_time = 0, $config_key = &#39;default&#39;)
+</code></pre>
+<p>阻塞式弹出：从 <code>$keys</code> 的<strong>第一个非空列表</strong>左侧弹出元素。<code>$wait_time</code> 为阻塞秒数（<code>0</code> 表示永久阻塞）。</p>
+<ul>
+<li><code>$keys</code> 传单个键字符串 → 弹出成功返回值，超时返回 <code>null</code></li>
+<li><code>$keys</code> 传数组 → 成功返回 <code>[键 =&gt; 值]</code>，超时返回 <code>[]</code></li>
+</ul>
+<pre><code class="language-php">$task = cache_blpop(&#39;notify_queue&#39;, 5);        // &#39;...&#39;
+$pair = cache_blpop([&#39;queue_a&#39;, &#39;queue_b&#39;], 5); // [&#39;queue_a&#39; =&gt; &#39;...&#39;]
+</code></pre>
+<h2 id="bitmap">Bitmap</h2>
+<h3 id="cache_setbit">cache_setbit</h3>
+<pre><code class="language-php">cache_setbit($key, $offset, $value, $config_key = &#39;default&#39;)
+</code></pre>
+<p>设置位图第 <code>$offset</code> 位的值（0 / 1），返回旧值。常用于签到、在线状态、去重标记。</p>
+<pre><code class="language-php">cache_setbit(&#39;signin:20260826:1001&#39;, 1, 1);   // 用户 1001 已签到
+</code></pre>
+<h3 id="cache_getbit">cache_getbit</h3>
+<pre><code class="language-php">cache_getbit($key, $offset, $config_key = &#39;default&#39;)
+</code></pre>
+<p>读取位图第 <code>$offset</code> 位的值（0 / 1）。</p>
+<pre><code class="language-php">$signed = cache_getbit(&#39;signin:20260826:1001&#39;, 1);
+</code></pre>
+<h3 id="cache_bitcount">cache_bitcount</h3>
+<pre><code class="language-php">cache_bitcount($key, $start = 0, $end = -1, $config_key = &#39;default&#39;)
+</code></pre>
+<p>统计位图区间内值为 1 的位数。<code>$start</code> / <code>$end</code> 为<strong>字节偏移</strong>（非位偏移），<code>-1</code> 表示末尾。</p>
+<pre><code class="language-php">$days = cache_bitcount(&#39;signin:20260826:1001&#39;);   // 已签到天数
+</code></pre>
+<h3 id="cache_bitop">cache_bitop</h3>
+<pre><code class="language-php">cache_bitop($destkey, $operation, $keys, $config_key = &#39;default&#39;)
+</code></pre>
+<p>位运算（<code>AND</code> / <code>OR</code> / <code>XOR</code> / <code>NOT</code>），结果写入 <code>$destkey</code>。常用于用户标签集合运算。</p>
+<pre><code class="language-php">cache_bitop(&#39;all_active&#39;, &#39;OR&#39;, [&#39;active:a&#39;, &#39;active:b&#39;]);
+</code></pre>
+<h3 id="cache_bitpos">cache_bitpos</h3>
+<pre><code class="language-php">cache_bitpos($key, $bit, $start = 0, $end = -1, $config_key = &#39;default&#39;)
+</code></pre>
+<p>查找位图区间内第一个值为 <code>$bit</code> 的位偏移。<code>$start</code> / <code>$end</code> 为字节偏移。</p>
+<pre><code class="language-php">$first_signed = cache_bitpos(&#39;signin:20260826:1001&#39;, 1);
+</code></pre>
+<h2 id="其他">其他</h2>
+<h3 id="cache_rename">cache_rename</h3>
+<pre><code class="language-php">cache_rename($old_key, $new_key, $config_key = &#39;default&#39;)
+</code></pre>
+<p>重命名缓存键。</p>
+<pre><code class="language-php">cache_rename(&#39;user:1&#39;, &#39;user:1001&#39;);
+</code></pre>
+<h3 id="cache_close">cache_close</h3>
+<pre><code class="language-php">cache_close()
+</code></pre>
+<p>关闭 Redis 连接池，释放连接。通常无需手动调用（worker 在任务间会通过 <code>queue_finish_action</code> 自动调用）。</p>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/cache">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

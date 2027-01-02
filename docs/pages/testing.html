@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>测试 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="项目内置 PHPUnit 单元测试基础设施与黑盒测试辅助入口。单元测试覆盖框架核心行为（实体生命周期、DAO 查询口径、工作单元、字段加密、基础函数），黑盒测试辅助入口通过框架自身链路造数，供端到端测试使用。">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/testing.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="测试 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="项目内置 PHPUnit 单元测试基础设施与黑盒测试辅助入口。单元测试覆盖框架核心行为（实体生命周期、DAO 查询口径、工作单元、字段加密、基础函数），黑盒测试辅助入口通过框架自身链路造数，供端到端测试使用。">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/testing.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"测试","description":"项目内置 PHPUnit 单元测试基础设施与黑盒测试辅助入口。单元测试覆盖框架核心行为（实体生命周期、DAO 查询口径、工作单元、字段加密、基础函数），黑盒测试辅助入口通过框架自身链路造数，供端到端测试使用。","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/testing.html","mainEntityOfPage":"https://www.php-frame.cn/pages/testing.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/testing">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html" aria-current="page">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="测试">测试</h1>
+<p>项目内置 PHPUnit 单元测试基础设施与黑盒测试辅助入口。单元测试覆盖框架核心行为（实体生命周期、DAO 查询口径、工作单元、字段加密、基础函数），黑盒测试辅助入口通过框架自身链路造数，供端到端测试使用。</p>
+<h2 id="目录与配置文件">目录与配置文件</h2>
+<pre><code>phpunit.xml                # PHPUnit 配置：unit 测试套件
+tests/
+├── unit/                  # 单元测试
+│   ├── bootstrap.php      # 测试引导
+│   ├── DemoTestCase.php   # 测试基类（demo 造数与清理）
+│   ├── DemoEntityLifecycleTest.php
+│   ├── DemoDaoQueryTest.php
+│   ├── UnitOfWorkBehaviourTest.php
+│   ├── CryptTest.php
+│   └── FrameworkFunctionsTest.php
+└── e2e/
+    └── entity_demo_write.php   # 黑盒测试辅助入口
+</code></pre>
+<h3 id="phpunitxml">phpunit.xml</h3>
+<pre><code class="language-xml">&lt;phpunit bootstrap=&quot;tests/unit/bootstrap.php&quot;
+         colors=&quot;true&quot;
+         cacheDirectory=&quot;.phpunit.cache&quot;&gt;
+    &lt;testsuites&gt;
+        &lt;testsuite name=&quot;unit&quot;&gt;
+            &lt;directory suffix=&quot;Test.php&quot;&gt;tests/unit&lt;/directory&gt;
+        &lt;/testsuite&gt;
+    &lt;/testsuites&gt;
+&lt;/phpunit&gt;
+</code></pre>
+<h3 id="testsunitbootstrapphp">tests/unit/bootstrap.php</h3>
+<p>单元测试引导：走与 CLI 入口相同的初始化路径（<code>include bootstrap.php</code>），但不加载 <code>command/</code> 的命令分发。<code>$_SERVER[&#39;ENV&#39;]</code> 取环境变量 <code>ENV</code>，未设置时默认 <code>development</code>；并显式引入测试基类 <code>DemoTestCase.php</code>。</p>
+<h2 id="运行单元测试">运行单元测试</h2>
+<p>在装有 PHPUnit 的环境（开发容器 / 本机测试 harness）里，于项目根目录执行：</p>
+<pre><code class="language-bash">phpunit
+</code></pre>
+<p><code>phpunit.xml</code> 已配置引导文件与 <code>tests/unit/*Test.php</code> 测试套件，不需要额外参数。<code>.phpunit.cache/</code> 为运行缓存目录（已在 <code>.gitignore</code> 中忽略）。</p>
+<h2 id="测试基类-demotestcase">测试基类 DemoTestCase</h2>
+<p><code>tests/unit/DemoTestCase.php</code> 为 demo 实体相关测试提供基类（继承 <code>PHPUnit\Framework\TestCase</code>）：</p>
+<ul>
+<li><code>setUp()</code> 生成唯一名称前缀 <code>[unit-&lt;uniqid&gt;]</code>，避免用例间数据互相干扰</li>
+<li><code>create_demo($suffix = &#39;&#39;, $note = &#39;unit test note&#39;)</code>：在 <code>unit_of_work()</code> 内创建一条 demo 记录并登记 id</li>
+<li><code>demo_name($suffix = &#39;&#39;)</code>：生成带唯一前缀的测试名称</li>
+<li><code>delete_demo($id)</code>：在 <code>unit_of_work()</code> 内对指定 demo 执行软删除</li>
+<li><code>fetch_demo($id, $with_deleted = false)</code>：在空的工作单元里重新查询实体（进入时清空本地缓存，保证读到数据库里的最新值）</li>
+<li><code>tearDown()</code>：在 <code>unit_of_work()</code> 内对每个登记 id 的实体执行 <code>force_delete()</code> 物理清理——<strong>清理本身也走 entity + unit_of_work，不绕过框架直接写库</strong>；即使没有要清理的数据也进一次 <code>unit_of_work()</code>，清掉上一条用例遗留的未提交实体</li>
+</ul>
+<h2 id="单元测试覆盖">单元测试覆盖</h2>
+<table>
+<thead>
+<tr>
+<th>测试文件</th>
+<th>覆盖内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DemoEntityLifecycleTest.php</code></td>
+<td>实体创建与系统字段初始化、提交（<code>version = 1</code>）、更新自增版本、脏检测、软删除、已提交记录恢复、未提交删除的撤销（不产生 SQL）、对未删除实体恢复为空操作、物理删除、新实体 <code>force_delete</code> 不产生 SQL、未知字段读写抛错、<code>null_entity</code> 语义、JSON 序列化字段</td>
+</tr>
+<tr>
+<td><code>DemoDaoQueryTest.php</code></td>
+<td><code>find_by_column</code> 未命中返回 <code>null_entity</code>、<code>find_all_by_ids</code> 按输入顺序以 id 为键、<code>find_all_by_column</code> 软删除过滤、按列分页 count/list 一致、按条件分页排除软删除</td>
+</tr>
+<tr>
+<td><code>UnitOfWorkBehaviourTest.php</code></td>
+<td>嵌套 <code>unit_of_work</code> 抛 <code>UNITOFWORK_NESTED</code> 且不影响外层缓存、跨库实体不匹配抛 <code>UNITOFWORK_DB_CONFIG_MISMATCH</code> 且不提交、异常后嵌套深度恢复、成功后钩子、异常钩子与失败不提交、多实体同一工作单元提交、过期版本触发乐观锁冲突</td>
+</tr>
+<tr>
+<td><code>CryptTest.php</code></td>
+<td><code>$encrypted</code> 列表 / 选项 / 简写声明解析、加解密往返与 AAD 绑定、盲索引 token 确定性及 scope 绑定、末四位对短串 / ASCII / Unicode 的处理、INSERT 加密并回填派生列、UPDATE 加密变更字段与 <code>refresh_encrypted_fields()</code> 重写、读行解密并剥离派生列、加密字段条件查询被拒、盲索引 / 末四位查询使用派生列、未配置时的错误码</td>
+</tr>
+<tr>
+<td><code>FrameworkFunctionsTest.php</code></td>
+<td>环境与配置加载、<code>config_midware</code> 缺失映射报错、<code>datetime()</code> 毫秒精度、<code>array_get</code> 点分路径与默认值、<code>otherwise</code> 结构化错误解析、<code>otherwise_error_code</code> 占位符替换、trace 上下文沿用合法客户端 id、<code>json()</code> 中文不转义</td>
+</tr>
+</tbody></table>
+<h2 id="黑盒测试辅助入口">黑盒测试辅助入口</h2>
+<p><code>tests/e2e/entity_demo_write.php</code> 供端到端测试（如 Playwright 驱动的黑盒测试）造数与清理使用：放在项目目录内使黑盒覆盖率采集能计入执行到的 domain 代码，<code>tests/</code> 目录默认不进入业务覆盖率分母；写入与清理都通过 <code>entity + unit_of_work</code> 走框架链路。</p>
+<pre><code class="language-bash"># 创建一条 demo 记录，输出 {&quot;id&quot;:&quot;...&quot;,&quot;name&quot;:&quot;[e2e-&lt;tag&gt;] entity-write&quot;}
+TEST_TAG=&lt;轮次&gt; php tests/e2e/entity_demo_write.php
+
+# 按 id 物理删除，输出 {&quot;deleted&quot;:1,&quot;id&quot;:&quot;...&quot;}
+php tests/e2e/entity_demo_write.php --delete=&lt;id&gt;
+</code></pre>
+<ul>
+<li><code>TEST_TAG</code> 不传时默认使用当前时间 <code>YmdHis</code>；名称固定为 <code>[e2e-&lt;tag&gt;] entity-write</code>，note 为 <code>entity-write-note</code></li>
+<li>入口内先 <code>chdir(getenv(&#39;PRJ_HOME&#39;) ?: getcwd())</code> 再 <code>include &#39;bootstrap.php&#39;</code>，可在任意工作目录调用</li>
+</ul>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/testing">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

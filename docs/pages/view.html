@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视图 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="本框架内置一个轻量 Blade 模板引擎：模板文件放在 view/ 目录，以 .php 结尾，支持 {{ }} 输出、@if / @foreach 等指令与 @include 布局复用。渲染入口是 render()，模板…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/view.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="视图 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="本框架内置一个轻量 Blade 模板引擎：模板文件放在 view/ 目录，以 .php 结尾，支持 {{ }} 输出、@if / @foreach 等指令与 @include 布局复用。渲染入口是 render()，模板…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/view.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"视图","description":"本框架内置一个轻量 Blade 模板引擎：模板文件放在 view/ 目录，以 .php 结尾，支持 {{ }} 输出、@if / @foreach 等指令与 @include 布局复用。渲染入口是 render()，模板…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/view.html","mainEntityOfPage":"https://www.php-frame.cn/pages/view.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/view">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html" aria-current="page">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="视图">视图</h1>
+<p>本框架内置一个<strong>轻量 Blade 模板引擎</strong>：模板文件放在 <code>view/</code> 目录，以 <code>.php</code> 结尾，支持 <code>{{ }}</code> 输出、<code>@if</code> / <code>@foreach</code> 等指令与 <code>@include</code> 布局复用。渲染入口是 <code>render()</code>，模板编译由 <code>view_blade.php</code> 提供。</p>
+<h2 id="渲染入口">渲染入口</h2>
+<h3 id="render">render</h3>
+<pre><code class="language-php">render(string $view, array $args = [])
+</code></pre>
+<p>渲染模板并返回 HTML 字符串。<code>$view</code> 为相对视图根目录的路径（不含 <code>.php</code>），<code>$args</code> 为注入模板的变量。页面入口直接 <code>return render(...)</code> 输出。</p>
+<pre><code class="language-php">if_get(&#39;/user/list&#39;, function () {
+    return render(&#39;user/list&#39;, [&#39;users&#39; =&gt; dao(&#39;user&#39;)-&gt;find_all()]);
+});
+</code></pre>
+<h3 id="include_view">include_view</h3>
+<pre><code class="language-php">include_view(string $view, array $args = [])
+</code></pre>
+<p>直接 <code>include</code> 视图文件（<strong>不做 Blade 编译</strong>），<code>$args</code> 经 <code>extract</code> 注入变量。适用于片段本身是原生 PHP 的场景；模板内复用需要编译的片段请用 <code>@include</code>（见下文）。</p>
+<pre><code class="language-php">&lt;!-- view/index.php --&gt;
+&lt;?php include_view(&#39;layout/header&#39;); ?&gt;
+</code></pre>
+<h3 id="blade">blade</h3>
+<pre><code class="language-php">blade($template)
+</code></pre>
+<p>把一段模板字符串编译成 PHP 代码（<strong>不执行</strong>）。返回编译后的 PHP 字符串，可自行 <code>eval</code> 或检查。</p>
+<pre><code class="language-php">$code = blade(&#39;Hello, {{ $name }}!&#39;);
+</code></pre>
+<h3 id="blade_eval">blade_eval</h3>
+<pre><code class="language-php">blade_eval($template, $args = [])
+</code></pre>
+<p>编译并执行模板字符串，返回渲染结果。适合动态模板（如短信/邮件正文模板）。</p>
+<pre><code class="language-php">$html = blade_eval(&#39;你好，{{ $name }}&#39;, [&#39;name&#39; =&gt; &#39;张三&#39;]);
+</code></pre>
+<h3 id="blade_view_compiler">blade_view_compiler</h3>
+<pre><code class="language-php">blade_view_compiler($view)
+</code></pre>
+<p>编译指定模板文件（相对视图根目录），返回<strong>可 <code>include</code> 的路径</strong>：编译缓存开启时把编译结果写入缓存文件（<code>config/blade.php</code> 的 <code>compiled_path</code>）并返回该路径；关闭时写入 <code>blade://</code> stream 包装器并返回流路径。<code>render()</code> 内部调用。</p>
+<h3 id="blade_view_compiler_generate">blade_view_compiler_generate</h3>
+<pre><code class="language-php">blade_view_compiler_generate()
+</code></pre>
+<p>返回一个「模板编译闭包」，供 <code>view_compiler()</code> 注册。框架在 <code>public/index.php</code> 中已注册：</p>
+<pre><code class="language-php">view_compiler(blade_view_compiler_generate());
+</code></pre>
+<h2 id="view_path--view_compiler">view_path / view_compiler</h2>
+<pre><code class="language-php">view_path(?string $path = null): string
+view_compiler(?closure $closure = null): ?closure
+</code></pre>
+<ul>
+<li><code>view_path()</code> 读取 / 设置视图根目录（见<a href="response.html">响应</a>）</li>
+<li><code>view_compiler()</code> 读取 / 设置渲染时使用的编译器；未注册时默认按 <code>view_path().$view.&#39;.php&#39;</code> 直接 <code>include</code>（纯 PHP 文件也能当模板渲染）</li>
+</ul>
+<h2 id="blade-语法">Blade 语法</h2>
+<h3 id="输出">输出</h3>
+<p>原样输出（<strong>不转义</strong>——直接输出用户输入有 XSS 风险）：</p>
+<pre><code class="language-blade">{{ $name }}
+</code></pre>
+<p>转义输出（<code>htmlentities</code> + <code>ENT_QUOTES</code>，防 XSS，输出用户内容用它）：</p>
+<pre><code class="language-blade">{{{ $user_input }}}
+</code></pre>
+<p>带默认值输出（变量未设置时输出右侧值）：</p>
+<pre><code class="language-blade">{{ $name or &#39;游客&#39; }}
+</code></pre>
+<p>原样输出 Blade 代码（不编译，如文档示例）：</p>
+<pre><code class="language-blade">@{{ $name }}
+</code></pre>
+<h3 id="控制流">控制流</h3>
+<p>条件判断：</p>
+<pre><code class="language-blade">@if ($age &gt;= 18)
+    成年
+@elseif ($age &gt;= 6)
+    未成年
+@else
+    儿童
+@endif
+</code></pre>
+<p>取反判断：</p>
+<pre><code class="language-blade">@unless ($is_vip)
+    不是会员
+@endunless
+</code></pre>
+<p>循环：</p>
+<pre><code class="language-blade">@foreach ($users as $user)
+    {{ $user-&gt;name }}
+@endforeach
+</code></pre>
+<pre><code class="language-blade">@for ($i = 0; $i &lt; 10; $i++)
+    第 {{ $i }} 次
+@endfor
+</code></pre>
+<pre><code class="language-blade">@while ($page &lt; 10)
+    {{ $page }}
+@endwhile
+</code></pre>
+<h3 id="包含">包含</h3>
+<pre><code class="language-blade">@include(&#39;layout/header&#39;)
+@include(&#39;layout/footer&#39;)
+</code></pre>
+<p><code>@include</code> 只接模板路径（括号 + 引号，相对 <code>view/</code>、不带 <code>.php</code>），<strong>不支持传数据数组</strong>；被引入模板自动继承当前作用域的全部变量（含 <code>render()</code> 传入的与父模板已赋值的）。需要专属变量时在 <code>@include</code> 前用 <code>@php</code> 赋值：</p>
+<pre><code class="language-blade">@php $title = &#39;首页&#39;; @endphp
+@include(&#39;layout/footer&#39;)
+</code></pre>
+<h3 id="原生-php">原生 PHP</h3>
+<pre><code class="language-blade">@php
+    $total = array_sum(array_column($orders, &#39;amount&#39;));
+@endphp
+</code></pre>
+<h3 id="注释">注释</h3>
+<pre><code class="language-blade">{{-- 这行注释不会输出到 HTML --}}
+</code></pre>
+<h2 id="模板目录约定">模板目录约定</h2>
+<pre><code>view/
+├── index/        # 页面模板
+├── error/        # 404.php / 500.php
+├── layout/       # 公共布局（header/footer/pagination 约定）
+└── blade/        # 编译缓存（自动生成，勿手动编辑）
+</code></pre>
+<ul>
+<li>开发环境 <code>config/development/blade.php</code> 设置 <code>compiled_cache =&gt; false</code>，模板每次实时编译（改模板即生效）</li>
+<li>生产 / 测试环境 <code>compiled_cache =&gt; true</code>（默认），编译结果写入 <code>compiled_path</code>（<code>view/blade/</code>），文件名 = 模板路径把 <code>/</code> 换成 <code>-</code>（如 <code>index-index.blade.php</code>）；缓存<strong>只判断文件是否存在</strong>、不比对模板更新时间，模板改动后必须清掉缓存才生效（<code>after_push.sh</code> 会自动清理）</li>
+</ul>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/view">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

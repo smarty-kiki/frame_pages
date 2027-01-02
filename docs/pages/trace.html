@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>链路追踪 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="框架内置一套全链路 trace 上下文（frame/trace.php，W3C Trace Context 口径）：入口取客户端传来的 traceid（traceparent &gt; X-Request-Id），没有就本地生…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/trace.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="链路追踪 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="框架内置一套全链路 trace 上下文（frame/trace.php，W3C Trace Context 口径）：入口取客户端传来的 traceid（traceparent &gt; X-Request-Id），没有就本地生…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/trace.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"链路追踪","description":"框架内置一套全链路 trace 上下文（frame/trace.php，W3C Trace Context 口径）：入口取客户端传来的 traceid（traceparent > X-Request-Id），没有就本地生…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/trace.html","mainEntityOfPage":"https://www.php-frame.cn/pages/trace.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/trace">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html" aria-current="page">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="链路追踪">链路追踪</h1>
+<p>框架内置一套全链路 trace 上下文（<code>frame/trace.php</code>，W3C Trace Context 口径）：入口取客户端传来的 <code>trace_id</code>（<code>traceparent</code> &gt; <code>X-Request-Id</code>），没有就本地生成。日志字段、SQL 注释、Redis 连接名、队列信封、出站请求头都从这里取——同一处理单元全链路同一个 id，跨服务、跨队列串成一条链路。</p>
+<p>上下文存在静态容器里：FPM 一请求一执行、CLI 一进程多任务（worker 每取到一个任务重新 <code>trace_init</code>），容器随进程用即可。</p>
+<h2 id="上下文">上下文</h2>
+<h3 id="trace_id--trace_span_id--trace_parent_span_id">trace_id / trace_span_id / trace_parent_span_id</h3>
+<pre><code class="language-php">trace_id(): ?string
+trace_span_id(): ?string
+trace_parent_span_id(): ?string
+</code></pre>
+<p>分别返回当前处理单元的 <code>trace_id</code>（32 位 hex，全链路同值）、<code>span_id</code>（16 位 hex，本次处理单元新生成）、<code>parent_span_id</code>（上游的 span，可空）。无上下文时返回 <code>null</code>。</p>
+<h3 id="trace_all">trace_all</h3>
+<pre><code class="language-php">trace_all(): array
+</code></pre>
+<p>返回完整上下文字段数组（<code>trace_id</code> / <code>span_id</code> / <code>parent_span_id</code>）；无上下文时为空数组。队列投递时信封里携带的就是它（见<a href="queue.html">队列</a>）。</p>
+<pre><code class="language-php">$context = trace_all();
+// [&#39;trace_id&#39; =&gt; &#39;...&#39;, &#39;span_id&#39; =&gt; &#39;...&#39;, &#39;parent_span_id&#39; =&gt; null]
+</code></pre>
+<h2 id="初始化与重置">初始化与重置</h2>
+<h3 id="trace_init">trace_init</h3>
+<pre><code class="language-php">trace_init(?string $trace_id = null, ?string $parent_span_id = null): string
+</code></pre>
+<p>初始化（或重建）trace 上下文，返回实际采用的 <code>trace_id</code>：</p>
+<ul>
+<li><code>$trace_id</code> 为合法的 32 位 hex（不区分大小写）时<strong>原样采用</strong>——合法值不做大小写转换，与 nginx map 的口径逐字对齐，两侧选出的 id 才能逐字符一致；不合法或没传时生成新的小写 id</li>
+<li><code>span_id</code> 固定新生成；<code>$parent_span_id</code> 由调用方传（入站 traceparent 的 span 段 / 队列投递方的 span）</li>
+</ul>
+<p>CLI 入口（<code>public/cli.php</code>）直接 <code>trace_init()</code> 新起上下文；队列 worker 每取到一个任务用信封里的 trace 重新 init（见<a href="queue.html">队列</a>）。</p>
+<h3 id="trace_begin_request">trace_begin_request</h3>
+<pre><code class="language-php">trace_begin_request(): string
+</code></pre>
+<p><strong>HTTP 入口初始化</strong>（<code>public/index.php</code> / <code>public/api.php</code> / <code>public/sse.php</code> 启动时调用）。取 id 的优先级与 nginx 的 map 链逐字一致：<code>traceparent</code>（W3C 格式 <code>00-{32位 trace_id}-...</code>）&gt; <code>X-Request-Id</code>（32 位 hex）&gt; 自生成；<code>parent_span_id</code> 只从严格 W3C 格式的 traceparent 里取（<code>00-{32位}-{16位}-{2位}</code>）。</p>
+<p>初始化后回写 <code>X-Request-Id</code> 响应头：Caddy 前置时直接透传给客户端；nginx 前置时被 <code>fastcgi_hide_header</code> 隐藏、由 nginx 回写同值（见<a href="environment.html">环境</a>）。</p>
+<h3 id="trace_reset">trace_reset</h3>
+<pre><code class="language-php">trace_reset(): void
+</code></pre>
+<p>清空上下文。队列 worker 每处理完一个任务调用——下一轮循环在取到新任务前不带上一个任务的 trace。</p>
+<h2 id="生成物">生成物</h2>
+<h3 id="trace_sql_comment">trace_sql_comment</h3>
+<pre><code class="language-php">trace_sql_comment(): string
+</code></pre>
+<p>生成 SQL 前置注释 <code>/* trace_id=... span=... */ </code>，MySQL 的 general_log / slow log 靠它把语句关联到请求；无上下文时返回空串。注释内容仅 hex 与固定分隔符，不扩大注入面。框架把它的返回值自动拼在每条 SQL 前面（见<a href="database.html">数据库</a>）。</p>
+<h3 id="trace_http_headers">trace_http_headers</h3>
+<pre><code class="language-php">trace_http_headers(): array
+</code></pre>
+<p>返回出站请求头数组，用于跨服务透传：</p>
+<pre><code class="language-php">// traceparent 的 span 段是「我」，下游拿它当 parent
+[&#39;traceparent: 00-{trace_id}-{span_id}-01&#39;, &#39;X-Request-Id: {trace_id}&#39;]
+</code></pre>
+<p>无上下文时返回空数组。<code>http()</code> 发起请求前自动补进 header——调用方显式带了同名头就不覆盖（见<a href="function.html">辅助函数</a>）。</p>
+<h2 id="各模块的衔接">各模块的衔接</h2>
+<ul>
+<li><strong>日志</strong>：每条日志行自带 <code>trace_id</code> / <code>span_id</code> / <code>parent_span_id</code> 字段（见<a href="log.html">日志</a>）</li>
+<li><strong>数据库</strong>：SQL 带 <code>/* trace_id=... */</code> 前置注释（见<a href="database.html">数据库</a>）</li>
+<li><strong>缓存</strong>：Redis 连接名设为 <code>trace:{trace_id 前 24 位}</code>（无 trace 为 <code>app</code>），Redis 7+ 的 <code>CLIENT LIST</code> / SLOWLOG 据此归属命令（见<a href="cache.html">缓存</a>）</li>
+<li><strong>队列</strong>：信封携带投递方的 trace，消费方恢复上下文、处理完清理（见<a href="queue.html">队列</a>）</li>
+<li><strong>出站请求</strong>：<code>http()</code> 自动补 <code>traceparent</code> / <code>X-Request-Id</code> 头（见<a href="function.html">辅助函数</a>）</li>
+<li><strong>web server 日志</strong>：nginx 的 <code>map</code> / <code>log_format</code> 与 PHP 侧同一套取 id 规则（见<a href="environment.html">环境</a>）</li>
+</ul>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/trace">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

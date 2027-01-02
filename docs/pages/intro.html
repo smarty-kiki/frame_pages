@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>定位 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="一个专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架。无 DI 容器、无注解、无 YAML 路由配置、无 Composer autoload——路由即闭包，控制器即函数，写完即跑。">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/intro.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="定位 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="一个专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架。无 DI 容器、无注解、无 YAML 路由配置、无 Composer autoload——路由即闭包，控制器即函数，写完即跑。">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/intro.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"定位","description":"一个专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架。无 DI 容器、无注解、无 YAML 路由配置、无 Composer autoload——路由即闭包，控制器即函数，写完即跑。","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/intro.html","mainEntityOfPage":"https://www.php-frame.cn/pages/intro.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/intro">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html" aria-current="page">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="定位">定位</h1>
+<p>一个专为 PHP-FPM 快速开发设计的单层 MVC PHP 框架。无 DI 容器、无注解、无 YAML 路由配置、无 Composer autoload——<strong>路由即闭包，控制器即函数，写完即跑</strong>。</p>
+<h3 id="php-vibe-coding-frame-是什么">php-vibe-coding-frame 是什么</h3>
+<p><code>php-vibe-coding-frame</code> 是一套用于构建 <code>php</code> 服务端的单层 MVC 框架，与其他大型框架不同的是，它被设计为扁平直接的代码：依赖通过 <code>include</code> 显式加载，配置是 <code>php</code> 数组，路由是闭包。不仅易于理解，还获得了很高的执行效率。</p>
+<p>如果你已经是有经验的服务端开发者，想知道本框架与 <code>Laravel</code> 有哪些区别，请查看<a href="diff_other.html">与 Laravel 的差异</a>。</p>
+<h2 id="为什么这个框架对-vibe-coding-友好">为什么这个框架对 Vibe Coding 友好</h2>
+<p>Vibe Coding 的核心是<strong>从想法到代码的路径最短</strong>——没有仪式感，没有概念包袱，所见即所得。这个框架在每个关键路径上都为此设计：</p>
+<ul>
+<li><strong>零启动成本</strong>：一行 <code>include</code> 注册路由，<code>classmap.sh</code> 自动生成类映射，Docker 一键启动开发环境。不需要理解 ServiceProvider、Facade、Container binding。</li>
+<li><strong>意图即结果</strong>：页面入口返回字符串就是 HTML，接口入口返回数组或实体就是 JSON。不需要 <code>response()-&gt;json()</code>、不需要手动 <code>json_encode()</code>。AI 或人——看一眼代码就知道输出是什么。</li>
+<li><strong>没有魔法</strong>：没有 <code>__call</code> 代理、没有 Facade 静态代理、没有注解解析。Ctrl+Click 能追到源码，grep 能找到所有引用。AI 工具的静态分析不会被框架的元编程绕晕。</li>
+<li><strong>一个文件就是一个功能</strong>：路由、参数校验、业务调用全在一个闭包内，不需要在 Controller → Service → Repository 的调用链中跳转。修改一个功能，改一个文件就够。</li>
+<li><strong>自动持久化</strong>：<code>unit_of_work()</code> 自动包裹页面与 API 入口的路由闭包，创建 Entity、赋属性即可，闭包结束自动写入数据库。不用记 <code>save()</code>、<code>flush()</code> 调用时机。心智负担趋近于零。</li>
+<li><strong>数据安全内建</strong>：Entity 声明 <code>$encrypted</code> 即可对字段做 AES-256-GCM 加密存储，可同时启用盲索引（HMAC-SHA256）与末四位派生列，支持等值查询、末四位查询与密钥轮换回填（见<a href="crypt.html">字段加密与盲索引</a>）。</li>
+</ul>
+<p>简单说：<strong>框架退后一步，让意图站到前面。</strong></p>
+<h2 id="高并发与大数据量生产场景">高并发与大数据量生产场景</h2>
+<p>轻量的框架不等于只能做小项目。精简的是框架自身的复杂度，而大型系统最依赖的并发一致性、分布式主键与 I/O 效率，在这里是默认机制：</p>
+<ul>
+<li><strong>乐观锁自动生效</strong>：每张表内置 <code>version</code> 字段，工作单元提交时自动生成带 <code>version</code> 条件的 UPDATE；受影响行数不为 1 即抛出 <code>UNITOFWORK_DEFAULT_ERROR</code> 并整批回滚，并发写不会悄悄覆盖。详见<a href="unitofwork.html">工作单元</a>。</li>
+<li><strong>分布式 ID 默认适配分库分表</strong>：<code>entity::init()</code> 在写库前通过 Redis <code>INCR</code> 生成全局唯一 ID，以实体类名为标记，每张表一套独立序列；主键不依赖 MySQL 自增，多库多表不撞号、可提前获知 ID，便于按 ID 规划分片路由。主键列统一为 <code>bigint unsigned</code>（64 位）。详见<a href="unitofwork.html">工作单元</a>。</li>
+<li><strong>为吞吐设计的数据层</strong>：<code>read</code> / <code>write</code> / <code>schema</code> 库位自动读写分离（事务期间强制走写库）、原生 PDO 预处理绑定、只更新变更列、请求级 Identity Map 与 <code>relationship_batch_load()</code> 避免重复查询。详见<a href="database.html">数据库</a>。</li>
+<li><strong>低请求开销与水平扩展</strong>：每个请求只加载约 12 个核心文件，无 DI 容器、注解、反射与 Composer autoload；PHP-FPM 进程隔离、无状态，随 worker 与机器水平扩容。</li>
+<li><strong>削峰、互斥与可观测</strong>：Redis 原子操作与 <code>singly_run()</code> / <code>serially_run()</code> 分布式锁、Beanstalkd 队列、ClickHouse 分析库、W3C Trace Context 全链路追踪与 JSON Lines 日志。见<a href="lock.html">锁</a>、<a href="queue.html">队列</a>、<a href="clickhouse.html">ClickHouse</a>、<a href="trace.html">链路追踪</a>。</li>
+</ul>
+<h2 id="设计原则">设计原则</h2>
+<ul>
+<li><strong>显式优于隐式</strong>：依赖靠 <code>include</code>，配置靠 PHP 数组，路由靠闭包。没有&quot;魔法&quot;，所有行为可见。</li>
+<li><strong>约定优于配置</strong>：Entity 类名即表名、DAO 命名即 <code>{entity}_dao</code>、返回数组即 JSON。默认行为覆盖 90% 场景。</li>
+<li><strong>简单优于灵活</strong>：单一 MVC 层，无中间件栈、无服务容器、无 Provider。够用就好，不设可扩展点。</li>
+<li><strong>纯函数 + 静态方法</strong>：无类实例化的 DI，无反射，无注解扫描。所有能力通过函数和静态方法暴露。</li>
+</ul>
+<h2 id="架构概览">架构概览</h2>
+<p>本框架通过 <code>public/</code> 下的四个入口承接不同场景，<strong>入口决定响应格式</strong>：</p>
+<pre><code>页面 → web server（nginx / Caddy）/ → PHP-FPM → public/index.php → bootstrap.php（加载 frame/） → 注册错误处理
+  → 注册 if_verify（unit_of_work 包裹） → 加载 controller/ → 路由匹配 → HTML 响应
+
+api  → web server /api/* → PHP-FPM → public/api.php → bootstrap.php（加载 frame/）+ frame/php_fpm.php
+  → 注册 if_verify（unit_of_work 包裹） → 加载 controller_api/ → 路由匹配 → JSON 响应
+
+cli  → public/cli.php → bootstrap.php（加载 frame/） → 加载 command/ → 命令匹配
+
+sse  → web server /sse/* → PHP-FPM → public/sse.php → bootstrap.php（加载 frame/）+ frame/sse.php
+  → 加载 controller_sse/ → 每请求处理一个流
+</code></pre>
+<p>核心行为：</p>
+<ul>
+<li><strong>页面入口</strong>（<code>controller/</code>）只出 HTML：闭包返回字符串 → HTML 响应；返回非字符串会被判为编程错误抛 500，提示迁移到 <code>controller_api/</code></li>
+<li><strong>API 入口</strong>（<code>controller_api/</code>）只出 JSON：任意返回值（数组/Entity/标量）统一包装成 <code>{code, msg, data}</code> JSON 响应</li>
+<li><strong>SSE 入口</strong>（<code>controller_sse/</code>）流式输出：每个 <code>yield</code> 发一个 <code>data:</code> 事件，<code>yield true</code> 结束流</li>
+<li><strong>页面与 API 入口的控制器闭包默认包裹在 <code>unit_of_work()</code> 中</strong>，实体变更自动提交并处理事务；<code>cli</code> / <code>sse</code> 入口不自动包裹，需手动调用</li>
+<li><strong><code>$_SERVER[&#39;ENV&#39;]</code></strong> 控制环境（development / test / production），配置按环境整份切换（环境目录有同名文件就整份替换基础配置，不做合并）</li>
+</ul>
+<h2 id="10-秒看到-hello-world">10 秒看到 Hello World</h2>
+<pre><code class="language-bash">git clone git@github.com:smarty-kiki/php-vibe-coding-frame.git my-project &amp;&amp; cd my-project
+sh project/tool/start_development_server.sh   # 需要 Docker
+</code></pre>
+<p>打开浏览器访问 <code>http://127.0.0.1/</code>，看到 &quot;hello world&quot; 页面。</p>
+<blockquote>
+<p>默认映射 80（HTTP）、3306（MySQL）、12345（chrome_do_action）、12346（call-claude 服务端）端口，可用环境变量 <code>HTTP_PORT</code>、<code>MYSQL_PORT</code>、<code>CHROME_DO_ACTION_PORT</code>、<code>CHROME_CALL_YOUR_CLAUDE_CODE_PORT</code> 覆盖，传 <code>0</code> 表示不映射该端口（例如 <code>HTTP_PORT=8001 MYSQL_PORT=0 sh project/tool/start_development_server.sh</code>）；<code>HTTP_PORT</code> 同时以同名环境变量传入容器。</p>
+</blockquote>
+<p>本机要跑自动化测试（Playwright / Chromium / 前端覆盖率）：</p>
+<pre><code class="language-bash">sh project/tool/start_test_server.sh   # 测试 harness 容器，8080 为测试观测口
+</code></pre>
+<blockquote>
+<p>容器内是开发配置（<code>ENV=development</code>），80、3306 与开发容器相同，两个容器不能同时启动。它只用于在本机跑自动化测试，与下面 <code>config/test</code> 的独立测试服务器不是一回事。</p>
+</blockquote>
+<p>单元测试使用 PHPUnit：<code>phpunit.xml</code> 定义 <code>unit</code> 测试套件（<code>tests/unit/</code>），在装有 PHPUnit 的开发容器 / 测试 harness 里于项目根目录执行 <code>phpunit</code> 即可，详见<a href="testing.html">测试</a>。</p>
+<p>需要一套独立的测试环境（自己的库、日志目录与队列 worker）：测试环境是<strong>独立服务器</strong>（与生产同构，域名 + TLS），应用侧配置在 <code>config/test/</code>，部署侧配置与脚本在 <code>project/config/test/</code>、<code>project/tool/test/</code>；发布完成后调用 <code>project/tool/test/after_push.sh</code>。详见<a href="environment.html">环境</a>。</p>
+<h2 id="目录结构">目录结构</h2>
+<pre><code>.
+├── bootstrap.php            # 框架通用加载
+├── public/                  # Web 根目录（nginx root）
+│   ├── index.php            # 页面入口（HTML）
+│   ├── api.php              # API 入口（JSON）
+│   ├── cli.php              # CLI 入口
+│   └── sse.php              # SSE 入口
+├── frame/                   # 框架核心库（ORM、DB、Cache、锁、ClickHouse、Queue、Blade、SSE、日志、链路追踪、字段加密）
+├── controller/              # 页面路由定义（闭包，只返回 HTML）
+├── controller_api/          # API 路由定义（闭包，路由以 /api/ 开头，只返回 JSON）
+├── controller_sse/          # SSE 流式业务逻辑
+├── domain/                  # 领域层（Entity + DAO + Knowledge）
+├── config/                  # PHP 配置数组 + 各环境整份配置（存在即整份替换，不合并）
+├── command/                 # CLI 命令（migrate、clickhouse 迁移、queue、entity、crypt）
+├── view/                    # Blade 模板
+├── interceptor/             # 拦截器（请求前置/后置逻辑）
+├── util/                    # 工具类（外部能力封装：支付、短信、OSS）
+├── tests/                   # PHPUnit 单元测试（unit/）与黑盒测试辅助入口（e2e/）
+└── project/                 # 部署配置与工具脚本
+</code></pre>
+<p>完整说明见<a href="directory.html">目录结构</a>。</p>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/intro">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

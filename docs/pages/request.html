@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>请求 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="本框架不提供对象化 Request，而是提供一组全局函数直接读取当前请求的各类输入。所有输入读取函数都基于原始超全局变量（$GET / $POST / $COOKIE / $SERVER / php://input），没…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/request.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="请求 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="本框架不提供对象化 Request，而是提供一组全局函数直接读取当前请求的各类输入。所有输入读取函数都基于原始超全局变量（$GET / $POST / $COOKIE / $SERVER / php://input），没…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/request.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"请求","description":"本框架不提供对象化 Request，而是提供一组全局函数直接读取当前请求的各类输入。所有输入读取函数都基于原始超全局变量（$GET / $POST / $COOKIE / $SERVER / php://input），没…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/request.html","mainEntityOfPage":"https://www.php-frame.cn/pages/request.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/request">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html" aria-current="page">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="请求">请求</h1>
+<p>本框架不提供对象化 Request，而是提供一组<strong>全局函数</strong>直接读取当前请求的各类输入。所有输入读取函数都基于原始超全局变量（<code>$_GET</code> / <code>$_POST</code> / <code>$_COOKIE</code> / <code>$_SERVER</code> / <code>php://input</code>），没有请求对象，也没有额外的解析层。</p>
+<h2 id="输入读取">输入读取</h2>
+<h3 id="input_safe">input_safe</h3>
+<pre><code class="language-php">input_safe(string $name, $default = null)
+</code></pre>
+<p>读取请求参数并做 <strong>HTML 实体转义</strong>，防止 XSS。返回 <code>filter_input(FILTER_SANITIZE_SPECIAL_CHARS)</code> 处理后的值，适合直接输出到 HTML 页面。</p>
+<pre><code class="language-php">$name = input_safe(&#39;name&#39;);  // &#39;&lt;script&gt;&#39; → &#39;&amp;lt;script&amp;gt;&#39;
+</code></pre>
+<h3 id="input">input</h3>
+<pre><code class="language-php">input(string $name, $default = null)
+</code></pre>
+<p>读取请求参数原始值，按 <code>$_POST</code> → <code>$_GET</code> 顺序查找。键不存在时返回 <code>$default</code>。</p>
+<pre><code class="language-php">$page = input(&#39;page&#39;, 1);          // 默认值 1
+$name = input(&#39;name&#39;);             // 未传为 null
+</code></pre>
+<h3 id="input_list">input_list</h3>
+<pre><code class="language-php">input_list(...$names)
+</code></pre>
+<p>一次读取多个请求参数，<strong>按传入顺序返回值的数组</strong>（不是以参数名为键）。键不存在时对应值为 <code>null</code>。</p>
+<pre><code class="language-php">list($name, $age, $gender) = input_list(&#39;name&#39;, &#39;age&#39;, &#39;gender&#39;);
+// [&#39;张三&#39;, &#39;18&#39;, null]
+</code></pre>
+<h3 id="input_json">input_json</h3>
+<pre><code class="language-php">input_json($name, $default = null)
+</code></pre>
+<p>把 <code>php://input</code> 的原始请求体整体 <code>json_decode</code> 后取值，用于<strong>提交 JSON body</strong> 的接口（首次调用时解析一次并静态缓存，<code>$name</code> 支持 <code>a.b</code> 点号路径）。解析失败或键不存在时返回 <code>$default</code>。</p>
+<pre><code class="language-php">// 请求体 {&quot;items&quot;: [&quot;a&quot;,&quot;b&quot;]}
+$items = input_json(&#39;items&#39;);       // [&#39;a&#39;, &#39;b&#39;]
+$items = input_json(&#39;items&#39;, []);   // 解析失败返回默认值
+</code></pre>
+<h3 id="input_json_list">input_json_list</h3>
+<pre><code class="language-php">input_json_list(...$names)
+</code></pre>
+<p>一次从 JSON body 读取多个键，按传入顺序返回值数组。</p>
+<pre><code class="language-php">list($meta, $tags) = input_json_list(&#39;meta&#39;, &#39;tags&#39;);
+</code></pre>
+<h3 id="input_xml">input_xml</h3>
+<pre><code class="language-php">input_xml($name, $default = null)
+</code></pre>
+<p>把 <code>php://input</code> 的原始请求体整体解析为 XML 结构（<code>simplexml_load_string</code> 后转数组），用于<strong>提交 XML body</strong> 的接口（<code>$name</code> 支持 <code>a.b</code> 点号路径）。</p>
+<pre><code class="language-php">// 请求体 &lt;xml&gt;&lt;a&gt;1&lt;/a&gt;&lt;/xml&gt;
+$xml = input_xml(&#39;a&#39;);   // &#39;1&#39;
+</code></pre>
+<h3 id="input_xml_list">input_xml_list</h3>
+<pre><code class="language-php">input_xml_list(...$names)
+</code></pre>
+<p>一次从 XML body 读取多个键，按传入顺序返回值数组。</p>
+<h3 id="input_post_raw">input_post_raw</h3>
+<pre><code class="language-php">input_post_raw()
+</code></pre>
+<p>读取 <code>php://input</code> 的原始 POST 请求体字符串，不经过任何解析。适用于接收 JSON、XML 或文件流等原始体。</p>
+<pre><code class="language-php">$raw = input_post_raw();   // 原始字符串
+$arr = json_decode($raw, true);
+</code></pre>
+<h3 id="input_file">input_file</h3>
+<pre><code class="language-php">input_file($name, $default = [])
+</code></pre>
+<p>读取上传文件信息，返回 <code>$_FILES[$name]</code> 数组；键不存在返回 <code>$default</code>（默认 <code>[]</code>）。</p>
+<pre><code class="language-php">$file = input_file(&#39;avatar&#39;);   // [&#39;name&#39; =&gt; &#39;a.png&#39;, &#39;tmp_name&#39; =&gt; &#39;/tmp/xxx&#39;, ...]
+$none = input_file(&#39;missing&#39;);  // []
+</code></pre>
+<h2 id="cookie-读取">Cookie 读取</h2>
+<h3 id="cookie_safe">cookie_safe</h3>
+<pre><code class="language-php">cookie_safe(string $name, $default = null)
+</code></pre>
+<p>读取 Cookie 并做 HTML 实体转义，防止 XSS。</p>
+<pre><code class="language-php">$theme = cookie_safe(&#39;theme&#39;);
+</code></pre>
+<h3 id="cookie">cookie</h3>
+<pre><code class="language-php">cookie(string $name, ?string $default = null): ?string
+</code></pre>
+<p>读取 Cookie 原始值。</p>
+<pre><code class="language-php">$session_id = cookie(&#39;session_id&#39;);
+</code></pre>
+<h3 id="cookie_list">cookie_list</h3>
+<pre><code class="language-php">cookie_list(...$names)
+</code></pre>
+<p>一次读取多个 Cookie，按传入顺序返回值数组。</p>
+<pre><code class="language-php">$cookies = cookie_list(&#39;token&#39;, &#39;uid&#39;);
+</code></pre>
+<h2 id="服务器信息">服务器信息</h2>
+<h3 id="server_safe">server_safe</h3>
+<pre><code class="language-php">server_safe($name, $default = null)
+</code></pre>
+<p>读取 <code>$_SERVER</code> 变量并做 HTML 实体转义。</p>
+<pre><code class="language-php">$agent = server_safe(&#39;HTTP_USER_AGENT&#39;);
+</code></pre>
+<h3 id="server">server</h3>
+<pre><code class="language-php">server($name, $default = null)
+</code></pre>
+<p>读取 <code>$_SERVER</code> 变量原始值。</p>
+<pre><code class="language-php">$host = server(&#39;HTTP_HOST&#39;);
+</code></pre>
+<h3 id="server_list">server_list</h3>
+<pre><code class="language-php">server_list(...$names)
+</code></pre>
+<p>一次读取多个 <code>$_SERVER</code> 变量，按传入顺序返回值数组。</p>
+<h3 id="is_https">is_https</h3>
+<pre><code class="language-php">is_https(): bool
+</code></pre>
+<p>判断当前请求是否为 HTTPS。返回 <code>true</code> / <code>false</code>。</p>
+<pre><code class="language-php">if (is_https()) {
+    // 强制跳转 https
+}
+</code></pre>
+<h3 id="is_ajax">is_ajax</h3>
+<pre><code class="language-php">is_ajax(): bool
+</code></pre>
+<p>判断当前请求是否为 AJAX（<code>X-Requested-With: XMLHttpRequest</code>，或表单带 <code>VAR_AJAX_SUBMIT</code> 参数）。返回 <code>true</code> / <code>false</code>。</p>
+<pre><code class="language-php">if (is_ajax()) {
+    return json([&#39;ok&#39; =&gt; true]);
+}
+</code></pre>
+<h3 id="uri">uri</h3>
+<pre><code class="language-php">uri(): string
+</code></pre>
+<p>返回当前请求的<strong>完整 URL</strong>（协议 + host + 路径 + 查询串）：</p>
+<pre><code class="language-php">$url = uri();   // 例如 &#39;https://example.com/user/123?from=list&#39;
+</code></pre>
+<p>路由匹配用的是其中的路径部分，见 <code>uri_info(&#39;path&#39;)</code>。</p>
+<h3 id="refer_uri">refer_uri</h3>
+<pre><code class="language-php">refer_uri(): string
+</code></pre>
+<p>返回来源页面 URI（<code>HTTP_REFERER</code>），常用于跳回上一页；无 referer 时返回空字符串。</p>
+<pre><code class="language-php">$back = refer_uri();
+</code></pre>
+<h3 id="uri_info">uri_info</h3>
+<pre><code class="language-php">uri_info(?string $name = null)
+</code></pre>
+<p>解析 <code>uri()</code> 得到的完整 URL（<code>parse_url</code>，首次解析后静态缓存）。不传参返回整个信息数组（scheme、host、port、path、query 等）；传入 <code>$name</code> 返回指定部分。</p>
+<pre><code class="language-php">$path  = uri_info(&#39;path&#39;);    // &#39;/user/123&#39;
+$query = uri_info(&#39;query&#39;);   // &#39;from=list&#39;
+</code></pre>
+<h3 id="request_method">request_method</h3>
+<pre><code class="language-php">request_method()
+</code></pre>
+<p>返回当前请求方法大写字符串：<code>GET</code>、<code>POST</code>、<code>PUT</code>、<code>DELETE</code> 等。</p>
+<pre><code class="language-php">if (request_method() === &#39;POST&#39;) {
+    // ...
+}
+</code></pre>
+<h3 id="ip">ip</h3>
+<pre><code class="language-php">ip(): string
+</code></pre>
+<p>返回客户端 IP 地址。按 <code>HTTP_CLIENT_IP</code> → <code>HTTP_X_FORWARDED_FOR</code> → <code>REMOTE_ADDR</code> 顺序取值，并用正则提取第一个 IPv4；都取不到时返回 <code>&#39;unknown&#39;</code>。</p>
+<pre><code class="language-php">$client_ip = ip();
+</code></pre>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/request">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

@@ -22,6 +22,19 @@ docsify serve docs
 
 新增或调整文档后，同步更新 `docs/sidebar.md`；文档中的链接使用相对路径（如 `entity.md`），docsify 会转换为站内路由。
 
+## SEO 与文档预渲染
+
+- `docs/robots.txt`、`docs/sitemap.xml`：抓取入口与站点地图
+- `docs/pages/*.html`：由 `docs/*.md` 预渲染的静态文档页（每篇文档一个独立 URL，供搜索引擎收录；链接已由 `.md` 改写为 `.html`）
+- 修改 `docs/*.md` 或 `docs/sidebar.md` 后，重新生成静态页与 sitemap：
+
+```shell
+npm install
+npm run build:docs-seo
+```
+
+- 生产环境由 Caddy 静态托管 `docs/`（见 `config/frame_pages.Caddyfile`，推送后由 `tool/after_push.sh` 软链配置并 reload）；`docsify serve docs` 仅用于本地预览。文档中心依赖的 docsify、Prism 与插件已自托管在 `docs/vendor/`，不依赖外部 CDN。
+
 
 ## 维护者原则
 

@@ -1,0 +1,11 @@
+{
+  "name": "frame_pages",
+  "private": true,
+  "description": "php-vibe-coding-frame 官网与文档中心（docsify 静态托管）",
+  "scripts": {
+    "build:docs-seo": "node tool/build_docs_seo.mjs"
+  },
+  "devDependencies": {
+    "marked": "^15.0.12"
+  }
+}

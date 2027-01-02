@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辅助函数 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="frame/basefunction.php 提供了一批无依赖的纯函数辅助工具，覆盖配置、数组、字符串、HTTP 请求、日期、通用工具。它们面向「业务直接调用」，与框架其他部分正交。">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/function.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="辅助函数 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="frame/basefunction.php 提供了一批无依赖的纯函数辅助工具，覆盖配置、数组、字符串、HTTP 请求、日期、通用工具。它们面向「业务直接调用」，与框架其他部分正交。">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/function.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"辅助函数","description":"frame/basefunction.php 提供了一批无依赖的纯函数辅助工具，覆盖配置、数组、字符串、HTTP 请求、日期、通用工具。它们面向「业务直接调用」，与框架其他部分正交。","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/function.html","mainEntityOfPage":"https://www.php-frame.cn/pages/function.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/function">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html" aria-current="page">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="辅助函数">辅助函数</h1>
+<p><code>frame/base_function.php</code> 提供了一批无依赖的纯函数辅助工具，覆盖配置、数组、字符串、HTTP 请求、日期、通用工具。它们面向「业务直接调用」，与框架其他部分正交。</p>
+<h2 id="配置">配置</h2>
+<h3 id="config_dir">config_dir</h3>
+<pre><code class="language-php">config_dir(?string $dir = null)
+</code></pre>
+<p>注册 / 读取配置根目录。传入 <code>$dir</code> 时追加一个配置目录并返回全部目录数组；无参调用返回已注册的目录数组。框架在 <code>bootstrap.php</code> 中已调用 <code>config_dir(ROOT_DIR.&#39;/config&#39;)</code>。</p>
+<pre><code class="language-php">config_dir(ROOT_DIR.&#39;/config&#39;);
+$dirs = config_dir();   // [ROOT_DIR.&#39;/config&#39;]
+</code></pre>
+<h3 id="config">config</h3>
+<pre><code class="language-php">config($file_name)
+</code></pre>
+<p>加载配置文件：按 <code>config_dir()</code> 的注册顺序遍历配置目录，每个目录先看 <code>{dir}/{env()}/{file}.php</code>——存在就<strong>整份读取</strong>，不再读该目录的基础文件；不存在才读 <code>{dir}/{file}.php</code>。后注册目录读到同名文件时整份覆盖先前的。结果静态缓存，<strong>不做数组合并</strong>，环境文件缺的字段不会从基础配置补齐。</p>
+<pre><code class="language-php">$mysql = config(&#39;mysql&#39;);              // 环境文件存在时就是它的完整内容，否则是基础配置
+$log   = config(&#39;log&#39;);                // [&#39;exception_path&#39; =&gt; &#39;/tmp/php_exception.log&#39;, ...]
+</code></pre>
+<h3 id="config_midware">config_midware</h3>
+<pre><code class="language-php">config_midware($file_name, $midware_name)
+</code></pre>
+<p><code>midwares → resources</code> 间接寻址：取 <code>midwares[$midware_name]</code> 作为资源键，再从 <code>resources[$resource_key]</code> 取实际连接参数。I/O 组件（mysql / redis / clickhouse / beanstalk）通过它拿到真实连接配置：</p>
+<pre><code class="language-php">$local_mysql = config_midware(&#39;mysql&#39;, &#39;default&#39;);
+$lock_redis  = config_midware(&#39;redis&#39;, &#39;lock&#39;);
+</code></pre>
+<p>配置缺 <code>midwares.{name}</code> 映射或映射指向的资源不存在时抛 <code>CONFIG_MIDWARE_NOT_FOUND</code> / <code>CONFIG_RESOURCE_NOT_FOUND</code>，直接报出缺失的那一层。</p>
+<h3 id="config_preload">config_preload</h3>
+<pre><code class="language-php">config_preload()
+</code></pre>
+<p>预加载全部配置文件（扫描配置目录及环境目录下所有 <code>.php</code>），消除首次 <code>config()</code> 调用的 IO 开销。返回预加载的配置名数组。</p>
+<pre><code class="language-php">config_preload();
+</code></pre>
+<h3 id="env">env</h3>
+<pre><code class="language-php">env()
+</code></pre>
+<p>返回当前环境名，读取 <code>$_SERVER[&#39;ENV&#39;]</code>，未设置时默认 <code>production</code>。由 web server / 进程环境注入切换：nginx 的 <code>fastcgi_param ENV test;</code>、Caddy 的 <code>env ENV test</code>、supervisor 的 <code>environment= ENV=&quot;test&quot;;</code>。</p>
+<pre><code class="language-php">$env = env();   // &#39;development&#39; | &#39;test&#39; | &#39;production&#39;
+</code></pre>
+<h3 id="is_env">is_env</h3>
+<pre><code class="language-php">is_env($env)
+</code></pre>
+<p>判断当前是否为指定环境。</p>
+<pre><code class="language-php">if (is_env(&#39;development&#39;)) {
+    // 仅开发环境执行
+}
+</code></pre>
+<h2 id="数组">数组</h2>
+<h3 id="array_get">array_get</h3>
+<pre><code class="language-php">array_get($array, $key, $default = null)
+</code></pre>
+<p>按点分路径读取数组值，支持嵌套；路径段 <code>*</code> 表示遍历当前层级的全部元素，返回以原键为键的数组（后续路径逐元素递归取值）：</p>
+<pre><code class="language-php">array_get([&#39;a&#39; =&gt; [&#39;b&#39; =&gt; 1]], &#39;a.b&#39;);   // 1
+array_get($arr, &#39;a.b.c&#39;, &#39;默认&#39;);          // 不存在时返回默认值
+
+$rows = [&#39;u1&#39; =&gt; [&#39;name&#39; =&gt; &#39;张三&#39;], &#39;u2&#39; =&gt; [&#39;name&#39; =&gt; &#39;李四&#39;]];
+array_get($rows, &#39;*.name&#39;);              // [&#39;u1&#39; =&gt; &#39;张三&#39;, &#39;u2&#39; =&gt; &#39;李四&#39;]
+</code></pre>
+<h3 id="array_set">array_set</h3>
+<pre><code class="language-php">array_set($array, $key, $value)
+</code></pre>
+<p>按点分路径设置数组值，自动创建中间层级。<strong>返回新数组</strong>（不修改原数组）；<code>$key</code> 为 <code>null</code> 时整体替换数组。</p>
+<pre><code class="language-php">$arr = array_set([], &#39;a.b&#39;, 1);   // [&#39;a&#39; =&gt; [&#39;b&#39; =&gt; 1]]
+</code></pre>
+<h3 id="array_exists">array_exists</h3>
+<pre><code class="language-php">array_exists($array, $key)
+</code></pre>
+<p>判断点分路径是否存在。</p>
+<pre><code class="language-php">array_exists([&#39;a&#39; =&gt; 1], &#39;a&#39;);    // true
+array_exists([&#39;a&#39; =&gt; 1], &#39;a.b&#39;);  // false
+</code></pre>
+<h3 id="array_forget">array_forget</h3>
+<pre><code class="language-php">array_forget(&amp;$array, $keys)
+</code></pre>
+<p>按点分路径删除数组元素。<code>$keys</code> 支持字符串或字符串数组批量删除。</p>
+<pre><code class="language-php">$arr = [&#39;a&#39; =&gt; [&#39;b&#39; =&gt; 1, &#39;c&#39; =&gt; 2]];
+array_forget($arr, &#39;a.b&#39;);         // [&#39;a&#39; =&gt; [&#39;c&#39; =&gt; 2]]
+array_forget($arr, [&#39;a.c&#39;]);       // [&#39;a&#39; =&gt; []]
+</code></pre>
+<h3 id="array_divide">array_divide</h3>
+<pre><code class="language-php">array_divide($array)
+</code></pre>
+<p>把关联数组拆成两个数组：键数组 + 值数组。</p>
+<pre><code class="language-php">list($keys, $values) = array_divide([&#39;a&#39; =&gt; 1, &#39;b&#39; =&gt; 2]);
+// $keys = [&#39;a&#39;, &#39;b&#39;], $values = [1, 2]
+</code></pre>
+<h3 id="array_build">array_build</h3>
+<pre><code class="language-php">array_build($array, $callback)
+</code></pre>
+<p>遍历数组，回调接收 <code>($key, $value)</code> 返回 <code>[新key, 新value]</code> 构建新关联数组；新 key 为 <code>null</code> 时追加为索引数组。</p>
+<pre><code class="language-php">$mapped = array_build($users, function ($key, $user) {
+    return [$user[&#39;id&#39;], $user[&#39;name&#39;]];
+});
+// [id =&gt; name]
+</code></pre>
+<h3 id="array_indexed">array_indexed</h3>
+<pre><code class="language-php">array_indexed(array $array, closure $callback)
+</code></pre>
+<p>构建<strong>两层分组</strong>：回调返回 <code>[索引, 新key, 新value]</code>，结果为 <code>$result[索引][新key] = 新value</code>。</p>
+<pre><code class="language-php">$grouped = array_indexed($rows, function ($key, $row) {
+    return [$row[&#39;status&#39;], $row[&#39;id&#39;], $row[&#39;name&#39;]];
+});
+// [&#39;paid&#39; =&gt; [&#39;1&#39; =&gt; &#39;张三&#39;], &#39;refund&#39; =&gt; [...]]
+</code></pre>
+<h3 id="array_list">array_list</h3>
+<pre><code class="language-php">array_list(array $array, array $keys)
+</code></pre>
+<p><code>array_get</code> 的批量版：按 <code>$keys</code>（可含点号）从同一个数组中读取多个值。</p>
+<pre><code class="language-php">array_list([&#39;a&#39; =&gt; [&#39;b&#39; =&gt; 1]], [&#39;a.b&#39;, &#39;c&#39;]);   // [1, null]
+</code></pre>
+<h3 id="array_transfer">array_transfer</h3>
+<pre><code class="language-php">array_transfer(array $array, array $rules)
+</code></pre>
+<p>按映射规则重组数组。<code>$rules</code> 为 <code>[来源key =&gt; 目标key]</code>，来源与目标 key 均支持点号。</p>
+<pre><code class="language-php">array_transfer([&#39;id&#39; =&gt; 1, &#39;nickname&#39; =&gt; &#39;张三&#39;], [&#39;id&#39; =&gt; &#39;user_id&#39;, &#39;nickname&#39; =&gt; &#39;name&#39;]);
+// [&#39;user_id&#39; =&gt; 1, &#39;name&#39; =&gt; &#39;张三&#39;]
+</code></pre>
+<h2 id="字符串">字符串</h2>
+<p>以下三个截断函数按字符数（<code>mb_*</code>）截断，并带省略符；<code>$len</code> 是<strong>截断后的总长度</strong>（含省略符本身），不是保留的原文字符数。</p>
+<h3 id="str_tail_cut">str_tail_cut</h3>
+<pre><code class="language-php">str_tail_cut($string, $len, $suffix = &#39;...&#39;)
+</code></pre>
+<p><strong>尾部截断</strong>：保留开头 <code>$len</code> 个字符，过长时以 <code>$suffix</code> 结尾。</p>
+<pre><code class="language-php">str_tail_cut(&#39;php-vibe-coding-frame&#39;, 10);   // &#39;php-vib...&#39;
+</code></pre>
+<h3 id="str_head_cut">str_head_cut</h3>
+<pre><code class="language-php">str_head_cut($string, $len, $prefix = &#39;...&#39;)
+</code></pre>
+<p><strong>头部截断</strong>：保留末尾 <code>$len</code> 个字符，过长时以 <code>$prefix</code> 开头。</p>
+<pre><code class="language-php">str_head_cut(&#39;php-vibe-coding-frame&#39;, 10);   // &#39;...g-frame&#39;
+</code></pre>
+<h3 id="str_middle_cut">str_middle_cut</h3>
+<pre><code class="language-php">str_middle_cut($string, $len, $middle = &#39;...&#39;)
+</code></pre>
+<p><strong>中间截断</strong>：保留首尾，中间以 <code>$middle</code> 替代。</p>
+<pre><code class="language-php">str_middle_cut(&#39;php-vibe-coding-frame&#39;, 12);   // &#39;php-...frame&#39;
+</code></pre>
+<h3 id="starts_with--ends_with">starts_with / ends_with</h3>
+<pre><code class="language-php">starts_with($haystack, $needles)
+ends_with($haystack, $needles)
+</code></pre>
+<p>判断字符串是否以 <code>$needles</code>（支持字符串或字符串数组，任一命中即真）开头 / 结尾。</p>
+<pre><code class="language-php">starts_with(&#39;api/user&#39;, &#39;api/&#39;);          // true
+ends_with(&#39;user_dao&#39;, [&#39;_dao&#39;, &#39;_service&#39;]);  // true
+</code></pre>
+<h3 id="str_finish--str_begin">str_finish / str_begin</h3>
+<pre><code class="language-php">str_finish($value, $cap)
+str_begin($value, $cap)
+</code></pre>
+<p>确保字符串以 <code>$cap</code> 结尾 / 开头。内部先去除末尾 / 开头重复的 <code>$cap</code> 再补齐，避免重复。</p>
+<pre><code class="language-php">str_finish(&#39;view/&#39;, &#39;/&#39;);       // &#39;view/&#39;
+str_begin(&#39;/api/user&#39;, &#39;/api/&#39;);  // &#39;/api/user&#39;
+</code></pre>
+<h2 id="http-请求">HTTP 请求</h2>
+<h3 id="http">http</h3>
+<pre><code class="language-php">http($args)
+</code></pre>
+<p>发起 HTTP 请求（基于 curl）。<code>$args</code> 可以是 <strong>URL 字符串</strong>（GET）或<strong>配置数组</strong>。配置数组支持：<code>url</code>、<code>method</code>（不传时：有 <code>data</code> 为 POST，无 <code>data</code> 为 GET）、<code>data</code>、<code>header</code>、<code>cookie</code>、<code>timeout</code>（默认 3）、<code>retry</code>（默认 3）、<code>option</code>（curl 选项）、<code>timeouted</code>（超时回调），以及<strong>按 HTTP 状态码命名的回调</strong>。状态码<strong>精确匹配</strong>：<code>200 =&gt; function($res, $code) {...}</code> 只接 200，不会接 201 / 204；未命中时若有 <code>0 =&gt; function($res, $code, $errno)</code> 则调用它兜底，命中的回调返回值即 <code>http()</code> 的返回值；都没有则返回响应体字符串。</p>
+<p>当前存在 trace 上下文、且 <code>header</code> 里没显式带同名头时，自动补上 <code>traceparent</code> 与 <code>X-Request-Id</code> 两个请求头——出站调用跨服务接上同一条链路（见<a href="trace.html">链路追踪</a>）。连接失败（拿不到 HTTP 状态码）时直接抛 <code>http url {url} {错误}</code>，不进入状态码回调（包括 <code>0</code> 兜底）；其中超时场景若传了 <code>timeouted</code> 回调则改返回回调结果。</p>
+<pre><code class="language-php">$html = http(&#39;https://api.example.com/user?id=1&#39;);
+
+$res = http([
+    &#39;url&#39; =&gt; &#39;https://api.example.com/login&#39;,
+    &#39;method&#39; =&gt; &#39;POST&#39;,
+    &#39;data&#39; =&gt; [&#39;name&#39; =&gt; &#39;张三&#39;],
+    &#39;timeout&#39; =&gt; 5,
+    &#39;200&#39; =&gt; fn ($body, $code) =&gt; json_decode($body, true),   // 仅 200 进入此回调
+    &#39;0&#39;   =&gt; fn ($body, $code, $errno) =&gt; [&#39;code&#39; =&gt; $code],  // 其余状态码兜底
+]);
+</code></pre>
+<h3 id="http_json">http_json</h3>
+<pre><code class="language-php">http_json($args)
+</code></pre>
+<p>发起 HTTP 请求并把响应体 <code>json_decode(..., true)</code> 后返回。参数同 <code>http()</code>。</p>
+<pre><code class="language-php">$data = http_json([&#39;url&#39; =&gt; &#39;https://api.example.com/user&#39;, &#39;data&#39; =&gt; [&#39;id&#39; =&gt; 1]]);
+</code></pre>
+<h3 id="http_xml">http_xml</h3>
+<pre><code class="language-php">http_xml($args)
+</code></pre>
+<p>发起 HTTP 请求并把响应体解析为 XML 结构后返回。常用于对接第三方系统。</p>
+<pre><code class="language-php">$res = http_xml(&#39;https://api.example.com/status&#39;);
+</code></pre>
+<h2 id="日期时间">日期时间</h2>
+<h3 id="datetime">datetime</h3>
+<pre><code class="language-php">datetime($expression = null, $format = &#39;Y-m-d H:i:s.v&#39;)
+</code></pre>
+<p>格式化时间。<code>$expression</code> 缺省为当前时间；传数字视为时间戳（支持小数，毫秒不丢）；传字符串交给 <code>DateTimeImmutable</code> 解析（带毫秒的时间串原样保留；解析不了按时间戳 0 处理）。<code>$format</code> 为输出格式，<strong>默认精确到毫秒</strong>（<code>Y-m-d H:i:s.v</code>），要秒级显式传 <code>&#39;Y-m-d H:i:s&#39;</code>。</p>
+<pre><code class="language-php">datetime();                                     // &#39;2026-08-26 10:30:00.123&#39;
+datetime(&#39;+1 day&#39;, &#39;Y-m-d&#39;);
+datetime(1724628600.123, &#39;Y-m-d H:i&#39;);
+</code></pre>
+<h3 id="datetime_diff">datetime_diff</h3>
+<pre><code class="language-php">datetime_diff($datetime1, $datetime2, $format = &#39;%ts&#39;)
+</code></pre>
+<p>计算两个日期时间字符串的差。<code>$format</code> 支持 <code>DateInterval::format</code> 的常规占位符，<strong>额外支持总差异占位符</strong>：<code>%td</code>（总天数）、<code>%th</code>（总小时）、<code>%tm</code>（总分钟）、<code>%ts</code>（总秒数）。</p>
+<pre><code class="language-php">datetime_diff(&#39;2026-08-01 00:00:00&#39;, &#39;2026-08-26 12:00:00&#39;, &#39;%td天 %th小时&#39;);
+datetime_diff(&#39;10:00:00&#39;, &#39;12:30:00&#39;, &#39;%ts&#39;);   // 9000
+</code></pre>
+<h2 id="通用工具">通用工具</h2>
+<h3 id="dd">dd</h3>
+<pre><code class="language-php">dd(...$args)
+</code></pre>
+<p><code>dump and die</code>：<code>var_dump</code> 所有参数并 <code>die</code>，调试专用。</p>
+<pre><code class="language-php">dd($user, $order);
+</code></pre>
+<h3 id="trace">trace</h3>
+<pre><code class="language-php">trace($message = &#39;exception for trace&#39;)
+</code></pre>
+<p>抛出并捕获一个异常，把调用栈输出到异常日志（<code>log_exception</code>），用于调试定位。</p>
+<pre><code class="language-php">trace(&#39;reached here&#39;);   // 日志中记录此处调用栈
+</code></pre>
+<h3 id="value">value</h3>
+<pre><code class="language-php">value($value)
+</code></pre>
+<p>返回传入值本身；若传入的是闭包则执行并返回其结果。</p>
+<pre><code class="language-php">value(&#39;hello&#39;);                    // &#39;hello&#39;
+value(fn () =&gt; &#39;hello&#39;);           // &#39;hello&#39;
+</code></pre>
+<h3 id="closure_id">closure_id</h3>
+<pre><code class="language-php">closure_id($closure)
+</code></pre>
+<p>返回闭包的唯一标识（基于反射对闭包字符串取 <code>md5</code>）。文件路径和行号变更会影响标识。</p>
+<pre><code class="language-php">$id = closure_id($closure);
+</code></pre>
+<h3 id="is_url">is_url</h3>
+<pre><code class="language-php">is_url($path)
+</code></pre>
+<p>判断字符串是否为合法 URL。额外匹配 <code>#</code>、<code>//</code>、<code>mailto:</code>、<code>tel:</code> 等特殊协议前缀。</p>
+<pre><code class="language-php">is_url(&#39;https://php-frame.cn&#39;);   // true
+is_url(&#39;#anchor&#39;);                // true
+</code></pre>
+<h3 id="unparse_url">unparse_url</h3>
+<pre><code class="language-php">unparse_url(array $parsed)
+</code></pre>
+<p>把 <code>parse_url</code> 返回的数组拼回 URL 字符串。</p>
+<pre><code class="language-php">unparse_url(parse_url(&#39;https://a.com/p?x=1&#39;));
+</code></pre>
+<h3 id="url_transfer">url_transfer</h3>
+<pre><code class="language-php">url_transfer($url, closure $transfer_action)
+</code></pre>
+<p>修改 URL 的查询参数并返回新 URL。回调接收 <code>$url_info</code> 数组（<code>query</code> 已 <code>parse_str</code> 成数组便于直接修改），返回修改后的数组。</p>
+<pre><code class="language-php">url_transfer(&#39;https://a.com/p&#39;, function ($url_info) {
+    $url_info[&#39;query&#39;][&#39;page&#39;] = 2;
+    return $url_info;
+});   // &#39;https://a.com/p?page=2&#39;
+</code></pre>
+<h3 id="instance">instance</h3>
+<pre><code class="language-php">instance($class_name, array $args = [])
+</code></pre>
+<p>获取类的单例实例；<code>$args</code> 为构造参数。单例按「类名 + <code>serialize($args)</code>」区分：同一类且参数完全相同的调用共享同一个实例，参数不同则各自创建（不传参数时以类名本身为键）：</p>
+<pre><code class="language-php">instance(&#39;some_class&#39;);              // some_class 的无参单例
+instance(&#39;some_class&#39;, [&#39;a&#39;, &#39;b&#39;]);  // 参数不同 → 另一个实例
+</code></pre>
+<h3 id="json">json</h3>
+<pre><code class="language-php">json($data = [])
+</code></pre>
+<p><code>json_encode($data, JSON_UNESCAPED_UNICODE)</code> 封装，返回 JSON 字符串（不转义中文）。</p>
+<pre><code class="language-php">$str = json([&#39;name&#39; =&gt; &#39;张三&#39;]);   // &#39;{&quot;name&quot;:&quot;张三&quot;}&#39;
+</code></pre>
+<h3 id="option_define">option_define</h3>
+<pre><code class="language-php">option_define(...$options)
+</code></pre>
+<p>按顺序把选项定义为值为 <code>2^0, 2^1, 2^2…</code> 的常量，用于位运算组合。</p>
+<pre><code class="language-php">option_define(&#39;OPT_A&#39;, &#39;OPT_B&#39;, &#39;OPT_C&#39;);   // OPT_A=1, OPT_B=2, OPT_C=4
+</code></pre>
+<h3 id="has_option">has_option</h3>
+<pre><code class="language-php">has_option($options, $define)
+</code></pre>
+<p>判断 <code>$options</code> 是否包含 <code>$define</code> 位（<code>$options</code> 可为多个选项的位或结果）。</p>
+<pre><code class="language-php">$flags = OPT_A | OPT_C;
+has_option($flags, OPT_B);   // false
+has_option($flags, OPT_C);   // true
+</code></pre>
+<h3 id="not_empty--not_null">not_empty / not_null</h3>
+<pre><code class="language-php">not_empty($mixed)
+not_null($mixed)
+</code></pre>
+<p>判断值非空 / 非 null。</p>
+<pre><code class="language-php">if (not_empty($name)) { ... }
+if (not_null($user)) { ... }
+</code></pre>
+<h3 id="all_empty--all_null--all_not_empty--all_not_null--has_empty--has_null">all_empty / all_null / all_not_empty / all_not_null / has_empty / has_null</h3>
+<pre><code class="language-php">all_empty(...$args)     // 全部为空
+all_null(...$args)      // 全部为 null
+all_not_empty(...$args) // 全部非空
+all_not_null(...$args)  // 全部非 null
+has_empty(...$args)     // 存在至少一个为空
+has_null(...$args)      // 存在至少一个为 null
+</code></pre>
+<p>多值批量校验：</p>
+<pre><code class="language-php">if (all_not_null($name, $age, $gender)) {
+    // 所有参数都传了
+}
+
+if (has_empty($a, $b)) {
+    // 至少有一个为空
+}
+</code></pre>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/function">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

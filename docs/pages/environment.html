@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>环境 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="框架有三个环境：development、test、production，由 $SERVER['ENV'] 决定（env() 读取，默认 production）。三层同名目录各司其职：应用配置在 config/{env}/…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/environment.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="环境 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="框架有三个环境：development、test、production，由 $SERVER['ENV'] 决定（env() 读取，默认 production）。三层同名目录各司其职：应用配置在 config/{env}/…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/environment.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"环境","description":"框架有三个环境：development、test、production，由 $SERVER['ENV'] 决定（env() 读取，默认 production）。三层同名目录各司其职：应用配置在 config/{env}/…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/environment.html","mainEntityOfPage":"https://www.php-frame.cn/pages/environment.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/environment">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html" aria-current="page">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="环境">环境</h1>
+<p>框架有三个环境：<code>development</code>、<code>test</code>、<code>production</code>，由 <code>$_SERVER[&#39;ENV&#39;]</code> 决定（<code>env()</code> 读取，<strong>默认 <code>production</code></strong>）。三层同名目录各司其职：应用配置在 <code>config/{env}/</code>、部署配置在 <code>project/config/{env}/</code>、部署脚本在 <code>project/tool/</code> 下。</p>
+<table>
+<thead>
+<tr>
+<th>环境</th>
+<th>用途</th>
+<th>应用配置</th>
+<th>部署配置</th>
+<th>启动 / 部署脚本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>development</code></td>
+<td>本地 Docker 容器开发</td>
+<td><code>config/development/</code></td>
+<td><code>project/config/development/</code></td>
+<td><code>project/tool/start_development_server.sh</code></td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>独立测试服务器（与生产同构，域名 + TLS）</td>
+<td><code>config/test/</code></td>
+<td><code>project/config/test/</code></td>
+<td><code>project/tool/test/after_push.sh</code></td>
+</tr>
+<tr>
+<td><code>production</code></td>
+<td>生产服务器</td>
+<td><code>config/production/</code></td>
+<td><code>project/config/production/</code></td>
+<td><code>project/tool/production/after_push.sh</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><code>test</code> 环境的一切命令都要显式带 <code>ENV=test</code>：不设 <code>ENV</code> 时 <code>env()</code> 会退回 <code>production</code>，迁移与队列 worker 都会打到生产配置上。</p>
+</blockquote>
+<h2 id="开发环境（docker）">开发环境（Docker）</h2>
+<p>框架内置了一套基于 <code>docker</code> 的开发环境，对 <code>linux</code>、<code>mac</code> 用户格外友好。</p>
+<p>在项目根目录执行环境启动脚本：</p>
+<pre><code class="language-bash">sh project/tool/start_development_server.sh   # 需要 Docker
+</code></pre>
+<p>该脚本会拉取开发环境镜像 <code>registry.cn-shenzhen.aliyuncs.com/smarty/harness_engineering_php_env</code>，启动容器并默认映射 <code>80</code>、<code>3306</code>、<code>12345</code>、<code>12346</code> 四个端口，把项目挂载到容器内的 <code>/var/www/php-vibe-coding-frame</code>，设置 <code>ENV=development</code>、<code>PRJ_HOME</code>、<code>TIMEZONE</code> 环境变量，并在容器启动前后分别执行 <code>before_env_start.sh</code> 与 <code>after_env_start.sh</code>。同时把宿主 <code>~/.claude</code> 挂到 <code>/root/.claude</code> 并用 <code>CLAUDE_CONFIG_DIR</code> 指向它（会话历史、备份与宿主共用；不要单文件挂载 <code>~/.claude.json</code>，会与宿主互写打架）。</p>
+<p>端口映射可用环境变量覆盖：<code>HTTP_PORT</code>（默认 80）、<code>MYSQL_PORT</code>（默认 3306）、<code>CHROME_DO_ACTION_PORT</code>（默认 12345）、<code>CHROME_CALL_YOUR_CLAUDE_CODE_PORT</code>（默认 12346）；传 <code>0</code> 表示不映射该端口（如本机已有 MySQL），非数字取值直接报错退出。<code>HTTP_PORT</code> 同时以同名环境变量传入容器：</p>
+<pre><code class="language-bash">HTTP_PORT=8001 MYSQL_PORT=0 sh project/tool/start_development_server.sh
+</code></pre>
+<p>启动完成后：</p>
+<ul>
+<li>打开浏览器访问 <code>http://127.0.0.1/</code>（或 <code>http://127.0.0.1:&lt;HTTP_PORT&gt;/</code>）可以看到 &quot;hello world&quot; 页面</li>
+<li><code>3306</code> 端口已映射到开发机，可直接用客户端工具连接 <code>127.0.0.1:3306</code> 操作数据库（账号 <code>default</code> / 密码 <code>password</code>）</li>
+<li>需要从外部再次进入容器可使用 <code>docker exec -ti &lt;容器名&gt; /bin/bash</code></li>
+</ul>
+<h3 id="在开发容器内用-ai-编码（skillmd）">在开发容器内用 AI 编码（SKILL.md）</h3>
+<p>项目根目录的 <code>SKILL.md</code> 定义了 <code>dev-container-coding</code> 协作规范：读代码可以直接读本地文件；修改项目里的任何文件（代码、配置、迁移 SQL、视图、文档）必须交给 Docker 开发容器内的 Claude Code 执行。宿主机通过 <code>call-claude</code> CLI 向容器内的 call-claude 服务端（默认 <code>ws://127.0.0.1:12346</code>）提交自包含的任务描述，容器内的 Claude Code 改完代码后自行测试并提交，改动通过挂载目录立刻反映到本地。</p>
+<h3 id="环境初始化">环境初始化</h3>
+<p><code>before_env_start.sh</code> 在容器启动前把配置软链到系统目录（nginx site、supervisor 的 queue worker 与 job watch、SSE 独立 fpm pool）；<code>after_env_start.sh</code> 在容器启动后执行：</p>
+<ol>
+<li>初始化三个日志文件（<code>/tmp/php_exception.log</code>、<code>/tmp/php_notice.log</code>、<code>/tmp/php_module.log</code>）并 <code>chown www-data</code></li>
+<li>创建数据库 <code>default</code> 并授权账号 <code>default</code>/<code>password</code></li>
+<li>执行 <code>migrate:install</code> + <code>migrate</code></li>
+<li>把 <code>cli</code> 补全脚本追加到 <code>~/.bashrc</code></li>
+</ol>
+<h3 id="本机测试-harness（不是第四个环境）">本机测试 harness（不是第四个环境）</h3>
+<p><code>project/tool/start_test_server.sh</code>（Windows 用 <code>.bat</code>）启动一个测试 harness 容器：镜像 <code>harness_engineering_php_env_for_test</code>，在开发环境基础上内置 Playwright、Chromium、Xvfb/noVNC 与前端覆盖率工具，额外发布 <code>8080</code> 作为测试观测入口（实时画面 / 产物 / 覆盖率 / trace）。</p>
+<ul>
+<li>容器内仍是<strong>开发配置</strong>：<code>ENV=development</code>，执行 development 的启动钩子</li>
+<li><code>80</code>、<code>3306</code> 与开发容器使用相同映射，两个容器不能同时启动（要同时跑需自行改端口和容器名）</li>
+<li>它只用于在本机跑自动化测试，和下面 <code>config/test</code> 的独立测试服务器不是一回事</li>
+</ul>
+<h2 id="测试">测试</h2>
+<p>项目内置 PHPUnit 单元测试基础设施（见<a href="testing.html">测试</a>）：</p>
+<ul>
+<li><code>phpunit.xml</code> 定义 <code>unit</code> 测试套件（<code>tests/unit/*Test.php</code>，引导 <code>tests/unit/bootstrap.php</code>，<code>ENV</code> 默认 <code>development</code>）</li>
+<li>在装有 PHPUnit 的开发容器 / 本机测试 harness 里，于项目根目录执行 <code>phpunit</code> 即可运行</li>
+<li>测试覆盖实体生命周期、DAO 查询口径、工作单元行为（含嵌套防护、跨库不匹配、乐观锁）、字段加密与框架基础函数；<code>DemoTestCase</code> 的 <code>tearDown()</code> 通过 <code>entity + unit_of_work</code> 物理清理造出的数据</li>
+<li><code>tests/e2e/entity_demo_write.php</code> 是黑盒测试辅助入口：通过 <code>entity + unit_of_work</code> 创建 / 物理删除 demo 记录，输出 JSON</li>
+</ul>
+<h2 id="测试环境">测试环境</h2>
+<p>测试环境是独立服务器，与生产同构（域名 + TLS），只服务测试。应用侧配置在 <code>config/test/</code>；发布完成后调用：</p>
+<pre><code class="language-bash">sh project/tool/test/after_push.sh
+</code></pre>
+<p><code>after_push.sh</code> 把部署后的全部步骤收在一个脚本里：</p>
+<ol>
+<li>建日志目录与文件（<code>/var/log/php-vibe-coding-frame/</code>，supervisor 起 worker 时要能打开，PHP 不会自建）</li>
+<li>链接 nginx 与 SSE pool 配置并 reload（要用域名 + TLS 时改链 caddy 那份，脚本里有注释）</li>
+<li>建测试库与账号——MySQL 库/账号/密码与 ClickHouse 库名统一为带项目名的 <code>php-vibe-coding-frame</code>，与 <code>config/test/</code> 的配置一致</li>
+<li>以 <code>www-data</code> 跑 <code>ENV=test</code> 的 <code>migrate:install</code> + <code>migrate</code>，再调 <code>clickhouse_migrate.sh</code></li>
+<li>把定时任务拷到 <code>/etc/cron.d/</code></li>
+<li>链接 supervisor 配置并 <code>update</code> + <code>restart</code> 队列 worker</li>
+<li>清 Blade 编译缓存</li>
+</ol>
+<h2 id="工具脚本">工具脚本</h2>
+<p><code>project/tool/</code> 下的脚本清单及作用：</p>
+<pre><code class="language-bash">project/tool/start_development_server.sh           // 启动开发环境（在开发机上执行）
+project/tool/start_development_server.bat          // Windows 版启动脚本
+project/tool/start_test_server.sh                  // 本机测试 harness 容器（ENV=development，额外发布 8080）
+project/tool/start_test_server.bat                 // Windows 版
+project/tool/classmap.sh &lt;目录&gt;                    // 扫描指定目录下的类生成 autoload.php
+project/tool/naming_project.sh &lt;新名称&gt;             // 一键重命名项目（配置文件、脚本、README、CLAUDE.md）
+project/tool/clickhouse_migrate.sh                 // ClickHouse 建库 + 跑分析库迁移（测试与生产共用；不可达自动跳过）
+project/tool/development/before_env_start.sh       // 容器启动前：软链 nginx site、supervisor conf、SSE fpm pool 到系统目录
+project/tool/development/after_env_start.sh        // 容器启动后：初始化日志文件、建库授权、执行迁移、配置 cli 补全
+project/tool/development/queue_job_watch_by_md5.sh // 每 1s 对 queue_job 目录做 md5 比对，变更即重启队列 worker（仅开发）
+project/tool/production/after_push.sh              // 生产部署：软链 Caddyfile 并 reload、跑迁移、建日志目录、装定时任务、重启 worker、清编译缓存
+project/tool/test/after_push.sh                    // 测试部署：建日志目录、链接配置、建库 + 迁移、装定时任务、重启 worker、清编译缓存
+</code></pre>
+<h3 id="classmapsh">classmap.sh</h3>
+<p>扫描目标目录（<code>domain</code> / <code>util</code>）中符合约定的 PHP 类生成 <code>autoload.php</code>。约定：<code>class</code>/<code>abstract class</code>/<code>interface</code> 小写在行首、与类名一个空格、左花括号另起一行；只扫 <code>.php</code> 文件；检测重复类名并告警。</p>
+<h3 id="naming_projectsh">naming_project.sh</h3>
+<p>一键重命名项目：重命名 nginx/supervisor/caddy 配置文件，<code>sed</code> 替换所有脚本、README、SKILL.md、全部 CLAUDE.md 中的 <code>php-vibe-coding-frame</code> 占位符。通常用于拉取框架项目后快速修改项目名称。</p>
+<h3 id="clickhouse_migratesh">clickhouse_migrate.sh</h3>
+<p>ClickHouse 初始化脚本，测试与生产共用，由各环境的部署脚本以 <code>www-data</code> 身份调用：先 <code>ch_ping()</code> 探测，<strong>不可达就自动跳过</strong>建库与迁移；可达则按配置里的库名建库（库名做非法字符校验），再依次执行 <code>clickhouse:install</code>、<code>clickhouse:migrate</code>。建库不走框架的 <code>ch_write</code>（库还不存在时连接阶段就会报 <code>UNKNOWN_DATABASE</code>），改用 <code>http()</code> 直连、不带 <code>database</code> 参数。</p>
+<h2 id="部署配置">部署配置</h2>
+<h3 id="nginx">nginx</h3>
+<p>开发版 <code>project/config/development/nginx/php-vibe-coding-frame.conf</code>：</p>
+<ul>
+<li><code>location /</code> → <code>try_files ... /index.php</code>（页面入口）</li>
+<li><code>location /assets/</code> 缓存 30 天</li>
+<li><code>location ~ \.php$</code> fastcgi 到 <code>unix:/var/run/php-fpm.sock</code> 并 <code>fastcgi_param ENV &#39;development&#39;</code></li>
+<li><code>location ^~ /api/</code> → <code>SCRIPT_FILENAME api.php</code>（API 入口）</li>
+<li><code>location ^~ /sse/</code> → <code>SCRIPT_FILENAME sse.php</code>，<code>fastcgi_buffering off</code>、<code>fastcgi_read_timeout 3600s</code>、<code>gzip off</code>（SSE 入口）</li>
+<li>顶部带全链路 trace 的 <code>map</code> 链与 JSON <code>log_format</code>（server 块外，随 sites-enabled 在 http 级生效）：<code>$trace_id</code> 取客户端 <code>traceparent</code> &gt; <code>X-Request-Id</code> &gt; <code>$request_id</code>，判定正则与 <code>frame/trace.php</code> 逐字对齐；<code>add_header X-Request-Id $trace_id always</code>（未进 PHP 的响应也带头）+ <code>fastcgi_hide_header X-Request-Id</code>，三个 fastcgi location 都传 <code>fastcgi_param HTTP_X_REQUEST_ID $trace_id</code>。详见<a href="trace.html">链路追踪</a></li>
+</ul>
+<p>测试版与开发版同构（显式写 <code>fastcgi_param ENV &#39;test&#39;</code>）；生产版不写 <code>ENV</code> 参数（<code>env()</code> 默认就是 production）、SSE 走普通 php-fpm socket。三个环境都带 trace 的 <code>map</code>/<code>log_format</code>。</p>
+<h3 id="sse-独立-fpm-pool（开发与测试）">SSE 独立 FPM pool（开发与测试）</h3>
+<p>开发版 <code>project/config/development/php_fpm_pool/sse.conf</code> 与测试版 <code>project/config/test/php_fpm_pool/sse.conf</code>：</p>
+<pre><code>[sse] pool，pm=ondemand，max_children=10（开发，2C4G 基准）/ 20（测试），每路流独占一个 worker，request_terminate_timeout=0（长流不被杀）
+监听 unix:/var/run/php-fpm-sse.sock，catch_workers_output=yes + decorate_workers_output=no（保留 JSON 日志行原样）
+</code></pre>
+<h3 id="supervisor">supervisor</h3>
+<ul>
+<li>开发版 <code>queue_worker</code>：<code>numprocs=5</code>、<code>user=root</code>、<code>stopwaitsecs=5</code>、<code>memory_limit=10485760</code>（10MB）；另有 <code>queue_job_watch</code> 程序跑 md5 watch 脚本（仅开发）</li>
+<li>测试版 <code>queue_worker</code>：<code>user=www-data</code>、显式 <code>ENV=test</code>、<code>stopwaitsecs=60</code> + 日志轮转（10MB，落 <code>/var/log/php-vibe-coding-frame/queue_worker.log</code>）</li>
+<li>生产版 <code>queue_worker</code>：<code>user=www-data</code>、<code>stopwaitsecs=60</code> + 日志轮转</li>
+</ul>
+<h3 id="caddy（测试与生产）">Caddy（测试与生产）</h3>
+<ul>
+<li>生产版 <code>php-vibe-coding-frame.Caddyfile</code>：域名 <code>php-vibe-coding-frame.yao-yang.cn</code>，TLS 邮箱，root 指向 <code>public/</code>，<code>encode gzip</code>（豁免 <code>/sse/*</code>）——<code>/assets/*</code> 直接文件服务、<code>/sse/*</code> 反代到独立 SSE pool 的 <code>php-fpm-sse.sock</code>（<code>flush_interval -1</code> 禁缓冲；仓库的 <code>php_fpm_pool</code> 配置只随开发与测试提供，生产部署需自行准备同名的 <code>php-fpm-sse.sock</code> pool）、<code>/api/*</code> 固定入口 <code>api.php</code>、<code>/CLAUDE.md</code> 403、其余走 <code>php_fastcgi</code> + <code>file_server</code></li>
+<li>测试版：域名 <code>php-vibe-coding-frame-test.yao-yang.cn</code>，与生产同构，额外在每个入口显式 <code>env ENV test</code>（建新项目时记得替换域名）</li>
+<li>Caddy 这两份<strong>不配置</strong> trace 的 <code>map</code>/<code>log_format</code>：客户端 trace 头由 fastcgi 原样交给 PHP 采用，响应头由 PHP 回写、Caddy 透传</li>
+</ul>
+<h3 id="定时任务（cron）">定时任务（cron）</h3>
+<p>测试与生产的定时任务由仓库统一管理：<code>project/config/{test,production}/cron.d/php-vibe-coding-frame</code>，启动/部署脚本把它<strong>拷贝</strong>到 <code>/etc/cron.d/php-vibe-coding-frame</code>（不是软链——cron 会校验 <code>/etc/cron.d</code> 下文件的属主与权限，软链会指回仓库里那个文件）。两条纪律：</p>
+<ul>
+<li>业务命令用 <code>www-data</code> 跑（<code>分 时 日 月 周 www-data 命令</code>）：与 web、队列 worker 同一身份，谁写日志都是 www-data</li>
+<li>php 命令写全 <code>ENV=...</code> 与 <code>/usr/bin/php</code> 绝对路径：cron 的执行环境里没有 <code>ENV</code>、<code>PATH</code> 也很短，漏了 <code>ENV</code> 会退回 production</li>
+</ul>
+<p>文件里带了一个 <code>touch /var/log/php-vibe-coding-frame/cron_heartbeat.log</code> 的心跳示例和业务命令示例。</p>
+<h3 id="日志目录的权限">日志目录的权限</h3>
+<p>测试与生产的日志目录 <code>/var/log/php-vibe-coding-frame/</code>：目录 <code>2775</code>（组内可写 + 新建文件继承 <code>www-data</code> 组）、文件 <code>664</code>，属主 <code>www-data</code>，由部署脚本在服务启动前建好，<strong>只建不截断</strong>（<code>touch</code> 而不是 <code>date &gt;</code>，部署与服务重启不能清掉现场日志）。这套权限是兜底：万一 root 的部署脚本新建了日志文件，部署时那次 <code>chmod</code> 会把它掰回来，避免之后 www-data 写不进去。</p>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/environment">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

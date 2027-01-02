@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>迁移 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="迁移（Migration）把数据库结构变更纳入版本管理：每个变更是一个带时间戳的 SQL 文件，由 CLI 命令按顺序执行、可回滚。本框架的迁移基于「# up / # down 双段 SQL 文件」，迁移文件直接手写创建…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/migrate.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="迁移 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="迁移（Migration）把数据库结构变更纳入版本管理：每个变更是一个带时间戳的 SQL 文件，由 CLI 命令按顺序执行、可回滚。本框架的迁移基于「# up / # down 双段 SQL 文件」，迁移文件直接手写创建…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/migrate.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"迁移","description":"迁移（Migration）把数据库结构变更纳入版本管理：每个变更是一个带时间戳的 SQL 文件，由 CLI 命令按顺序执行、可回滚。本框架的迁移基于「# up / # down 双段 SQL 文件」，迁移文件直接手写创建…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/migrate.html","mainEntityOfPage":"https://www.php-frame.cn/pages/migrate.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/migrate">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html" aria-current="page">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="迁移">迁移</h1>
+<p>迁移（Migration）把数据库结构变更纳入版本管理：每个变更是一个带时间戳的 SQL 文件，由 CLI 命令按顺序执行、可回滚。本框架的迁移基于「<code># up</code> / <code># down</code> 双段 SQL 文件」，迁移文件直接手写创建，不提供自动生成迁移的命令。</p>
+<h2 id="迁移文件">迁移文件</h2>
+<h3 id="命名规则">命名规则</h3>
+<p>迁移文件保存在 <code>command/migration/sql/</code> 目录，命名格式：</p>
+<pre><code>YYYY_mm_dd_HH_MM_SS_描述.sql
+</code></pre>
+<p>例如 <code>2026_08_19_10_30_00_create_user_table.sql</code>。文件名自带顺序，执行时按文件名排序逐个执行。</p>
+<p>新建迁移：直接在 <code>command/migration/sql/</code> 下创建文件即可（<code># up</code> 写正向变更，<code># down</code> 写回滚变更；多条 SQL 用 <code>;</code> 分隔）。<strong>文件名中的时分秒必须使用当前实际时间</strong>，不要用 <code>00_00_00</code> 占位。</p>
+<h3 id="文件格式">文件格式</h3>
+<p>每个文件包含 <code># up</code> 与 <code># down</code> 两段，分别对应正向执行与回滚：</p>
+<pre><code class="language-sql"># up
+create table `user` (
+    `id` bigint unsigned not null,
+    `version` int not null default 0,
+    `create_time` datetime(3) not null,
+    `update_time` datetime(3) not null,
+    `delete_time` datetime(3) default null,
+    `name` varchar(255) not null default &#39;&#39;,
+    primary key (`id`)
+) engine=InnoDB default charset=utf8mb4;
+
+# down
+drop table `user`;
+</code></pre>
+<p><strong>每张表都必须包含五个系统字段</strong>：<code>id</code>（bigint unsigned 主键）、<code>version</code>（int）、<code>create_time</code> / <code>update_time</code> / <code>delete_time</code>（<code>datetime(3)</code>，毫秒精度，与 <code>datetime()</code> 的默认格式 <code>Y-m-d H:i:s.v</code> 对齐）。这五个字段与<a href="entity.html">实体</a>的五个系统字段一一对应。</p>
+<h2 id="命令">命令</h2>
+<p>所有迁移命令通过 <code>public/cli.php</code> 调用：</p>
+<h3 id="migrateinstall">migrate:install</h3>
+<pre><code class="language-bash">php public/cli.php migrate:install
+</code></pre>
+<p>安装迁移系统：<strong>仅创建</strong>迁移记录表 <code>migrations</code>（记录已执行的文件名与批次 <code>batch</code>），不执行任何迁移文件。</p>
+<h3 id="migrate">migrate</h3>
+<pre><code class="language-bash">php public/cli.php migrate
+</code></pre>
+<p>执行未执行过的迁移文件。迁移记录表会记录每个已执行文件，已执行的跳过。</p>
+<h3 id="migrateuninstall">migrate:uninstall</h3>
+<pre><code class="language-bash">php public/cli.php migrate:uninstall
+</code></pre>
+<p>卸载迁移系统：删除迁移记录表。</p>
+<h3 id="migratedry-run">migrate:dry-run</h3>
+<pre><code class="language-bash">php public/cli.php migrate:dry-run
+</code></pre>
+<p>预演执行：打印将要执行的迁移 SQL，<strong>不实际执行</strong>。用于上线前检查。</p>
+<h3 id="migratemake-merge">migrate:make-merge</h3>
+<pre><code class="language-bash">php public/cli.php migrate:make-merge
+</code></pre>
+<p>归档已执行的迁移文件：把现有迁移文件移入 <code>command/migration/sql/merged/&lt;时间戳&gt;&lt;签名&gt;/</code> 目录，并生成一份 <code>&lt;时间戳&gt;_merge_generated.sql</code> 基线（等价于全部迁移执行完后的结构快照），用于控制迁移文件数量增长。后续执行迁移时会自动识别归档目录与基线文件。</p>
+<blockquote>
+<p>该命令会先把已执行的迁移全部回滚、再重新执行全部迁移文件来生成基线——<strong>会重置当前数据库</strong>（表与数据都会重建），只在开发环境使用。</p>
+</blockquote>
+<h3 id="migraterollback">migrate:rollback</h3>
+<pre><code class="language-bash">php public/cli.php migrate:rollback
+</code></pre>
+<p>回滚最近一次执行的一组迁移：执行对应文件的 <code># down</code> 段，并更新迁移记录。</p>
+<h3 id="migratereset">migrate:reset</h3>
+<pre><code class="language-bash">php public/cli.php migrate:reset
+</code></pre>
+<p>重置迁移状态：回滚全部已执行的迁移（执行全部 <code># down</code>），清空迁移记录。</p>
+<h2 id="迁移表结构">迁移表结构</h2>
+<p>迁移记录表 <code>migrations</code>（由 <code>migrate:install</code> 创建）只有三个字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>int unsigned 自增主键</td>
+</tr>
+<tr>
+<td><code>migration</code></td>
+<td>迁移文件名（varchar(255)，utf8_unicode_ci）</td>
+</tr>
+<tr>
+<td><code>batch</code></td>
+<td>批次号，<code>migrate</code> 每次执行记为一批</td>
+</tr>
+</tbody></table>
+<p><code>migrate</code> 写入记录；<code>migrate:rollback</code> 回滚最近一批并删除对应记录；<code>migrate:reset</code> 回滚全部迁移并清空记录。</p>
+<h2 id="clickhouse-迁移">ClickHouse 迁移</h2>
+<p>ClickHouse 的结构变更走独立的一套：<code>command/migration/migrate_clickhouse.php</code> + <code>command/migration/clickhouse_sql/</code>，命令是 <code>clickhouse:install</code> / <code>clickhouse:migrate</code> / <code>clickhouse:make</code> / <code>clickhouse:dry-run</code> / <code>clickhouse:rollback</code> / <code>clickhouse:reset</code> / <code>clickhouse:status</code>（另有 <code>clickhouse:uninstall</code>），生产部署由 <code>project/tool/clickhouse_migrate.sh</code> 执行。详见 <a href="clickhouse.html">ClickHouse</a>。</p>
+<h2 id="生产部署">生产部署</h2>
+<p>生产部署的 <code>after_push.sh</code> 会自动执行迁移（见<a href="environment.html">环境</a>）。手动执行：</p>
+<pre><code class="language-bash">cd /var/www/php-vibe-coding-frame
+php public/cli.php migrate
+</code></pre>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/migrate">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

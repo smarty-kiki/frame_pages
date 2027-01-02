@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>命令行 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="本框架通过 public/cli.php 提供 CLI 命令支持，命令定义在 command/ 目录，与 HTTP 路由类似——命令即闭包。配合命令行补全脚本，交互体验友好。">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/command.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="命令行 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="本框架通过 public/cli.php 提供 CLI 命令支持，命令定义在 command/ 目录，与 HTTP 路由类似——命令即闭包。配合命令行补全脚本，交互体验友好。">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/command.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"命令行","description":"本框架通过 public/cli.php 提供 CLI 命令支持，命令定义在 command/ 目录，与 HTTP 路由类似——命令即闭包。配合命令行补全脚本，交互体验友好。","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/command.html","mainEntityOfPage":"https://www.php-frame.cn/pages/command.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/command">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html" aria-current="page">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="命令行">命令行</h1>
+<p>本框架通过 <code>public/cli.php</code> 提供 CLI 命令支持，命令定义在 <code>command/</code> 目录，与 HTTP 路由类似——<strong>命令即闭包</strong>。配合命令行补全脚本，交互体验友好。</p>
+<h2 id="入口与内置命令">入口与内置命令</h2>
+<p><code>public/cli.php</code> 的编排：<code>bootstrap.php</code>（加载 <code>frame/</code>）→ <code>cli_command.php</code> → <code>trace_init()</code>（CLI 本地起根 trace，见<a href="trace.html">链路追踪</a>）→ 注册未匹配兜底 → <code>include</code> 各命令文件 → <code>command_not_found()</code> 触发兜底。框架自带的命令分组：</p>
+<table>
+<thead>
+<tr>
+<th>命令组</th>
+<th>说明</th>
+<th>文档</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>migrate*</code></td>
+<td>数据库迁移（install / migrate / dry-run / rollback / reset / uninstall / make-merge）</td>
+<td><a href="migrate.html">数据迁移</a></td>
+</tr>
+<tr>
+<td><code>clickhouse:*</code></td>
+<td>ClickHouse 迁移（install / make / migrate / dry-run / rollback / reset / status / uninstall）</td>
+<td><a href="clickhouse.html">ClickHouse</a></td>
+</tr>
+<tr>
+<td><code>crypt:backfill</code></td>
+<td>用当前密钥重写加密字段密文并回填盲索引 / 末四位派生列</td>
+<td><a href="crypt.html">字段加密与盲索引</a></td>
+</tr>
+<tr>
+<td><code>entity:restep-last-id</code></td>
+<td>刷新 ID 生成器的最新 id</td>
+<td><a href="unitofwork.html">工作单元</a></td>
+</tr>
+<tr>
+<td><code>queue:*</code></td>
+<td>队列 worker 与管理命令（Beanstalkd）</td>
+<td><a href="queue.html">队列</a></td>
+</tr>
+</tbody></table>
+<h2 id="声明一个命令">声明一个命令</h2>
+<p>命令文件放在 <code>command/</code> 下，在 <code>public/cli.php</code> 中 <code>include</code> 引入：</p>
+<pre><code class="language-php">&lt;?php
+// command/hello.php
+
+command(&#39;hello&#39;, &#39;打招呼&#39;, function () {
+    return &#39;hello world&#39; . PHP_EOL;
+});
+</code></pre>
+<p><code>command()</code> 的三个参数：规则（<code>命令名</code>）、描述（<code>--help</code> 时展示）、执行闭包。</p>
+<pre><code class="language-php">// public/cli.php
+include COMMAND_DIR.&#39;/hello.php&#39;;
+</code></pre>
+<p>执行：</p>
+<pre><code class="language-bash">php public/cli.php hello
+# hello world
+</code></pre>
+<h2 id="command">command</h2>
+<pre><code class="language-php">command($rule, $description, closure $action)
+</code></pre>
+<p>注册一个命令。<code>$rule</code> 为命令名——<strong>单个参数词</strong>（以 argv 整体匹配，惯例用冒号分命名空间，如 <code>queue:worker</code>、<code>clickhouse:migrate</code>）；<code>$description</code> 为命令描述；<code>$action</code> 为执行闭包，其返回值会被输出。</p>
+<pre><code class="language-php">command(&#39;migrate&#39;, &#39;执行迁移&#39;, function () {
+    // ...
+});
+</code></pre>
+<h2 id="参数约定">参数约定</h2>
+<p>CLI 参数遵循两种格式：</p>
+<ul>
+<li><code>-x</code>：布尔开关，出现即为 <code>true</code></li>
+<li><code>--key=value</code>：字符串参数，通过 <code>command_paramater(&#39;key&#39;)</code> 读取</li>
+</ul>
+<pre><code class="language-bash">php public/cli.php queue:worker --tube_key=mail --memory_limit=134217728
+php public/cli.php migrate:dry-run -v
+</code></pre>
+<h2 id="command_paramater">command_paramater</h2>
+<pre><code class="language-php">command_paramater($key, $default = null)
+</code></pre>
+<p>读取命令行参数。<code>--key=value</code> → <code>value</code>；<code>-key</code> → <code>true</code>；未传时返回 <code>$default</code>；未传且 <code>$default</code> 为 <code>null</code> 时打印红色提示 <code>需要加 --key=xxx 或者 -key</code> 并以退出码 <code>1</code> 结束（必填参数防遗漏）。</p>
+<pre><code class="language-php">command(&#39;queue:pause&#39;, &#39;暂停队列&#39;, function () {
+    $tube_key = command_paramater(&#39;tube_key&#39;, &#39;default&#39;);
+    $delay    = command_paramater(&#39;delay&#39;, 3600);
+    queue_pause($tube_key, $delay);
+});
+</code></pre>
+<h2 id="命令不存在兜底">命令不存在兜底</h2>
+<p><code>command()</code> 注册命令时，如果当前输入的命令与规则不匹配，会把该命令的规则与描述<strong>收集起来</strong>；全部命令注册完毕后调用 <code>command_not_found()</code>（无参）触发兜底。</p>
+<h3 id="if_command_not_found">if_command_not_found</h3>
+<pre><code class="language-php">if_command_not_found(?closure $action = null)
+</code></pre>
+<p>注册「命令未匹配」时的兜底闭包（getter / setter）。触发时闭包收到两个数组参数：<code>$rules</code>（全部已注册命令名）与 <code>$descriptions</code>（对应描述）。<code>public/cli.php</code> 用它打印可用的命令列表：</p>
+<pre><code class="language-php">if_command_not_found(function ($rules, $descriptions) {
+    echo &quot;未匹配到命令，支持以下命令:\n&quot;;
+    foreach ($rules as $num =&gt; $rule) {
+        echo str_pad($rule, 50, &#39; &#39;).$descriptions[$num].&quot;\n&quot;;
+    }
+});
+</code></pre>
+<h3 id="command_not_found">command_not_found</h3>
+<pre><code class="language-php">command_not_found(?string $rule = null, ?string $description = null)
+</code></pre>
+<ul>
+<li>传入 <code>$rule</code> / <code>$description</code>：<strong>收集</strong>一个命令的规则与描述（<code>command()</code> 内部对每个不匹配的命令调用）</li>
+<li>无参调用：<strong>触发</strong>已注册的 <code>if_command_not_found</code> 闭包并退出，用于全部命令注册完毕后兜底</li>
+</ul>
+<pre><code class="language-php">// public/cli.php 末尾
+command_not_found();   // 未匹配的命令 → 打印命令列表后退出
+</code></pre>
+<h2 id="交互输入">交互输入</h2>
+<p>以下函数用于在命令执行过程中向用户询问输入：</p>
+<h3 id="command_read">command_read</h3>
+<pre><code class="language-php">command_read($prompt, $default = true, array $options = [])
+</code></pre>
+<p>读取一行用户输入。<code>$prompt</code> 为提示文本，<code>$default</code> 为回车时的默认值。</p>
+<ul>
+<li>传入 <code>$options</code> 时显示<strong>编号菜单</strong>并要求选择，直到输入合法选项为止，返回所选选项对应的值（<code>$options[$result]</code>）</li>
+<li>不传 <code>$options</code> 时返回用户输入的字符串（回车返回 <code>$default</code>）</li>
+</ul>
+<pre><code class="language-php">$name = command_read(&#39;请输入用户名: &#39;, &#39;匿名用户&#39;);
+
+$action = command_read(&#39;选择操作&#39;, 0, [&#39;kick&#39;, &#39;delete&#39;]);   // 返回 &#39;kick&#39; 或 &#39;delete&#39;
+</code></pre>
+<h3 id="command_read_bool">command_read_bool</h3>
+<pre><code class="language-php">command_read_bool($prompt, $default = &#39;n&#39;)
+</code></pre>
+<p>读取 <code>y</code> / <code>n</code> 并转为布尔值。回车返回 <code>$default</code>（默认 <code>&#39;n&#39;</code>），循环直到输入合法。</p>
+<pre><code class="language-php">$confirm = command_read_bool(&#39;确定执行？&#39;, &#39;y&#39;);
+if ($confirm) {
+    // 执行
+}
+</code></pre>
+<h3 id="command_read_completions">command_read_completions</h3>
+<pre><code class="language-php">command_read_completions(?closure $closure = null)
+</code></pre>
+<p>注册 <strong>Tab 补全回调</strong>的 getter / setter。回调接收 <code>$buffer_info</code>（<code>readline_info()</code> 返回的数组），返回补全候选项字符串数组。注册后 <code>command_read</code> 交互输入时按下 Tab 会调用它并过滤候选项。</p>
+<pre><code class="language-php">command_read_completions(function ($buffer_info) {
+    return [&#39;mail&#39;, &#39;sms&#39;, &#39;push&#39;];
+});
+</code></pre>
+<h2 id="cli-补全">CLI 补全</h2>
+<p><code>after_env_start.sh</code> 会把 cli 补全脚本追加到 <code>~/.bashrc</code>，支持 Tab 补全命令名（含 <code>group:sub</code> 形式的分组命令名）；不补全 <code>--key</code> 参数。</p>
+<h2 id="返回值约定">返回值约定</h2>
+<p><code>command()</code> 匹配到命令后执行 <code>exit($action())</code>：</p>
+<ul>
+<li>闭包返回<strong>字符串</strong> → 输出到 stdout 并以退出码 0 结束</li>
+<li>闭包返回<strong>数字</strong> → 作为进程退出码</li>
+<li>闭包内<strong>抛异常</strong>（含 <code>business_exception</code>）→ 作为未捕获异常向上抛，PHP 输出错误信息并以非零退出码结束</li>
+</ul>
+<p>因此命令闭包内多用 <code>echo</code> 直接输出，需要中途退出时返回数字或直接 <code>exit(...)</code>。</p>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/command">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

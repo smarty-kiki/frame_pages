@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>路由 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="本框架的路由即闭包：路由规则与控制器动作在同一条声明中绑定，规则字符串匹配当前请求路径（uriinfo('path')，不含域名与查询串），命中则执行闭包、随后 exit——同一请求只会命中第一条匹配的规则。">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/router.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="路由 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="本框架的路由即闭包：路由规则与控制器动作在同一条声明中绑定，规则字符串匹配当前请求路径（uriinfo('path')，不含域名与查询串），命中则执行闭包、随后 exit——同一请求只会命中第一条匹配的规则。">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/router.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"路由","description":"本框架的路由即闭包：路由规则与控制器动作在同一条声明中绑定，规则字符串匹配当前请求路径（uriinfo('path')，不含域名与查询串），命中则执行闭包、随后 exit——同一请求只会命中第一条匹配的规则。","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/router.html","mainEntityOfPage":"https://www.php-frame.cn/pages/router.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/router">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html" aria-current="page">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="路由">路由</h1>
+<p>本框架的路由即闭包：<strong>路由规则与控制器动作在同一条声明中绑定</strong>，规则字符串匹配当前请求路径（<code>uri_info(&#39;path&#39;)</code>，不含域名与查询串），命中则执行闭包、随后 <code>exit</code>——<strong>同一请求只会命中第一条匹配的规则</strong>。</p>
+<h2 id="路由规则">路由规则</h2>
+<ul>
+<li>规则字符串与当前请求路径<strong>完全相等</strong>即命中，例如 <code>/user</code> 只命中 <code>/user</code>，不命中 <code>/user/123</code></li>
+<li>规则中的 <code>*</code> 是通配符，匹配<strong>一个路径段</strong>（至少 1 个、不含 <code>/</code> 的字符）：<code>/api/order/*</code> 命中 <code>/api/order/123</code>，<strong>不命中</strong> <code>/api/order/123/items</code>（多段）或 <code>/api/order/</code>（空段）</li>
+<li>每个 <code>*</code> 捕获一段，按出现顺序作为参数传给闭包，值为字符串：规则 <code>/user/*</code> 命中 <code>/user/123</code> 时，闭包收到 <code>$user_id = &#39;123&#39;</code></li>
+<li><strong>命中即执行并终止</strong>：通配规则要写在更具体的规则之后。例如 <code>/user/list</code> 必须声明在 <code>/user/*</code> 之前，否则请求 <code>/user/list</code> 会先被 <code>/user/*</code> 捕获（<code>$user_id = &#39;list&#39;</code>），后面的 <code>/user/list</code> 永远轮不到</li>
+</ul>
+<h2 id="方法路由">方法路由</h2>
+<p>方法路由（<code>if_get</code> 等）命中后：执行 <code>$action(...$args)</code>，返回值交给入口注册的 <code>if_verify</code>（页面/API 入口即 <code>unit_of_work()</code> + 响应格式）处理后输出，再做一次重定向检查和 <code>exit</code>。方法不匹配时直接跳过（<code>return</code>），继续检查后续声明。</p>
+<h3 id="if_any">if_any</h3>
+<pre><code class="language-php">if_any(string $rule, closure $action)
+</code></pre>
+<p>当路径与 <code>$rule</code> 匹配时执行 <code>$action</code> 闭包，<strong>不限制请求方法</strong>。</p>
+<pre><code class="language-php">if_any(&#39;/any&#39;, function () {
+    return &#39;匹配任意方法&#39;;
+});
+</code></pre>
+<h3 id="if_get">if_get</h3>
+<pre><code class="language-php">if_get(string $rule, closure $action)
+</code></pre>
+<p>仅当请求方法为 <code>GET</code> 且路径与 <code>$rule</code> 匹配时执行 <code>$action</code>。最常用的页面/查询路由。</p>
+<pre><code class="language-php">if_get(&#39;/&#39;, function () {
+    return &#39;hello world&#39;;
+});
+
+if_get(&#39;/user/*&#39;, function ($user_id) {
+    return dao(&#39;user&#39;)-&gt;find_by_id($user_id);
+});
+</code></pre>
+<h3 id="if_post">if_post</h3>
+<pre><code class="language-php">if_post(string $rule, closure $action)
+</code></pre>
+<p>仅当请求方法为 <code>POST</code> 且路径与 <code>$rule</code> 匹配时执行 <code>$action</code>。通常用于新增/提交。</p>
+<pre><code class="language-php">if_post(&#39;/api/user&#39;, function () {
+    $user = user::create(input(&#39;name&#39;));
+    return $user;  // Entity 实现了 JsonSerializable → 包装成 JSON（API 入口）
+});
+</code></pre>
+<h3 id="if_put">if_put</h3>
+<pre><code class="language-php">if_put(string $rule, closure $action)
+</code></pre>
+<p>仅当请求方法为 <code>PUT</code> 且路径与 <code>$rule</code> 匹配时执行 <code>$action</code>。通常用于更新。</p>
+<pre><code class="language-php">if_put(&#39;/api/user/*&#39;, function ($user_id) {
+    $user = dao(&#39;user&#39;)-&gt;find_by_id($user_id);
+    $user-&gt;name = input(&#39;name&#39;);
+    return $user;  // unit_of_work 自动持久化
+});
+</code></pre>
+<h3 id="if_delete">if_delete</h3>
+<pre><code class="language-php">if_delete(string $rule, closure $action)
+</code></pre>
+<p>仅当请求方法为 <code>DELETE</code> 且路径与 <code>$rule</code> 匹配时执行 <code>$action</code>。通常用于删除。</p>
+<pre><code class="language-php">if_delete(&#39;/api/user/*&#39;, function ($user_id) {
+    $user = dao(&#39;user&#39;)-&gt;find_by_id($user_id);
+    $user-&gt;delete();
+    return [&#39;deleted&#39; =&gt; $user-&gt;id];
+});
+</code></pre>
+<h2 id="全局钩子">全局钩子</h2>
+<h3 id="if_verify">if_verify</h3>
+<pre><code class="language-php">if_verify(?closure $action = null): ?closure
+</code></pre>
+<p>注册/获取<strong>全局验证闭包</strong>（路由守卫）。命中路由后、执行 action 前调用，闭包签名为 <code>($action, $args)</code>：<code>$action</code> 是命中路由的闭包，<code>$args</code> 是 <code>*</code> 捕获到的参数数组。</p>
+<p><strong>闭包的返回值即本次请求的响应输出</strong>：非 null 会被直接输出（页面/API 入口 <code>echo</code> + <code>flush</code>，SSE 入口按返回类型分发），null 则不输出。因此：</p>
+<ul>
+<li><strong>放行</strong> = 执行 action 并把结果透传回来：<code>return call_user_func_array($action, $args);</code></li>
+<li><strong>拦截</strong> = 不调用 <code>$action</code>，返回自己的响应（如鉴权失败时 <code>redirect(&#39;/login&#39;); return null;</code>，跳转交给 <code>trigger_redirect()</code>）</li>
+<li>⚠ 不要把闭包本身当返回值（如 <code>return $action;</code>）：闭包对象会被当作响应输出，触发 <code>Object of class Closure could not be converted to string</code> 致命错误</li>
+</ul>
+<p><code>if_verify</code> <strong>只允许注册一次</strong>：页面与 API 入口已注册默认实现（<code>unit_of_work()</code> 包裹 + 入口对应的响应格式），重复注册会抛 <code>IF_VERIFY_ALREADY_REGISTERED</code> 直接报错（不会静默顶掉入口的注册）。全局拦截不另行注册，而是写成 <code>interceptor/</code> 里的校验函数（返回 <code>true</code> 放行 / <code>false</code> 拦截），由入口唯一的 <code>if_verify</code> 闭包调用：</p>
+<pre><code class="language-php">// interceptor/base.php —— 校验函数：不通过时登记 redirect 并返回 false
+function verify_global()
+{
+    if (get_current_user()-&gt;is_null()) {
+        redirect(&#39;/login&#39;);
+        return false;
+    }
+    return true;
+}
+</code></pre>
+<pre><code class="language-php">// public/index.php 的 if_verify 闭包（唯一注册）——拦截调用加在这里
+if (! verify_global()) {
+    return null;   // 已登记 redirect：不输出响应体，随后自动 302
+}
+</code></pre>
+<p>完整说明与三类入口的示例见<a href="interceptor.html">拦截器</a>。</p>
+<blockquote>
+<p>SSE 入口（<code>public/sse.php</code>）默认<strong>不注册</strong> <code>if_verify</code>，拦截逻辑按需注册；<code>frame/sse.php</code> 中的 <code>if_verify</code> 与 <code>frame/php_fpm.php</code> 的同名但各自独立实现，两个模块不会同时加载。</p>
+</blockquote>
+<h3 id="if_not_found">if_not_found</h3>
+<pre><code class="language-php">if_not_found(?closure $action = null): ?closure
+</code></pre>
+<p>注册未命中任何路由时的兜底动作。三个入口都已注册默认实现：页面入口渲染 <code>error/404</code>、API 入口返回 <code>{code: 404, msg: &#39;Not Found&#39;, data: []}</code> JSON、SSE 入口返回纯文本 <code>Not Found</code>。注册的闭包在兜底触发时通常无参调用：</p>
+<pre><code class="language-php">if_not_found(function () {
+    return render(&#39;error/404&#39;);
+});
+</code></pre>
+<h3 id="not_found">not_found</h3>
+<pre><code class="language-php">not_found(?closure $action = null)
+</code></pre>
+<p>主动触发 404：先发 404 响应头，再执行兜底动作。入口在所有路由文件加载完后调用 <code>not_found()</code>，让「未匹配任何路由」最终落到 404：</p>
+<pre><code class="language-php">// public/index.php 末尾
+not_found();
+</code></pre>
+<p>传入 <code>$action</code> 时，本次 404 直接执行该闭包（不再走注册的兜底）。</p>
+<h2 id="匹配信息">匹配信息</h2>
+<h3 id="route">route</h3>
+<pre><code class="language-php">route(string $rule): array
+</code></pre>
+<p>用规则 <code>$rule</code> 匹配当前请求路径，返回 <code>[$matched, $args]</code> 二元组，配合 <code>list()</code> 使用：</p>
+<pre><code class="language-php">list($matched, $args) = route(&#39;/user/*&#39;);
+
+if ($matched) {
+    // $args 例如 [&#39;123&#39;]
+}
+</code></pre>
+<p><code>$matched</code> 为 bool，<code>$args</code> 是各 <code>*</code> 依次捕获到的字符串数组（未命中为空数组）。<code>if_any</code> 的第一行就是它。</p>
+<h3 id="matched_rule">matched_rule</h3>
+<pre><code class="language-php">matched_rule(?string $rule = null): ?string
+</code></pre>
+<p>获取/设置当前请求命中的<strong>规则字符串</strong>。<code>if_any</code> 命中时自动登记，无参调用读取：</p>
+<pre><code class="language-php">$current = matched_rule();   // 例如 &#39;/user/*&#39;（登记的是命中的规则，不是请求路径）
+</code></pre>
+<h2 id="flush_action">flush_action</h2>
+<pre><code class="language-php">flush_action(closure $action, array $args = [], ?closure $verify = null)
+</code></pre>
+<p>立即执行动作闭包，参数与 verify 都可选。<code>if_any</code> 通过它执行命中路由：</p>
+<pre><code class="language-php">flush_action(function ($id) {
+    return &quot;id = {$id}&quot;;
+}, [&#39;123&#39;]);
+</code></pre>
+<p><code>$verify</code> 不为 null 时以 <code>$verify($action, $args)</code> 调用：<strong>verify 的返回值才是输出</strong>——非 null 时 <code>echo</code> 并 <code>flush()</code>，null 则什么都不输出。<code>if_any</code> 传入的就是 <code>if_verify()</code> 注册的全局验证闭包。</p>
+<h2 id="重定向">重定向</h2>
+<p>重定向采用<strong>两段式</strong>设计：<code>redirect()</code> 只在闭包内记录目标（不发 header），等动作执行完、工作单元提交事务之后，由 <code>if_any</code> 调用 <code>trigger_redirect()</code> 真正跳转——先提交、后跳转，事务不会因为跳转而丢。</p>
+<h3 id="redirect">redirect</h3>
+<pre><code class="language-php">redirect(?string $uri = null, bool $forever = false): array
+</code></pre>
+<p>记录一次重定向。<code>$uri</code> 为跳转地址；<code>$forever = true</code> 时返回 301（永久重定向），否则 302（临时）。返回记录数组，控制器里直接 <code>return</code> 即可：</p>
+<pre><code class="language-php">if_get(&#39;/logout&#39;, function () {
+    return redirect(&#39;/login&#39;);
+});
+</code></pre>
+<p>入口注册的 verify 检测到 <code>has_redirect()</code> 后不再输出该数组，交给 <code>if_any</code> 的 <code>trigger_redirect()</code> 跳转。无参调用 <code>redirect()</code> 返回当前记录（未记录时为空数组）。</p>
+<h3 id="has_redirect">has_redirect</h3>
+<pre><code class="language-php">has_redirect(): bool
+</code></pre>
+<p>判断当前请求是否已记录重定向。入口 verify 在工作单元结束后用它决定是否跳过响应输出：</p>
+<pre><code class="language-php">$data = call_user_func_array($action, $args);
+
+if (has_redirect()) {
+    return null;   // 已记录跳转：不输出内容，等 trigger_redirect()
+}
+</code></pre>
+<h3 id="trigger_redirect">trigger_redirect</h3>
+<pre><code class="language-php">trigger_redirect($uri = null, $forever = false)
+</code></pre>
+<p>发送 <code>Location</code> 响应头执行跳转（<code>$forever = true</code> 时附带 301 状态码）。无参调用使用 <code>redirect()</code> 记录的目标；目标为空则什么都不做。</p>
+<p><strong>只发 header、不 <code>exit</code></strong>：<code>if_any</code> 调用它之后自己 <code>exit</code>；在 <code>if_any</code> 执行链之外手动调用时，记得自己补 <code>exit</code>：</p>
+<pre><code class="language-php">redirect(&#39;/login&#39;);
+trigger_redirect();
+exit;
+</code></pre>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/router">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

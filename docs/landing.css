@@ -276,11 +276,26 @@ p code, li code, td code, h3 code, .section-lead code, .positioning-note code, .
   letter-spacing: -.02em;
   color: var(--ink);
 }
+.hero h1 .h1-brand {
+  display: block;
+  font-size: .76em;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+}
+.hero h1 .grad { display: block; }
 .grad {
   background: linear-gradient(100deg, #4f5b93 0%, #777bb4 45%, #06b6d4 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.hero-slogan {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--ink-soft);
 }
 
 .lead {
@@ -1109,6 +1124,65 @@ p code, li code, td code, h3 code, .section-lead code, .positioning-note code, .
   text-align: center;
 }
 .docs-cta p { margin: 0 0 16px; color: var(--muted-2); font-size: 14px; }
+
+/* ---------- FAQ ---------- */
+.faq-list {
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+.faq-item {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.faq-item summary {
+  position: relative;
+  padding: 18px 52px 18px 22px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.01em;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+";
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+.faq-item[open] summary::after { content: "−"; }
+.faq-body {
+  padding: 0 22px 20px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+.faq-body p { margin: 0; }
+.faq-body code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.faq-body a { color: var(--primary-dark); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Footer ---------- */
 .site-footer {

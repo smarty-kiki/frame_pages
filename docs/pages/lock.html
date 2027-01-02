@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>锁 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="基于 Redis 的互斥执行工具（frame/lockcache.php），用于防止并发重复执行：singlyrun 抢不到锁就放弃，seriallyrun 抢不到锁就排队串行。两者都走 config/redis.php…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/lock.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="锁 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="基于 Redis 的互斥执行工具（frame/lockcache.php），用于防止并发重复执行：singlyrun 抢不到锁就放弃，seriallyrun 抢不到锁就排队串行。两者都走 config/redis.php…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/lock.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"锁","description":"基于 Redis 的互斥执行工具（frame/lockcache.php），用于防止并发重复执行：singlyrun 抢不到锁就放弃，seriallyrun 抢不到锁就排队串行。两者都走 config/redis.php…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/lock.html","mainEntityOfPage":"https://www.php-frame.cn/pages/lock.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/lock">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html" aria-current="page">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="锁">锁</h1>
+<p>基于 Redis 的互斥执行工具（<code>frame/lock_cache.php</code>），用于防止并发重复执行：<code>singly_run</code> 抢不到锁就放弃，<code>serially_run</code> 抢不到锁就排队串行。两者都走 <code>config/redis.php</code> 的 <code>lock</code> 中间件（见<a href="config.html">配置</a>），底层依赖 <a href="cache.html">cache_add / cache_compare_set / cache_compare_delete</a> 等原子操作。</p>
+<h2 id="singly_run">singly_run</h2>
+<pre><code class="language-php">singly_run($key, $expire_second, closure $closure, ?closure $fail_closure = null)
+</code></pre>
+<p><strong>互斥执行</strong>：并发调用只有一个能进入闭包执行，其余调用方<strong>不等待</strong>、直接返回 <code>$fail_closure</code> 的结果（未传则返回 <code>null</code>）。适合「同一时刻只允许一个在跑，跑不了也不等」的场景（如定时任务防重）。</p>
+<pre><code class="language-php">singly_run(&#39;daily_report&#39;, 60, function () {
+    // 生成日报……
+}, function () {
+    return &#39;已有任务在执行&#39;;
+});
+</code></pre>
+<ul>
+<li><code>$expire_second</code> 为锁的过期秒数，必须大于 0（否则抛 <code>LOCK_CACHE_EXPIRE</code>）——锁不带过期时间时，持有方崩溃会永久死锁</li>
+<li>锁键为 <code>singly_run_{$key}</code>，值为随机持有令牌</li>
+<li>闭包执行完（含抛异常）在 <code>finally</code> 中释放：<strong>值仍是自己的令牌才删</strong>（<code>cache_compare_delete</code>）——跑超 <code>$expire_second</code> 时锁可能已被下一个调用方拿到，不能误删</li>
+</ul>
+<h2 id="serially_run">serially_run</h2>
+<pre><code class="language-php">serially_run($key, $expire_second, $wait_second, closure $closure, ?closure $fail_closure = null)
+</code></pre>
+<p><strong>排队串行执行</strong>：并发调用按到达顺序排队（先到先执行），前一个闭包执行完把锁<strong>交接</strong>给阻塞最久的下一个，认领到交接的才执行。<code>$wait_second</code> 秒内等不到交接则返回 <code>$fail_closure</code> 的结果（未传则 <code>null</code>），不执行闭包。适合「必须依次执行、宁可排队等一会」的场景（如顺序处理同一个用户的订单）。</p>
+<pre><code class="language-php">serially_run(&#39;order:1001:pay&#39;, 10, 5, function () {
+    // 排队执行支付处理……
+}, function () {
+    return &#39;当前排队较多，请稍后再试&#39;;
+});
+</code></pre>
+<ul>
+<li><code>$expire_second</code> 必须大于 0（同上，抛 <code>LOCK_CACHE_EXPIRE</code>）；<code>$wait_second</code> 必须大于 0（<code>0</code> 在 <code>cache_blpop</code> 里表示永久阻塞，会一直占住调用方，抛 <code>LOCK_CACHE_WAIT</code>）</li>
+<li>等待队列用 Redis List 实现：锁键为 <code>serially_run_lock_{$key}</code>，唤醒信号键为 <code>serially_run_wake_{$key}</code></li>
+<li>排队超时<strong>不写任何键、不做清理</strong>，退出不影响后面排队的调用方</li>
+</ul>
+<h2 id="运行机制">运行机制</h2>
+<p>锁键共有<strong>三种取值</strong>：键不存在（空闲）、持有方令牌（持有中）、交接标记 <code>serially_run_handoff</code>（交接中——持有方已释放、等待方尚未认领）。</p>
+<ul>
+<li>交接时锁键<strong>全程存在</strong>：持有方把值从自己的令牌原子替换为交接标记（<code>cache_compare_set</code>），随后向唤醒队列推一条信号、唤醒一个等待方；新来的调用方抢不到锁，只能排队——保证排队顺序不被插队</li>
+<li>等待方被唤醒后原子认领交接标记（换回自己的令牌）；交接标记已过期而锁空着时，直接抢也算轮到</li>
+<li><strong>不续期</strong>：锁只在创建时带 <code>$expire_second</code> 的 TTL，抢锁失败的调用方不会给它续期——持有方被 kill 时靠到期自动解锁，不会永久卡住后续调用方</li>
+<li>唤醒信号与交接标记都是短 TTL 的自愈窗口（信号 5 秒、交接标记 3 秒，常量 <code>LOCK_CACHE_WAKE_EXPIRE</code> / <code>LOCK_CACHE_HANDOFF_EXPIRE</code>）：交接中断（信号没发出去、认领方崩溃）时，到期后锁自然空出，新调用方即可接手</li>
+<li>持有方抛异常时由 <code>finally</code> 正常释放，异常继续向上抛——锁只负责互斥，业务失败的处理由闭包自行决定</li>
+</ul>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/lock">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

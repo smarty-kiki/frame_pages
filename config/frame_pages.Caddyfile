@@ -1,6 +1,20 @@
 php-frame.cn, www.php-frame.cn {
     root * /var/www/frame_pages/docs
-    encode gzip
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    # HTML 每次校验；静态资源（未带 hash 文件名）缓存 1 天
+    @html path / *.html
+    header @html Cache-Control "no-cache"
+
+    @assets path *.css *.js *.svg *.png *.ico
+    header @assets Cache-Control "public, max-age=86400"
+
     file_server
     tls 378031327@qq.com
 }

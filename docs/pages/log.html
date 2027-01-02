@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日志 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="本框架提供轻量的文件日志（frame/log.php）：三类日志各自写入独立文件，统一 JSON Lines 格式（一行一条 JSON、UTF-8），字段口径对齐全链路 trace，便于采集与检索。路径与 service…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/log.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="日志 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="本框架提供轻量的文件日志（frame/log.php）：三类日志各自写入独立文件，统一 JSON Lines 格式（一行一条 JSON、UTF-8），字段口径对齐全链路 trace，便于采集与检索。路径与 service…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/log.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"日志","description":"本框架提供轻量的文件日志（frame/log.php）：三类日志各自写入独立文件，统一 JSON Lines 格式（一行一条 JSON、UTF-8），字段口径对齐全链路 trace，便于采集与检索。路径与 service…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/log.html","mainEntityOfPage":"https://www.php-frame.cn/pages/log.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/log">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html" aria-current="page">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="日志">日志</h1>
+<p>本框架提供轻量的文件日志（<code>frame/log.php</code>）：三类日志各自写入独立文件，统一 <strong>JSON Lines</strong> 格式（一行一条 JSON、UTF-8），字段口径对齐全链路 trace，便于采集与检索。路径与 <code>service</code> 名在 <code>config/log.php</code> 中配置（见<a href="config.html">配置</a>）。</p>
+<h2 id="日志配置">日志配置</h2>
+<pre><code class="language-php">// config/log.php
+return [
+    &#39;service&#39; =&gt; &#39;php-vibe-coding-frame&#39;,   // 每条日志的 service 字段
+    &#39;exception_path&#39; =&gt; &#39;/tmp/php_exception.log&#39;,   // 异常日志
+    &#39;notice_path&#39;    =&gt; &#39;/tmp/php_notice.log&#39;,       // 通知日志
+    &#39;module_path&#39;    =&gt; &#39;/tmp/php_module.log&#39;,       // 模块日志
+];
+</code></pre>
+<p>开发环境 <code>after_env_start.sh</code> 会自动初始化这三个文件并授权 <code>www-data</code>。</p>
+<h2 id="日志行格式">日志行格式</h2>
+<p>每条日志是一行 JSON，固定字段如下，另合并各函数传入的上下文字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@timestamp</code></td>
+<td>UTC 时间，毫秒精度（<code>Y-m-d\TH:i:s.v\Z</code>，如 <code>2026-08-26T02:30:00.123Z</code>）</td>
+</tr>
+<tr>
+<td><code>level</code></td>
+<td>级别：<code>error</code> / <code>notice</code> / <code>info</code></td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td>来源：<code>exception</code> / <code>notice</code> / 模块名</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>消息正文</td>
+</tr>
+<tr>
+<td><code>trace_id</code> / <code>span_id</code> / <code>parent_span_id</code></td>
+<td>当前链路上下文，无上下文时为 <code>null</code>（见<a href="trace.html">链路追踪</a>）</td>
+</tr>
+<tr>
+<td><code>service</code></td>
+<td><code>config(&#39;log&#39;)[&#39;service&#39;]</code></td>
+</tr>
+<tr>
+<td><code>env</code></td>
+<td>当前环境名（<code>env()</code>）</td>
+</tr>
+<tr>
+<td><code>host</code></td>
+<td><code>gethostname()</code></td>
+</tr>
+</tbody></table>
+<pre><code class="language-json">{&quot;@timestamp&quot;:&quot;2026-08-26T02:30:00.123Z&quot;,&quot;level&quot;:&quot;notice&quot;,&quot;channel&quot;:&quot;notice&quot;,&quot;message&quot;:&quot;订单 1001 已支付&quot;,&quot;trace_id&quot;:&quot;5f2c...&quot;,&quot;span_id&quot;:&quot;a1b2...&quot;,&quot;parent_span_id&quot;:null,&quot;service&quot;:&quot;php-vibe-coding-frame&quot;,&quot;env&quot;:&quot;production&quot;,&quot;host&quot;:&quot;web-01&quot;}
+</code></pre>
+<p><code>message</code> 与 <code>stack</code> <strong>不截断</strong>：截断是采集 / 存储层的职责，源头截断不可逆，会让排障时缺堆栈。</p>
+<h2 id="log_exception">log_exception</h2>
+<pre><code class="language-php">log_exception(throwable $ex)
+</code></pre>
+<p>写入异常日志（<code>exception_path</code>）：<code>level</code> 为 <code>error</code>、<code>channel</code> 为 <code>exception</code>，消息为异常 message，附加字段：<code>exception</code>（异常类名）、<code>file</code>（<code>文件:行号</code>）、<code>stack</code>（完整调用栈）。入口的异常处理器捕获未捕获异常时自动调用，业务代码也可主动记录。</p>
+<pre><code class="language-php">try {
+    // ...
+} catch (throwable $ex) {
+    log_exception($ex);
+    throw $ex;
+}
+</code></pre>
+<h2 id="log_notice">log_notice</h2>
+<pre><code class="language-php">log_notice($message)
+</code></pre>
+<p>写入通知日志（<code>notice_path</code>）：<code>level</code> 为 <code>notice</code>、<code>channel</code> 为 <code>notice</code>。适合记录业务关键节点（下单、支付回调、任务执行等）。</p>
+<pre><code class="language-php">log_notice(&#39;订单 &#39;.$order_id.&#39; 已支付&#39;);
+</code></pre>
+<h2 id="log_module">log_module</h2>
+<pre><code class="language-php">log_module($module, $message)
+</code></pre>
+<p>写入模块日志（<code>module_path</code>）：<code>level</code> 为 <code>info</code>、<code>channel</code> 为 <code>$module</code>，便于按模块归类检索。</p>
+<pre><code class="language-php">log_module(&#39;queue&#39;, &#39;任务执行完成&#39;);
+log_module(&#39;payment&#39;, &#39;微信回调参数异常&#39;);
+</code></pre>
+<h2 id="与错误处理的关系">与错误处理的关系</h2>
+<ul>
+<li><code>business_exception</code>（业务异常）由入口单独记录或跳过，不作为系统异常刷屏（见<a href="error.html">错误</a>）</li>
+<li>未捕获的 PHP 异常 / 错误经入口的异常处理器转成响应并调用 <code>log_exception</code>（见<a href="error.html">错误</a>）</li>
+</ul>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/log">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>

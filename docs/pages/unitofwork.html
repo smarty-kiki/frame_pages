@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工作单元 · php-vibe-coding-frame 文档</title>
+  <meta name="description" content="工作单元（Unit of Work）把一次请求内的所有实体变更收集起来，统一在请求结束前一次性持久化，保证同一事务、同一时点提交。页面（public/index.php）与 API（public/api.php）入口的路…">
+  <link rel="canonical" href="https://www.php-frame.cn/pages/unitofwork.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="工作单元 · php-vibe-coding-frame 文档">
+  <meta property="og:description" content="工作单元（Unit of Work）把一次请求内的所有实体变更收集起来，统一在请求结束前一次性持久化，保证同一事务、同一时点提交。页面（public/index.php）与 API（public/api.php）入口的路…">
+  <meta property="og:url" content="https://www.php-frame.cn/pages/unitofwork.html">
+  <meta property="og:site_name" content="php-vibe-coding-frame">
+  <meta property="og:image" content="https://www.php-frame.cn/og-image.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="seo-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"工作单元","description":"工作单元（Unit of Work）把一次请求内的所有实体变更收集起来，统一在请求结束前一次性持久化，保证同一事务、同一时点提交。页面（public/index.php）与 API（public/api.php）入口的路…","inLanguage":"zh-CN","url":"https://www.php-frame.cn/pages/unitofwork.html","mainEntityOfPage":"https://www.php-frame.cn/pages/unitofwork.html","isPartOf":{"@type":"WebSite","name":"php-vibe-coding-frame","url":"https://www.php-frame.cn/"}}</script>
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?91c6f5927b87f6a6f6fd7a267d141f1c";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+  <script src="../tongji.js"></script>
+</head>
+<body>
+  <header class="doc-top">
+    <div class="doc-top-inner">
+      <a class="doc-brand" href="../index.html">php-vibe-coding-frame</a>
+      <nav class="doc-top-links" aria-label="站点导航">
+        <a href="../index.html">官网首页</a>
+        <a href="../docs.html#/unitofwork">文档中心</a>
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <div class="doc-layout">
+    <aside class="doc-sidebar">
+      <nav class="doc-nav" aria-label="文档目录">
+      <p class="nav-home"><a href="../index.html">← 返回官网首页</a></p>
+      <p class="nav-title">入门指南</p>
+      <ul>
+        <li><a href="intro.html">介绍</a></li>
+        <li><a href="quickstart.html">快速上手</a></li>
+        <li><a href="directory.html">目录结构</a></li>
+        <li><a href="environment.html">开发环境</a></li>
+        <li><a href="config.html">配置</a></li>
+      </ul>
+      <p class="nav-title">HTTP 层</p>
+      <ul>
+        <li><a href="controller.html">控制器</a></li>
+        <li><a href="router.html">路由</a></li>
+        <li><a href="request.html">请求</a></li>
+        <li><a href="response.html">响应</a></li>
+        <li><a href="interceptor.html">拦截器</a></li>
+        <li><a href="error.html">错误</a></li>
+      </ul>
+      <p class="nav-title">数据层</p>
+      <ul>
+        <li><a href="entity.html">实体</a></li>
+        <li><a href="dao.html">DAO</a></li>
+        <li><a href="database.html">数据库</a></li>
+        <li><a href="unitofwork.html" aria-current="page">工作单元</a></li>
+        <li><a href="crypt.html">字段加密与盲索引</a></li>
+        <li><a href="migrate.html">迁移</a></li>
+        <li><a href="clickhouse.html">ClickHouse</a></li>
+      </ul>
+      <p class="nav-title">基础设施</p>
+      <ul>
+        <li><a href="cache.html">缓存</a></li>
+        <li><a href="lock.html">锁</a></li>
+        <li><a href="queue.html">队列</a></li>
+        <li><a href="log.html">日志</a></li>
+        <li><a href="trace.html">链路追踪</a></li>
+        <li><a href="otherwise.html">断言</a></li>
+        <li><a href="view.html">视图</a></li>
+        <li><a href="command.html">命令行</a></li>
+        <li><a href="sse.html">SSE 流式服务</a></li>
+      </ul>
+      <p class="nav-title">工程与对比</p>
+      <ul>
+        <li><a href="testing.html">测试</a></li>
+        <li><a href="function.html">辅助函数</a></li>
+        <li><a href="diff_other.html">与 Laravel 的差异</a></li>
+      </ul>
+    </nav>
+    </aside>
+    <main class="markdown-section">
+      <h1 id="工作单元">工作单元</h1>
+<p>工作单元（Unit of Work）把一次请求内的所有实体变更收集起来，<strong>统一在请求结束前一次性持久化</strong>，保证同一事务、同一时点提交。页面（<code>public/index.php</code>）与 API（<code>public/api.php</code>）入口的路由闭包默认被 <code>unit_of_work()</code> 包裹；<code>cli</code> / <code>sse</code> 入口不自动包裹。业务代码里没有 <code>save()</code>，也不要手动提交。</p>
+<h2 id="自动包裹">自动包裹</h2>
+<p><code>public/index.php</code>、<code>public/api.php</code> 的 <code>if_verify(...)</code> 中，用 <code>unit_of_work()</code> 包裹了后续路由动作的执行：</p>
+<pre><code class="language-php">// public/index.php / public/api.php（节选）
+if_verify(function ($action, $args) {
+    return unit_of_work(function () use ($action, $args) {
+        return call_user_func_array($action, $args);
+    });
+});
+</code></pre>
+<blockquote>
+<p>完整实现还包含重定向与响应格式处理，见<a href="controller.html">控制器</a>。</p>
+</blockquote>
+<p>因此路由闭包内创建/修改实体后：</p>
+<pre><code class="language-php">if_post(&#39;/user&#39;, function () {
+    $user = user::create(input(&#39;name&#39;));   // 只是标记「新建」
+    $user-&gt;age = 18;                        // 标记「已修改」
+    return $user;
+    // 闭包结束 → unit_of_work 统一 INSERT
+});
+</code></pre>
+<h2 id="核心函数">核心函数</h2>
+<h3 id="unit_of_work">unit_of_work</h3>
+<pre><code class="language-php">unit_of_work(Closure $action)
+</code></pre>
+<p>在单个工作单元中执行闭包：</p>
+<ol>
+<li>嵌套检测：同一进程内已处于工作单元中时直接抛 <code>UNITOFWORK_NESTED</code>（检测发生在清空本地缓存之前，外层已收集的实体不受影响）；通过后清空本地缓存、清理钩子</li>
+<li>执行闭包并收集期间产生的全部实体变更（闭包抛异常时清空缓存后原样重抛）</li>
+<li>闭包正常结束 → 依次检查每个实体的 DAO 配置键必须等于当前目标库（<code>unit_of_work_db_config_key()</code>），不一致直接抛 <code>UNITOFWORK_DB_CONFIG_MISMATCH</code>（整批不提交）；再逐个实体判定变更类型：新建 → INSERT、修改 / 软删除 / 恢复软删除 → UPDATE、物理删除 → DELETE；SQL 顺序即缓存条目顺序</li>
+<li>多条写入包在一个 <code>db_transaction</code> 中执行（单条则直接执行）；每条写入要求受影响行数为 1，否则抛 <code>UNITOFWORK_DEFAULT_ERROR</code>（消息 <code>data in unit of work is expired</code>）并整批回滚</li>
+<li>成功 → 调用 <code>if_unit_of_work_executed</code> 钩子；异常 → 调用 <code>if_unit_of_work_disturbed</code> 钩子后重抛</li>
+</ol>
+<pre><code class="language-php">$result = unit_of_work(function () {
+    $order = order::create();
+    $order-&gt;amount = 100;
+    return $order;
+});
+</code></pre>
+<blockquote>
+<p><strong>不要嵌套调用</strong>：同一进程内再次进入 <code>unit_of_work()</code> 会在入口直接抛 <code>UNITOFWORK_NESTED</code>——页面 / 接口入口已自动包裹，路由闭包及其调用链中不要手动再包；CLI / SSE / 队列任务只在最外层包一次。</p>
+</blockquote>
+<h3 id="if_unit_of_work_executed">if_unit_of_work_executed</h3>
+<pre><code class="language-php">if_unit_of_work_executed($action = null)
+</code></pre>
+<p><strong>成功钩子</strong>的容器 getter / setter：注册一个在工作单元<strong>执行完成且未抛异常</strong>时自动调用的闭包（不要求产生了写入 SQL）。</p>
+<ul>
+<li>传入闭包 → 注册并返回</li>
+<li>传入空数组 → 重置为 <code>null</code></li>
+<li>无参调用 → 返回当前已注册的闭包（未注册返回 <code>null</code>）</li>
+</ul>
+<p>框架在 <code>unit_of_work()</code> 中自动调用该闭包并清理。</p>
+<pre><code class="language-php">if_unit_of_work_executed(function () {
+    log_notice(&#39;unit of work committed&#39;);
+});
+</code></pre>
+<h3 id="if_unit_of_work_disturbed">if_unit_of_work_disturbed</h3>
+<pre><code class="language-php">if_unit_of_work_disturbed($action = null)
+</code></pre>
+<p><strong>异常钩子</strong>的容器 getter / setter：注册一个在工作单元<strong>执行期间抛出异常</strong>时调用的闭包（含业务闭包自身抛的异常，不限于提交阶段）。用法与 <code>if_unit_of_work_executed</code> 相同；触发时闭包收到一个参数（抛出的异常），随后框架重新抛出该异常。注意捕获范围是 PHP <code>Exception</code> 层级，<code>Error</code> 不会触发该钩子。</p>
+<pre><code class="language-php">if_unit_of_work_disturbed(function ($ex) {
+    log_exception($ex);
+});
+</code></pre>
+<h3 id="clean_unit_of_work_delegate">clean_unit_of_work_delegate</h3>
+<pre><code class="language-php">clean_unit_of_work_delegate()
+</code></pre>
+<p>清空 <code>if_unit_of_work_executed</code> 与 <code>if_unit_of_work_disturbed</code> 两个钩子。框架在钩子触发后自动调用。</p>
+<h3 id="unit_of_work_db_config_key">unit_of_work_db_config_key</h3>
+<pre><code class="language-php">unit_of_work_db_config_key(?string $config_key = null)
+</code></pre>
+<p>工作单元数据库配置键的 getter / setter。无参调用返回当前配置键（默认 <code>&#39;entity&#39;</code>，与 <a href="dao.html">DAO</a> 的 <code>$db_config_key</code> 对齐）；传入 <code>$config_key</code> 设置并返回。</p>
+<p>它决定<strong>工作单元提交的目标库</strong>：提交时每个实体的 DAO 配置键都必须与该值一致（<code>$dao-&gt;get_db_config_key() === $config_key</code>），混入其他库的实体直接抛 <code>UNITOFWORK_DB_CONFIG_MISMATCH</code>（消息含实体类名、实体所属库与当前目标库，整批不提交）；用于跨库场景下按库分组提交——把某个库的实体操作放进 <code>unit_of_work_db_config_key(&#39;order_db&#39;)</code> 切换后的工作单元里。</p>
+<pre><code class="language-php">unit_of_work_db_config_key(&#39;order_db&#39;);
+</code></pre>
+<h2 id="乐观锁">乐观锁</h2>
+<p>实体写入 UPDATE 时，SQL 附带版本条件：</p>
+<pre><code class="language-sql">update `user` set `name` = ?, `version` = ?, `update_time` = ?, `delete_time` = ? where `id` = ? and `version` = ?
+</code></pre>
+<ul>
+<li><code>version</code> 写入实体当前值 <code>+ 1</code>（应用层算出绑定值）；<code>update_time</code> / <code>delete_time</code> 随每次 UPDATE 一并刷新</li>
+<li>WHERE 的 <code>version = :old_version</code> 确保只有版本未变时才更新；影响行数不为 1（版本被其他请求改过，或行已不存在）→ 抛 <code>UNITOFWORK_DEFAULT_ERROR</code>（消息 <code>data in unit of work is expired</code>），<strong>本批变更整体回滚</strong>（多条写入在同一事务中）</li>
+<li>每次 UPDATE 都会递增 <code>version</code>，命中行的值必然发生变化，受影响行数校验不会因「新值与旧值相同」而误判为冲突</li>
+<li>新建实体 INSERT 时版本号写为 <code>1</code>，之后的每次更新从该值继续递增；软删除 / 恢复软删除同样生成带 <code>version</code> 条件的 UPDATE</li>
+<li>冲突以结构化错误返回（接口入口返回 <code>{code: &quot;UNITOFWORK_DEFAULT_ERROR&quot;, ...}</code>），框架不自动重试——冲突方需重新读取最新数据再操作（重试）</li>
+</ul>
+<p>因此<strong>依赖乐观锁的业务必须先查出实体再修改</strong>，不要跳过 <code>find_by_*</code> 直接更新：</p>
+<pre><code class="language-php">if_put(&#39;/user/*&#39;, function ($user_id) {
+    $user = dao(&#39;user&#39;)-&gt;find_by_id($user_id);   // 带出当前 version
+    $user-&gt;name = input(&#39;name&#39;);                  // 提交时 where version = 旧值
+    return $user;
+});
+</code></pre>
+<h2 id="id-生成器">ID 生成器</h2>
+<h3 id="generate_id">generate_id</h3>
+<pre><code class="language-php">generate_id($mark = &#39;idgenter&#39;)
+</code></pre>
+<p>基于 Redis 生成全局唯一、单调递增的 ID（ID 生成器，<code>orm_unitofwork.php</code>）。<code>entity::init()</code> 创建实体时自动调用，因此<strong>主键不依赖 MySQL 自增</strong>，天然支持分布式与提前获得主键。</p>
+<ul>
+<li><code>$mark</code> 决定 Redis 键名（<code>{mark}_last_id</code>，走 <code>idgenter</code> 中间件），可在 <code>config/redis.php</code> 的 <code>midwares</code> 中配置不同的生成器实例</li>
+<li>同一标记下生成的 ID 随 Redis 递增，跨请求唯一；<code>entity::generate_id()</code> 以实体类名为标记 → <strong>每张表一套独立序列</strong>；发号走 Redis 原子 <code>INCR</code>，多实例并发取号不重复</li>
+<li><code>idgenter</code> 中间件默认与其他缓存共用 <code>local</code>，可在 <code>config/redis.php</code> 中把 <code>idgenter</code> 指向独立的 resource，隔离发号流量</li>
+</ul>
+<pre><code class="language-php">$id = generate_id();               // &#39;7452960075132936193&#39;
+$id = user::generate_id();         // 以实体类名为标记，表级独立序列
+</code></pre>
+<h3 id="分库分表与高并发场景">分库分表与高并发场景</h3>
+<ul>
+<li><strong>主键不依赖数据库自增</strong>：多个分库 / 分表共用同一 <code>idgenter</code> 发号器，同一实体类对应的分片表共用 <code>{entity}_last_id</code> 序列，跨库跨表不发重号，也不需要为每个分片配置自增起点与步长</li>
+<li><strong>写库前已拿到主键</strong>：<code>entity::init()</code> 在 SQL 执行前就完成发号，可以提前建立关联、批量写入，或按 ID 计算分片路由</li>
+<li><strong>顺序递增对写入友好</strong>：ID 整体趋势递增，InnoDB 聚簇索引按主键顺序追加，减少页分裂与随机 I/O</li>
+<li><strong>存储容量</strong>：主键列约定为 <code>bigint unsigned</code>（64 位，容量上限约 1.84×10^19）；Redis <code>INCR</code> 的发号上限为 64 位有符号整数（约 9.22×10^18）</li>
+<li><strong>游标对齐</strong>：导入 / 外部系统直接写库后执行 <code>entity:restep-last-id</code>，把发号游标对齐到表内最大 <code>id</code>（见下文）</li>
+</ul>
+<h3 id="entityrestep-last-id">entity:restep-last-id</h3>
+<p><strong>无参数</strong>的 CLI 命令：扫描 <code>entity</code> 中间件的全部数据表（跳过迁移表），把每张表的 ID 生成器游标重置为当前表内最大 <code>id</code>——下一个生成的 ID 从 <code>max_id + 1</code> 开始；空表则删除游标。常用于导入 / 重建数据后让新 ID 不与旧数据冲突。执行时逐表打印表名与重置后的游标值：</p>
+<pre><code class="language-bash">php public/cli.php entity:restep-last-id
+</code></pre>
+<h2 id="设计要点">设计要点</h2>
+<ul>
+<li><strong>不调用 save()</strong>：实体修改只是标记，持久化统一由工作单元完成</li>
+<li><strong>多条写入包在一个 <code>db_transaction</code></strong>：提交阶段产生的多条 SQL 同进同退，单条则直接执行</li>
+<li><strong><code>delete()</code> / <code>restore()</code> 只是标记</strong>：软删除与恢复都不立即执行 SQL，提交时由工作单元生成 UPDATE（写入 / 清空 <code>delete_time</code>）</li>
+<li><strong>尚未提交的新实体</strong>：<code>delete()</code> 后提交走的是 INSERT（<code>delete_time</code> 不落库，落库为 NULL）；<code>force_delete()</code> 不产生任何 SQL（本来就没落库）</li>
+<li><strong>不要嵌套</strong>：同一进程内再次进入直接抛 <code>UNITOFWORK_NESTED</code>——页面 / 接口入口已自动包裹，路由闭包及其调用链中不要再手动包，CLI / SSE / 队列任务只在最外层包一次</li>
+<li><strong>跨库实体必须分组</strong>：一个工作单元只提交 <code>unit_of_work_db_config_key()</code> 对应库的实体，混入其他库的实体直接抛 <code>UNITOFWORK_DB_CONFIG_MISMATCH</code></li>
+</ul>
+
+    </main>
+  </div>
+  <footer class="doc-foot">
+    <p>php-vibe-coding-frame 文档 · <a href="../index.html">返回官网首页</a> · <a href="../docs.html#/unitofwork">在文档中心打开本页（带搜索）</a> · MIT License · <a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener">粤ICP备18019973号</a></p>
+  </footer>
+</body>
+</html>
